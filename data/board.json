@@ -17,7 +17,7 @@
       "checkpoint": false,
       "section": "africa",
       "price": 60,
-      "image": null
+      "image": "cities/addis-ababa.svg"
     },
     {
       "index": 2,
@@ -27,7 +27,7 @@
       "checkpoint": false,
       "section": "africa",
       "price": 70,
-      "image": null
+      "image": "cities/accra.svg"
     },
     {
       "index": 3,
@@ -47,7 +47,7 @@
       "checkpoint": false,
       "section": "africa",
       "price": 90,
-      "image": null
+      "image": "cities/lagos.svg"
     },
     {
       "index": 5,
@@ -65,7 +65,7 @@
       "checkpoint": false,
       "section": "africa",
       "price": 100,
-      "image": null
+      "image": "cities/nairobi.svg"
     },
     {
       "index": 7,
@@ -85,7 +85,7 @@
       "checkpoint": false,
       "section": "africa",
       "price": 110,
-      "image": null
+      "image": "cities/casablanca.svg"
     },
     {
       "index": 9,
@@ -95,7 +95,7 @@
       "checkpoint": false,
       "section": "africa",
       "price": 120,
-      "image": null
+      "image": "cities/cairo.svg"
     },
     {
       "index": 10,
@@ -123,7 +123,7 @@
       "checkpoint": true,
       "section": "africa",
       "price": 140,
-      "image": null
+      "image": "cities/johannesburg.svg"
     },
     {
       "index": 13,
@@ -143,7 +143,7 @@
       "checkpoint": false,
       "section": "africa",
       "price": 180,
-      "image": null
+      "image": "cities/cape-town.svg"
     },
     {
       "index": 15,
@@ -168,7 +168,7 @@
       "checkpoint": false,
       "section": "russia",
       "price": 80,
-      "image": null
+      "image": "cities/novosibirsk.svg"
     },
     {
       "index": 18,
@@ -178,7 +178,7 @@
       "checkpoint": false,
       "section": "russia",
       "price": 80,
-      "image": null
+      "image": "cities/nizhny-novgorod.svg"
     },
     {
       "index": 19,
@@ -198,7 +198,7 @@
       "checkpoint": false,
       "section": "russia",
       "price": 90,
-      "image": null
+      "image": "cities/yekaterinburg.svg"
     },
     {
       "index": 21,
@@ -216,7 +216,7 @@
       "checkpoint": false,
       "section": "russia",
       "price": 90,
-      "image": null
+      "image": "cities/vladivostok.svg"
     },
     {
       "index": 23,
@@ -236,7 +236,7 @@
       "checkpoint": true,
       "section": "russia",
       "price": 100,
-      "image": null
+      "image": "cities/kazan.svg"
     },
     {
       "index": 25,
@@ -246,7 +246,7 @@
       "checkpoint": false,
       "section": "russia",
       "price": 130,
-      "image": null
+      "image": "cities/sochi.svg"
     },
     {
       "index": 26,
@@ -274,7 +274,7 @@
       "checkpoint": false,
       "section": "russia",
       "price": 150,
-      "image": null
+      "image": "cities/saint-petersburg.svg"
     },
     {
       "index": 29,
@@ -294,7 +294,7 @@
       "checkpoint": false,
       "section": "russia",
       "price": 220,
-      "image": null
+      "image": "cities/moscow.svg"
     },
     {
       "index": 31,
@@ -470,7 +470,7 @@
       "checkpoint": false,
       "section": "japan",
       "price": 90,
-      "image": null
+      "image": "cities/sapporo.svg"
     },
     {
       "index": 50,
@@ -480,7 +480,7 @@
       "checkpoint": false,
       "section": "japan",
       "price": 110,
-      "image": null
+      "image": "cities/fukuoka.svg"
     },
     {
       "index": 51,
@@ -500,7 +500,7 @@
       "checkpoint": false,
       "section": "japan",
       "price": 120,
-      "image": null
+      "image": "cities/kobe.svg"
     },
     {
       "index": 53,
@@ -518,7 +518,7 @@
       "checkpoint": false,
       "section": "japan",
       "price": 130,
-      "image": null
+      "image": "cities/nagoya.svg"
     },
     {
       "index": 55,
@@ -538,7 +538,7 @@
       "checkpoint": false,
       "section": "japan",
       "price": 140,
-      "image": null
+      "image": "cities/kyoto.svg"
     },
     {
       "index": 57,
@@ -548,7 +548,7 @@
       "checkpoint": false,
       "section": "japan",
       "price": 150,
-      "image": null
+      "image": "cities/yokohama.svg"
     },
     {
       "index": 58,
@@ -576,7 +576,7 @@
       "checkpoint": true,
       "section": "japan",
       "price": 160,
-      "image": null
+      "image": "cities/osaka.svg"
     },
     {
       "index": 61,
@@ -596,7 +596,7 @@
       "checkpoint": false,
       "section": "japan",
       "price": 220,
-      "image": null
+      "image": "cities/tokyo.svg"
     },
     {
       "index": 63,
@@ -621,7 +621,7 @@
       "checkpoint": false,
       "section": "australia",
       "price": 90,
-      "image": null
+      "image": "cities/newcastle.svg"
     },
     {
       "index": 66,
@@ -631,7 +631,7 @@
       "checkpoint": false,
       "section": "australia",
       "price": 110,
-      "image": null
+      "image": "cities/adelaide.svg"
     },
     {
       "index": 67,
@@ -651,7 +651,7 @@
       "checkpoint": false,
       "section": "australia",
       "price": 120,
-      "image": null
+      "image": "cities/gold-coast.svg"
     },
     {
       "index": 69,
@@ -669,7 +669,7 @@
       "checkpoint": false,
       "section": "australia",
       "price": 130,
-      "image": null
+      "image": "cities/canberra.svg"
     },
     {
       "index": 71,
@@ -689,7 +689,7 @@
       "checkpoint": true,
       "section": "australia",
       "price": 140,
-      "image": null
+      "image": "cities/perth.svg"
     },
     {
       "index": 73,
@@ -699,7 +699,7 @@
       "checkpoint": false,
       "section": "australia",
       "price": 150,
-      "image": null
+      "image": "cities/brisbane.svg"
     },
     {
       "index": 74,
@@ -727,7 +727,7 @@
       "checkpoint": false,
       "section": "australia",
       "price": 180,
-      "image": null
+      "image": "cities/melbourne.svg"
     },
     {
       "index": 77,
@@ -747,7 +747,7 @@
       "checkpoint": false,
       "section": "australia",
       "price": 220,
-      "image": null
+      "image": "cities/sydney.svg"
     },
     {
       "index": 79,
@@ -772,7 +772,7 @@
       "checkpoint": false,
       "section": "uk",
       "price": 120,
-      "image": null
+      "image": "cities/liverpool.svg"
     },
     {
       "index": 82,
@@ -782,7 +782,7 @@
       "checkpoint": false,
       "section": "uk",
       "price": 140,
-      "image": null
+      "image": "cities/leeds.svg"
     },
     {
       "index": 83,
@@ -802,7 +802,7 @@
       "checkpoint": true,
       "section": "uk",
       "price": 200,
-      "image": null
+      "image": "cities/glasgow.svg"
     },
     {
       "index": 85,
@@ -820,7 +820,7 @@
       "checkpoint": false,
       "section": "uk",
       "price": 220,
-      "image": null
+      "image": "cities/birmingham.svg"
     },
     {
       "index": 87,
@@ -840,7 +840,7 @@
       "checkpoint": false,
       "section": "uk",
       "price": 240,
-      "image": null
+      "image": "cities/bristol.svg"
     },
     {
       "index": 89,
@@ -850,7 +850,7 @@
       "checkpoint": false,
       "section": "uk",
       "price": 260,
-      "image": null
+      "image": "cities/manchester.svg"
     },
     {
       "index": 90,
@@ -878,7 +878,7 @@
       "checkpoint": false,
       "section": "uk",
       "price": 300,
-      "image": null
+      "image": "cities/edinburgh.svg"
     },
     {
       "index": 93,
@@ -898,7 +898,7 @@
       "checkpoint": false,
       "section": "uk",
       "price": 580,
-      "image": null
+      "image": "cities/london.svg"
     },
     {
       "index": 95,
@@ -923,7 +923,7 @@
       "checkpoint": false,
       "section": "germany",
       "price": 110,
-      "image": null
+      "image": "cities/leipzig.svg"
     },
     {
       "index": 98,
@@ -933,7 +933,7 @@
       "checkpoint": false,
       "section": "germany",
       "price": 150,
-      "image": null
+      "image": "cities/cologne.svg"
     },
     {
       "index": 99,
@@ -953,7 +953,7 @@
       "checkpoint": false,
       "section": "germany",
       "price": 220,
-      "image": null
+      "image": "cities/dusseldorf.svg"
     },
     {
       "index": 101,
@@ -971,7 +971,7 @@
       "checkpoint": false,
       "section": "germany",
       "price": 240,
-      "image": null
+      "image": "cities/hamburg.svg"
     },
     {
       "index": 103,
@@ -991,7 +991,7 @@
       "checkpoint": false,
       "section": "germany",
       "price": 260,
-      "image": null
+      "image": "cities/stuttgart.svg"
     },
     {
       "index": 105,
@@ -1001,7 +1001,7 @@
       "checkpoint": false,
       "section": "germany",
       "price": 300,
-      "image": null
+      "image": "cities/berlin.svg"
     },
     {
       "index": 106,
@@ -1029,7 +1029,7 @@
       "checkpoint": true,
       "section": "germany",
       "price": 320,
-      "image": null
+      "image": "cities/frankfurt.svg"
     },
     {
       "index": 109,
@@ -1049,7 +1049,7 @@
       "checkpoint": false,
       "section": "germany",
       "price": 540,
-      "image": null
+      "image": "cities/munich.svg"
     },
     {
       "index": 111,
@@ -1225,7 +1225,7 @@
       "checkpoint": false,
       "section": "china",
       "price": 150,
-      "image": null
+      "image": "cities/chongqing.svg"
     },
     {
       "index": 130,
@@ -1235,7 +1235,7 @@
       "checkpoint": false,
       "section": "china",
       "price": 260,
-      "image": null
+      "image": "cities/chengdu.svg"
     },
     {
       "index": 131,
@@ -1255,7 +1255,7 @@
       "checkpoint": true,
       "section": "china",
       "price": 300,
-      "image": null
+      "image": "cities/hangzhou.svg"
     },
     {
       "index": 133,
@@ -1273,7 +1273,7 @@
       "checkpoint": false,
       "section": "china",
       "price": 460,
-      "image": null
+      "image": "cities/guangzhou.svg"
     },
     {
       "index": 135,
@@ -1293,7 +1293,7 @@
       "checkpoint": false,
       "section": "china",
       "price": 540,
-      "image": null
+      "image": "cities/shenzhen.svg"
     },
     {
       "index": 137,
@@ -1303,7 +1303,7 @@
       "checkpoint": false,
       "section": "china",
       "price": 560,
-      "image": null
+      "image": "cities/beijing.svg"
     },
     {
       "index": 138,
@@ -1331,7 +1331,7 @@
       "checkpoint": false,
       "section": "china",
       "price": 580,
-      "image": null
+      "image": "cities/shanghai.svg"
     },
     {
       "index": 141,
@@ -1351,7 +1351,7 @@
       "checkpoint": false,
       "section": "china",
       "price": 600,
-      "image": null
+      "image": "cities/hong-kong.svg"
     },
     {
       "index": 143,

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#f0b04a"/><circle cx="256" cy="230" r="120" fill="#e2603a"/>
+<path d="M0 430h512v82H0z" fill="#6a4a2a"/><path d="M0 440h512v14H0z" fill="#8a6a3a"/>
+<g fill="#2c6f6a"><rect x="40" y="340" width="40" height="100"/><rect x="86" y="300" width="36" height="140"/><rect x="380" y="320" width="40" height="120"/><rect x="426" y="350" width="46" height="90"/>
+<rect x="136" y="360" width="30" height="80"/></g>
+<g fill="#2c6f6a"><rect x="388" y="230" width="22" height="92"/><ellipse cx="399" cy="226" rx="30" ry="8"/></g>
+<path d="M236 450l10-140q-10-40-50-60M276 450l-10-140q10-30 56-70" stroke="#3a2a1a" stroke-width="0" fill="none"/>
+<path d="M246 450q4-80-2-130-4-24-48-52l8-12q40 24 52 46 12-24 56-50l8 12q-40 26-50 50-8 50-2 136z" fill="#3a2a1a"/>
+<path d="M120 260q0-34 70-40 60-8 60 14 6-30 70-30 64 6 64 34-30-14-70-6-40 8-60 22-20-10-70-8-40 4-64 14z" fill="#3f7a3a"/>
+<path d="M120 270q40-14 100-6t130-10q40-6 66 8-40-30-110-26-50 4-70 18-30-20-100-12-30 4-52 18z" fill="#2c5a30"/></svg>

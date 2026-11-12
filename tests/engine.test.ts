@@ -42,14 +42,14 @@ describe('rent', () => {
     const ny = cities[7];
     give(s, 0, [ny]);
     const base = cityRent(s, ny);
-    expect(base).toBe(Math.round(600 * 0.08));
+    expect(base).toBe(Math.round((600 * RULES.rent.baseRentPercentOfPrice) / 100));
     give(s, 0, cities.slice(0, 3));
     expect(cityRent(s, ny)).toBe(Math.round(base * 1.3));
     give(s, 0, [...cities, ...sectionUtilities('usa')]);
     expect(cityRent(s, ny)).toBe(Math.round(base * 2.1));
-    // Diplomat owner caps at +50%
+    // Diplomat owner gets no section bonus (cap 0)
     give(s, 1, [...cities, ...sectionUtilities('usa')]);
-    expect(cityRent(s, ny)).toBe(Math.round(base * 1.5));
+    expect(cityRent(s, ny)).toBe(base);
   });
 });
 

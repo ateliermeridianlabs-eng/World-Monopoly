@@ -17,21 +17,22 @@ Done:
 - [x] Browser UI: hot-seat play for 2 to 6 players, bots, trading between players, and autosave.
 - [x] Bot simulation script that reports game length and win rates.
 - [x] CI (tests and build) and a GitHub Pages deploy workflow.
-- [x] City art for USA and South America (16 of 72 cities).
+- [x] City art for all 72 cities. USA and South America are raster (WebP); the other 56 are first-pass flat SVG tiles.
+- [x] SVG icons for utilities and special squares; one tile standard (512x512, edge to edge, frame drawn by the UI).
+- [x] First economy balance pass (`docs/balance.md`): 4-bot games run a median of about 65 rounds with no limit, and role win rates are 21-27% at the default 60-round limit.
+- [x] Real-world data check (`docs/data-check.md`). Only the Munich landmark fix is applied; the price reorderings are recommendations.
+- [x] Roblox engine port in Luau (`roblox/`), identical to the TypeScript engine on 201 of 201 test games. No client GUI yet.
 
 ## To do
 
 In rough priority order.
 
-1. **Merge the web version into `main`.** Until then, `main` only holds the art.
-2. **Turn on GitHub Pages** (Settings > Pages > Source = GitHub Actions) so the game has a public link.
-3. **Confirm or change the design defaults** listed under "Design decisions" below. They are placeholders, not final calls. (`data/rules.json`, `data/cards.json`)
-4. **Balance the economy.** Every dollar figure is an unverified placeholder. Early bot simulations: games run a median of about 230 rounds without a round limit, players end with about $170 in cash, Entrepreneur wins about 1% of games and Landlord about 15%. Change numbers in `data/rules.json` and `data/roles.json`, then re-run `npm run simulate`.
-5. **Make city art for the remaining 56 cities:** UK, Germany, China, Russia, Japan, Africa, Australia. Landmarks per city are already in `data/sections.json`. See "Art" below for how to add a tile.
-6. **Art for utilities and special squares** (Water, Gas, Electricity, WiFi, New Year, Airport, Highway, Tax, World Event, Disaster). These use emoji icons for now.
-7. **Unify the tile style.** USA tiles are 512x512 with rounded card frames; South America tiles are about 210x220 and edge to edge. Pick one style and size.
-8. **Check the real-world data.** City rankings and prices come from general knowledge and have not been checked against a source.
-9. **Roblox port:** rewrite `src/engine/` in Luau and load the same `data/*.json`.
+1. **Turn on GitHub Pages** (Settings > Pages > Source = GitHub Actions) so the game has a public link.
+2. **Confirm or change the design defaults** listed under "Design decisions" below. They are placeholders, not final calls. (`data/rules.json`, `data/cards.json`)
+3. **Decide on the price changes in `docs/data-check.md`** (Melbourne, Chicago/Seattle, Bristol/Edinburgh, Glasgow, Gold Coast, Australia's section rank). Changing prices means re-running `npm run board` and `npm run simulate`.
+4. **Finish balancing** (see "Not fixed" in `docs/balance.md`): Entrepreneur is weak with no round limit, the first seat wins more often than the last, early bankruptcies at 6 players, and bots hold almost no cash. Most of these need engine or bot changes, which must be mirrored in `roblox/` (run `roblox/parity/run.sh 1 200`).
+5. **Roblox client:** open the Rojo project in Studio (not yet tested there) and build the board GUI on top of the ported engine.
+6. **Art polish:** redraw weak SVG tiles, replace the soft upscaled South America tiles, and remove the watermark on a few source tiles.
 
 Not planned yet: online multiplayer, sound, auctions, mortgages.
 
@@ -59,7 +60,9 @@ Hot-seat play for 2 to 6 players on one device; any seat can be a bot. The game 
 | `src/engine/` | Game rules. No DOM code, seeded RNG, all state is one serializable object. Port this to Luau. |
 | `src/ui/` | Browser UI. |
 | `scripts/simulate.ts` | Runs bot-only games and prints pacing stats: `npm run simulate -- 300 4 200` (games, players, round cap). |
-| `assets/cities/` | City tile art (WebP, lowercase slug names). Served as `cities/<slug>.webp`. |
+| `roblox/` | Luau port of the engine, Rojo project, and the parity test against the TypeScript engine. |
+| `docs/` | Balance report and real-world data check. |
+| `assets/cities/` | City tile art (SVG or WebP, lowercase slug names). Served as `cities/<slug>.<ext>`. |
 
 ## Board
 
@@ -71,7 +74,17 @@ Hot-seat play for 2 to 6 players on one device; any seat can be a bot. The game 
 
 ## Art
 
-City art exists for USA and South America. The other 56 cities show a placeholder (initials in a dashed circle in the section colour). To add art: drop `<slug>.webp` in `assets/cities/`, set `"image": "cities/<slug>.webp"` in `data/sections.json`, run `npm run board`.
+All 72 cities have art: USA and South America as WebP, the other 56 as flat SVG tiles. A city with `"image": null` shows a placeholder (initials in a dashed circle in the section colour).
+
+Tile standard (all cities):
+
+- 512x512 square, edge to edge, no frame, border, shadow or rounded corners baked in. The UI draws one rounded frame around every image with CSS (`.frame` in `src/ui/styles.css`), so tiles look alike.
+- Keep the subject inside the middle ~85%: the frame rounds the corners and the board shows the tile small.
+- Format: `assets/cities/<slug>.svg` (preferred, flat vector) or `.webp` (lowercase slug). The UI renders both the same way.
+- To add a tile: drop the file in `assets/cities/`, set `"image": "cities/<slug>.<ext>"` in `data/sections.json`, run `npm run board`.
+- `npm run tiles` (`scripts/normalize-tiles.mjs`, uses `sharp`) converts old-style webp tiles in place: it crops baked-in frames and pads small tiles to 512. Converted files carry a marker, so re-running skips them. A new webp that is already 512x512 and frameless needs nothing.
+
+Special squares (Water, Gas, Electricity, WiFi, New Year, Airport, Highway, Tax, World Event, Disaster) use flat SVG icons in `assets/icons/<id>.svg` (viewBox 0 0 512 512, 2 to 4 flat colours, no text), shown with the same frame. The id to file mapping is in `src/ui/tiles.ts`. If an image fails to load, the UI falls back to the emoji (utilities: `data/rules.json`) or to the initials placeholder.
 
 ## Design decisions made in code (all changeable in `data/`)
 
@@ -86,4 +99,4 @@ These were open in the design doc. Each is a default, not a final call.
 - Hotels need all 8 cities of the section; houses need none.
 - Doubles do not grant extra rolls. No auctions or mortgages. Debt auto-sells buildings, then properties at 50%.
 - Destroy disasters and "swap places" pick automatically instead of asking the player.
-- Round limit (default 60) ends the game by net worth, because unlimited 4-bot games run a median of about 230 rounds.
+- Round limit (default 60) ends the game by net worth, because unlimited games can still run long (median about 65 rounds with 4 bots).

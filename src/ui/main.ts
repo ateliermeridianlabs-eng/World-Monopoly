@@ -6,12 +6,13 @@ import {
   square, tierOf, validateTrade,
 } from '../engine/game';
 import type { GameState, PlayerSetup, Square, TradeOffer } from '../engine/types';
-import { boardPosition, tileArt, tileIcon } from './tiles';
+import { boardPosition, installImageFallback, tileArt, tileBadge } from './tiles';
 
 const SAVE_KEY = 'world-monopoly-save-v1';
 const BOT_DELAY_MS = 450;
 
 const app = document.getElementById('app')!;
+installImageFallback();
 let game: GameState | null = null;
 let selected: number | null = null;
 let botTimer: number | undefined;
@@ -87,7 +88,7 @@ function renderSetup() {
         ${setupRows.length < RULES.players.max ? '<button data-act="add">+ Add player</button>' : ''}
         <label>Round limit <input type="number" min="0" max="999" value="${roundLimit}" data-limit /></label>
       </div>
-      <p class="muted small">Round limit 0 = play until one player is left (4-bot games run about 230 rounds). At the limit, highest net worth wins.</p>
+      <p class="muted small">Round limit 0 = play until one player is left (4-bot games run about 65 rounds). At the limit, highest net worth wins.</p>
       <button class="primary wide" data-act="start">Start game</button>
       <details class="rules">
         <summary>Rules in short</summary>
@@ -400,7 +401,7 @@ function detail(s: GameState, index: number, human: boolean) {
     <div class="detail" style="${section ? `--section:${section.color}` : ''}">
       <div class="detail-art">${tileArt(sq)}</div>
       <div>
-        <h3>${tileIcon(sq)} ${esc(sq.name)}</h3>
+        <h3>${esc(sq.name)}</h3>
         ${section ? `<div class="small muted">${esc(section.name)} · square ${index}</div>` : `<div class="small muted">Square ${index}</div>`}
         ${body}
       </div>
@@ -446,7 +447,7 @@ function openTrade(s: GameState) {
   const propList = (playerId: number, name: string) =>
     ownedBy(s, playerId)
       .sort((a, b) => a - b)
-      .map((i) => `<label class="check"><input type="checkbox" name="${name}" value="${i}" />${tileIcon(square(i))} ${esc(square(i).name)} <span class="muted">${money(square(i).price!)}${levelOf(s, i) ? ` · L${levelOf(s, i)}` : ''}</span></label>`)
+      .map((i) => `<label class="check"><input type="checkbox" name="${name}" value="${i}" />${tileBadge(square(i))} ${esc(square(i).name)} <span class="muted">${money(square(i).price!)}${levelOf(s, i) ? ` · L${levelOf(s, i)}` : ''}</span></label>`)
       .join('') || '<p class="muted small">No properties</p>';
 
   const draw = (message = '') => {

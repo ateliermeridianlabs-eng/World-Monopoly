@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#e0a43a"/><circle cx="130" cy="130" r="78" fill="#d6603a"/>
+<path d="M0 400l60-40 110-50 90 20 110 50 142-20v152H0z" fill="#f2d27a"/><path d="M60 360l110-50 90 20 110 50 142-20" stroke="#d6b45a" stroke-width="4" fill="none"/>
+<path d="M0 460h512v52H0z" fill="#4a3226"/>
+<path d="M360 460L296 130h-12l-34 330h14l24-240 32 240z" fill="#33281f" opacity="0"/>
+<path d="M170 460L246 130M340 460L266 130" stroke="#33281f" stroke-width="12"/>
+<path d="M206 330h128M222 250h96M190 400h150" stroke="#33281f" stroke-width="8"/>
+<path d="M200 400L300 330M300 400L200 330M222 330l76-80M298 330l-76-80" stroke="#33281f" stroke-width="5"/>
+<circle cx="256" cy="128" r="46" fill="#33281f"/><circle cx="256" cy="128" r="34" fill="#e0a43a"/><circle cx="256" cy="128" r="8" fill="#33281f"/>
+<path d="M256 94v68M222 128h68M232 104l48 48M280 104l-48 48" stroke="#33281f" stroke-width="5"/>
+<circle cx="150" cy="150" r="0"/>
+<path d="M360 180l60 280h-60z" fill="#33281f" opacity="0"/>
+<path d="M370 460v-110l60-10v120z" fill="#4a3226"/><path d="M372 352h56" stroke="#f2d27a" stroke-width="5"/></svg>

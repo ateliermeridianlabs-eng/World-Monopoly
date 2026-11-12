@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#f4c24a"/><circle cx="150" cy="140" r="80" fill="#ee8444"/>
+<path d="M0 380h512v132H0z" fill="#1f6f8b"/><path d="M0 450q30-14 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0" stroke="#5fa8c0" stroke-width="5" fill="none"/>
+<path d="M190 480L220 360q20-30 70-34 60-4 100 30l122 30v86z" fill="#8a5a32"/>
+<path d="M230 480l20-90q10-30 50-34l80 20 132 50v54z" fill="#a8703c"/>
+<path d="M250 340l-8-15h120l-10 17z" fill="#6d4524"/>
+<path d="M290 326l10-160h42l14 160z" fill="#fbf4e4"/><path d="M342 166l14 160h-28l-6-160z" fill="#e0d6bc"/>
+<rect x="288" y="206" width="66" height="14" fill="#d6453f"/><rect x="292" y="260" width="62" height="14" fill="#d6453f"/>
+<rect x="296" y="116" width="40" height="50" fill="#33495c"/><rect x="302" y="124" width="28" height="30" fill="#ffe27a"/>
+<path d="M290 116h56l-28-30z" fill="#d6453f"/><rect x="314" y="64" width="4" height="22" fill="#33495c"/>
+<path d="M300 80l-50-20M330 80l50-20" stroke="#ffe27a" stroke-width="4"/></svg>

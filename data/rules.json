@@ -1,7 +1,7 @@
 {
-  "_note": "Every number here is an unverified placeholder. Change values here, not in code. Shared by the web build and the future Roblox port.",
+  "_note": "Change values here, not in code. Shared by the web build and the future Roblox port. Economy tuned with bot simulations (npm run simulate); see docs/balance.md before changing rent, salary or role numbers.",
   "startingCash": 1500,
-  "roundLimit": { "default": 60, "_note": "Rounds before the richest player (net worth) wins. 0 = play until one player is left. 4-bot simulations run a median of about 230 rounds without a limit." },
+  "roundLimit": { "default": 60, "_note": "Rounds before the richest player (net worth) wins. 0 = play until one player is left. 4-bot simulations run a median of about 65 rounds without a limit; about half of 4-bot games reach this limit." },
   "dice": { "count": 2, "sides": 6 },
   "players": { "min": 2, "max": 6 },
   "tiers": [
@@ -10,9 +10,9 @@
     { "id": "high", "level": 3, "maxPrice": 100000, "houseCost": 200 }
   ],
   "rent": {
-    "baseRentPercentOfPrice": 8,
+    "baseRentPercentOfPrice": 20,
     "minimumBaseRent": 2,
-    "levelMultipliers": [1, 4, 12, 28, 34, 40],
+    "levelMultipliers": [1, 3, 10, 24, 32, 40],
     "_levelMultipliersNote": "Index = building level: 0 empty lot, 1-4 houses, 5 hotel.",
     "sectionBonusPerExtraSquare": 0.1,
     "sectionBonusCap": 1.1,
@@ -26,7 +26,7 @@
   },
   "salary": {
     "checkpointEvery": 12,
-    "perCheckpoint": 50,
+    "perCheckpoint": 75,
     "incomeTaxBrackets": [
       { "netWorthBelow": 1000, "rate": 0.10 },
       { "netWorthBelow": 3000, "rate": 0.18 },
@@ -34,13 +34,13 @@
     ]
   },
   "costOfLiving": {
-    "perTierLevel": 2,
-    "minimum": 5,
+    "perTierLevel": 3,
+    "minimum": 8,
     "gracePeriodLaps": 2,
     "gracePeriodMultiplier": 0.5
   },
-  "propertyTax": { "percentOfPropertyValue": 1 },
-  "taxSquare": { "amount": 100 },
+  "propertyTax": { "percentOfPropertyValue": 2 },
+  "taxSquare": { "amount": 150 },
   "utilities": {
     "kinds": [
       { "id": "water", "name": "Water", "icon": "💧" },
