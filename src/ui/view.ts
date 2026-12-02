@@ -9,7 +9,7 @@ import {
 } from '../engine/game';
 import type { GameState, Player, TradeOffer } from '../engine/types';
 import type { Intent, PendingTrade, Seat, SessionStatus } from '../net';
-import { LANES, MAP, arcPath, boardPosition, labelPoint, mapOverSvg, mapUnderSvg, seaName, territoryKind, territoryPath, tileArt, tileIcon } from './tiles';
+import { LANES, MAP, arcPath, boardPosition, labelPoint, mapOverSvg, mapUnderSvg, seaName, territoryKind, territoryPath, tileArt, tileBadge } from './tiles';
 import { store } from './store';
 
 export const app = document.getElementById('app')!;
@@ -695,7 +695,7 @@ function detail(s: GameState, index: number, human: boolean) {
     <div class="detail" style="${section ? `--section:${esc(section.color)}` : ''}">
       <div class="detail-art">${tileArt(sq)}</div>
       <div>
-        <h3>${tileIcon(sq)} ${esc(sq.name)}</h3>
+        <h3>${esc(sq.name)}</h3>
         ${section ? `<div class="small muted">${esc(section.name)} · square ${index}</div>` : `<div class="small muted">Square ${index}</div>`}
         ${body}
       </div>
@@ -737,7 +737,7 @@ function openTrade() {
   const propList = (s: GameState, playerId: number, name: string) =>
     ownedBy(s, playerId)
       .sort((a, b) => a - b)
-      .map((i) => `<label class="check"><input type="checkbox" name="${name}" value="${i}" />${tileIcon(square(i))} ${esc(square(i).name)} <span class="muted">${money(square(i).price!)}${levelOf(s, i) ? ` · L${levelOf(s, i)}` : ''}</span></label>`)
+      .map((i) => `<label class="check"><input type="checkbox" name="${name}" value="${i}" />${tileBadge(square(i))} ${esc(square(i).name)} <span class="muted">${money(square(i).price!)}${levelOf(s, i) ? ` · L${levelOf(s, i)}` : ''}</span></label>`)
       .join('') || '<p class="muted small">No properties</p>';
 
   const draw = (message = '') => {

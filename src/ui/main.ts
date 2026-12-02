@@ -7,10 +7,12 @@ import type { GameState, PlayerSetup } from '../engine/types';
 import type { Controller } from './view';
 import { app, detachGame, esc, select, showGame, update } from './view';
 import { HOST_SAVE_KEY, NAME_KEY, store } from './store';
+import { installImageFallback } from './tiles';
 
 const SAVE_KEY = 'world-monopoly-save-v1';
 const BOT_DELAY_MS = 450;
 
+installImageFallback();
 let game: GameState | null = null;
 let botTimer: number | undefined;
 

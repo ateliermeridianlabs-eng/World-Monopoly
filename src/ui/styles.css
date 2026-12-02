@@ -321,6 +321,8 @@ button.wide { width: 100%; }
 .detail .row { margin-top: 8px; }
 .detail-art { display: flex; align-items: center; justify-content: center; }
 .detail-art img { width: 88px; height: 88px; object-fit: contain; }
+.detail-art .frame { border-radius: 14%; border: 2px solid color-mix(in srgb, var(--text) 28%, transparent); box-shadow: 0 1px 3px rgb(0 0 0 / 0.25); background: var(--surface); }
+.badge { width: 1.25em; height: 1.25em; border-radius: 22%; vertical-align: -0.3em; object-fit: cover; }
 .detail-art .icon { font-size: 44px; }
 .detail-art .placeholder { width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: var(--section); border: 2px dashed var(--section); background: color-mix(in srgb, var(--section) 22%, transparent); }
 .panel h3 { margin: 4px 0 0; font-size: 14px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }

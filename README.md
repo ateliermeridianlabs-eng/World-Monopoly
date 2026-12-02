@@ -1,6 +1,6 @@
 # World Monopoly
 
-A 2D economy-heavy Monopoly variant played on real world cities. Web version first (TypeScript + Vite), Roblox port later.
+A 2D economy-heavy Monopoly variant played on real world cities. Web version first (TypeScript + Vite); the Roblox (Luau) engine port is done, its client is not.
 
 ## Goal
 
@@ -17,23 +17,23 @@ Done:
 - [x] Browser UI: hot-seat play for 2 to 6 players, bots, trading between players, and autosave.
 - [x] Bot simulation script that reports game length and win rates.
 - [x] CI (tests and build) and a GitHub Pages deploy workflow.
-- [x] City art for USA and South America (16 of 72 cities).
+- [x] City art for all 72 cities. USA and South America are raster (WebP); the other 56 are first-pass flat SVG tiles.
+- [x] SVG icons for utilities and special squares (not yet for seaports); one tile standard (512x512, edge to edge, frame drawn by the UI).
+- [x] Real-world data check (`docs/data-check.md`). Only the Munich landmark fix is applied; the price reorderings are recommendations.
+- [x] Roblox engine port in Luau (`roblox/`), checked against the TypeScript engine by `roblox/parity/run.sh` (runs in CI). No client GUI yet.
 - [x] Network layer for online multiplayer (`src/net/`) and its browser UI (lobby, invite link, trade prompts, host-lost and take-over). Not yet tested over the real internet.
 
 ## To do
 
 In rough priority order.
 
-1. **Merge the web version into `main`.** Until then, `main` only holds the art.
-2. **Turn on GitHub Pages** (Settings > Pages > Source = GitHub Actions) so the game has a public link.
-3. **Confirm or change the design defaults** listed under "Design decisions" below. They are placeholders, not final calls. (`data/rules.json`, `data/cards.json`)
-4. **Balance the economy.** Every dollar figure is an unverified placeholder, and the $10,000 start and $2,000 lap income dwarf most older figures (salary, taxes, card amounts, prices). Bot simulations (`npm run simulate -- 300 4 300`): games run a median of about 140 rounds without a round limit; average cash falls from $10,000 to about $2,000 by round 50. Change numbers in `data/rules.json` and `data/roles.json`, then re-run `npm run simulate`.
-5. **Make city art for the remaining 56 cities:** UK, Germany, China, Russia, Japan, Africa, Australia. Landmarks per city are already in `data/sections.json`. See "Art" below for how to add a tile.
-6. **Art for utilities and special squares** (Water, Gas, Electricity, WiFi, New Year, Airport, Seaport, Tax, World Event, Disaster). These use emoji icons for now.
-7. **Unify the tile style.** USA tiles are 512x512 with rounded card frames; South America tiles are about 210x220 and edge to edge. Pick one style and size.
-8. **Check the real-world data.** City rankings and prices come from general knowledge and have not been checked against a source.
-9. **Roblox port:** rewrite `src/engine/` in Luau and load the same `data/*.json`.
-10. **Test online multiplayer over the real internet** (two devices, different networks). The UI is built and has only been run with a local in-browser transport.
+1. **Turn on GitHub Pages** (Settings > Pages > Source = GitHub Actions) so the game has a public link.
+2. **Confirm or change the design defaults** listed under "Design decisions" below. They are placeholders, not final calls. (`data/rules.json`, `data/cards.json`)
+3. **Balance the economy.** Every dollar figure is an unverified placeholder, and the $10,000 start and $2,000 lap income dwarf most older figures (salary, taxes, card amounts, prices). Bot simulations (`npm run simulate -- 300 4 300`): games run a median of about 140 rounds without a round limit; average cash falls from $10,000 to about $2,000 by round 50. Change numbers in `data/rules.json` and `data/roles.json`, then re-run `npm run simulate`. `docs/balance.md` is an earlier pass on the old $1,500 economy and still lists useful findings. Engine or bot changes must be mirrored in `roblox/` (run `roblox/parity/run.sh 1 200`).
+4. **Decide on the price changes in `docs/data-check.md`** (Melbourne, Chicago/Seattle, Bristol/Edinburgh, Glasgow, Gold Coast). Changing prices means re-running `npm run board` and `npm run simulate`.
+5. **Test online multiplayer over the real internet** (two devices, different networks). The UI is built and has only been run with a local in-browser transport.
+6. **Roblox client:** open the Rojo project in Studio (not yet tested there) and build the board GUI on top of the ported engine.
+7. **Art polish:** a seaport icon, redraw weak SVG tiles, replace the soft upscaled South America tiles, and remove the watermark on a few source tiles.
 
 Not planned yet: sound, auctions, mortgages.
 
@@ -263,7 +263,7 @@ Known limits:
 
 | Path | What |
 | --- | --- |
-| `data/` | All game content as plain JSON. Shared by the web build and the future Roblox port. |
+| `data/` | All game content as plain JSON. Shared by the web build and the Roblox port. |
 | `data/sections.json` | 9 sections, 8 cities each, with price, real lat/lon, landmark and image path (`null` = no art yet). |
 | `data/rules.json` | Every number: starting cash, lap income, salary, taxes, rent, build costs, utility fees, airport fees and flight bands, seaport fees and sea fare, round limit. |
 | `data/roles.json` | The 6 starting roles and their modifiers. |
@@ -276,7 +276,10 @@ Known limits:
 | `src/ui/` | Browser UI. |
 | `src/net/` | Online multiplayer: protocol and validators, host rules, Trystero transport, session API for the UI. |
 | `scripts/simulate.ts` | Runs bot-only games and prints pacing stats: `npm run simulate -- 300 4 200` (games, players, round cap). |
-| `assets/cities/` | City tile art (WebP, lowercase slug names). Served as `cities/<slug>.webp`. |
+| `assets/cities/` | City tile art (SVG or WebP, lowercase slug names). Served as `cities/<slug>.<ext>`. |
+| `assets/icons/` | Flat SVG icons for utilities and special squares. |
+| `roblox/` | Luau port of the engine, Rojo project, and the parity test against the TypeScript engine. See `roblox/README.md`. |
+| `docs/` | Balance report (old economy) and real-world data check. |
 
 ## Board
 
@@ -295,7 +298,17 @@ To change the map, edit `scripts/world.mjs` (or a city's lat/lon) and run `npm r
 
 ## Art
 
-City art exists for USA and South America. The other 56 cities show a placeholder (initials in a dashed circle in the section colour). To add art: drop `<slug>.webp` in `assets/cities/`, set `"image": "cities/<slug>.webp"` in `data/sections.json`, run `npm run board`.
+All 72 cities have art: USA and South America as WebP, the other 56 as flat SVG tiles. A city with `"image": null` shows a placeholder (initials in a dashed circle in the section colour).
+
+Tile standard (all cities):
+
+- 512x512 square, edge to edge, no frame, border, shadow or rounded corners baked in. The UI draws one rounded frame around every image with CSS (`.frame` in `src/ui/styles.css`), so tiles look alike.
+- Keep the subject inside the middle ~85%: the frame rounds the corners and the board shows the tile small.
+- Format: `assets/cities/<slug>.svg` (preferred, flat vector) or `.webp` (lowercase slug). The UI renders both the same way.
+- To add a tile: drop the file in `assets/cities/`, set `"image": "cities/<slug>.<ext>"` in `data/sections.json`, run `npm run board`.
+- `npm run tiles` (`scripts/normalize-tiles.mjs`, uses `sharp`) converts old-style webp tiles in place: it crops baked-in frames and pads small tiles to 512. Converted files carry a marker, so re-running skips them. A new webp that is already 512x512 and frameless needs nothing.
+
+Special squares (Water, Gas, Electricity, WiFi, New Year, Airport, Tax, World Event, Disaster) use flat SVG icons in `assets/icons/<id>.svg` (viewBox 0 0 512 512, 2 to 4 flat colours, no text), shown with the same frame. The id to file mapping is in `src/ui/tiles.ts`. Seaports have no icon yet and show the ⚓ emoji. If an image fails to load, the UI falls back to the emoji (utilities: `data/rules.json`) or to the initials placeholder.
 
 ## Design decisions made in code (all changeable in `data/`)
 

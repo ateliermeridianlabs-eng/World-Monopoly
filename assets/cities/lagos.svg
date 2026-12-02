@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" fill="#e8ac4a"/><circle cx="400" cy="130" r="64" fill="#d6603a"/>
+<g fill="#2a6a6a"><rect x="30" y="270" width="36" height="150"/><rect x="72" y="230" width="44" height="190"/><rect x="122" y="300" width="34" height="120"/><rect x="390" y="290" width="40" height="130"/><rect x="436" y="250" width="46" height="170"/></g>
+<g fill="#e8ac4a"><rect x="42" y="286" width="8" height="8"/><rect x="86" y="248" width="8" height="8"/><rect x="100" y="248" width="8" height="8"/><rect x="450" y="270" width="8" height="8"/></g>
+<path d="M0 420h512v92H0z" fill="#1f6f82"/><path d="M0 480q30-14 60 0t60 0 60 0 60 0 60 0 60 0 60 0 60 0 60 0" stroke="#5db0bb" stroke-width="5" fill="none"/>
+<rect x="0" y="360" width="512" height="14" fill="#3a2a26"/><rect x="0" y="374" width="512" height="6" fill="#6a4a3a"/>
+<path d="M240 360V90h28v270z" fill="#3a2a26"/><path d="M230 100h48l-24-20z" fill="#3a2a26"/>
+<path d="M254 96L40 360M254 96L470 360M254 120L90 360M254 120L420 360M254 150L150 360M254 150L360 360M254 190L190 360M254 190L320 360" stroke="#3a2a26" stroke-width="3"/>
+<g fill="#3a2a26"><rect x="60" y="380" width="10" height="42"/><rect x="170" y="380" width="10" height="42"/><rect x="330" y="380" width="10" height="42"/><rect x="440" y="380" width="10" height="42"/><rect x="246" y="380" width="14" height="42"/></g></svg>

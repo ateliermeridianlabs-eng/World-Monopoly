@@ -19,3 +19,15 @@ jobs:
         run: npm run board && git diff --exit-code data/board.json
       - run: npm test
       - run: npm run build
+
+  # The Luau engine in roblox/ must play the same games as the TS engine (README, roblox/README.md).
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: roblox/parity/run.sh 1 200
