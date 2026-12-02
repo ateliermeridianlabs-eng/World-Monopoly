@@ -1,4 +1,6 @@
-# Economy balance (README to-do #4)
+# Economy balance (first pass, old economy)
+
+> Written on 2026-11-12 for the old $1,500 start, before the world-map board, lap income and seaports were merged. The numbers it tuned were replaced by the newer economy in `data/rules.json`; the findings under "Not fixed" still apply. See README to-do #3.
 
 Numbers in `data/rules.json` and `data/roles.json` were tuned with bot simulations. No engine or bot code was changed. Changes that would need engine or bot code are listed at the end.
 

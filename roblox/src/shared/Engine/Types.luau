@@ -6,7 +6,23 @@
 -- so `s.players[id + 1]`, `BOARD[index + 1]`. `owners` and `levels` are maps keyed by
 -- the 0-based square index, like the TS Record<number, number>.
 
-export type SquareType = "newYear" | "city" | "utility" | "event" | "disaster" | "airport" | "highway" | "tax"
+export type SquareType = "newYear" | "city" | "utility" | "event" | "disaster" | "airport" | "seaport" | "tax"
+
+-- One pair of airports (a < b) from data/board.json flights; band and fare are the same both ways.
+export type Flight = {
+	a: number,
+	b: number,
+	km: number,
+	band: "short" | "medium" | "long",
+}
+
+-- A shipping route between two seaports (data/board.json seaRoutes); it runs both ways.
+export type SeaRoute = {
+	id: string,
+	name: string,
+	a: number,
+	b: number,
+}
 
 export type Square = {
 	index: number,
@@ -45,7 +61,8 @@ export type Role = {
 	interestRate: number?,
 	interestAbove: number?,
 	propertyTaxMultiplier: number?,
-	airportFeeMultiplier: number?,
+	-- Multiplies airport landing fees, flight fares, seaport docking fees and sea fares this player pays.
+	travelFeeMultiplier: number?,
 	sectionBonusCap: number?,
 	buildCostMultiplier: number?,
 	utilityFeeMultiplier: number?,
@@ -56,7 +73,7 @@ export type Role = {
 
 -- Flattened version of the TS discriminated union; `type` says which fields are set.
 export type CardEffect = {
-	type: "gain" | "gainPerProperty" | "gainAndMove" | "payAndSkip" | "skipAirportIncome" | "payPercentCash" | "pay" | "payPerCityInSection" | "backToAirport" | "nearestAirport" | "advanceTo" | "move" | "swapPlaces",
+	type: "gain" | "gainPerProperty" | "gainAndMove" | "payAndSkip" | "skipAirportIncome" | "payPercentCash" | "pay" | "payPerCityInSection" | "backToAirport" | "nearestAirport" | "nearestSeaport" | "payPerSeaport" | "advanceTo" | "move" | "swapPlaces",
 	amount: number?,
 	steps: number?,
 	percent: number?,
@@ -89,6 +106,8 @@ export type Player = {
 	cash: number,
 	position: number, -- 0-based square index
 	laps: number,
+	-- Squares walked forward since the last lap income (only dice and forward card moves count).
+	lapProgress: number,
 	bankrupt: boolean,
 	skipNextTurn: boolean,
 	skipAirportIncome: boolean,
@@ -103,7 +122,7 @@ export type LastEvent = {
 }
 
 export type GameState = {
-	version: number, -- always 1
+	version: number, -- always 4 (see GameState.version in types.ts)
 	players: { Player },
 	-- square index (0-based) -> player id (0-based)
 	owners: { [number]: number },
@@ -117,6 +136,8 @@ export type GameState = {
 	dice: { number }?,
 	pendingBuy: number?,
 	canFly: boolean,
+	-- The current player ended their move on a seaport this turn and has not sailed yet.
+	canSail: boolean,
 	lastEvent: LastEvent?,
 	deck: { number }, -- 0-based card indices
 	rng: number, -- signed 32-bit integer, same value as the TS state

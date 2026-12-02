@@ -1,4 +1,6 @@
-# Real-world data check (README to-do #8)
+# Real-world data check
+
+> Written on 2026-11-12, before the board became a world map. Sections are now ordered geographically, not by price, so the note on Australia's section rank no longer applies; the city price recommendations still do (README to-do #4).
 
 Checked against `data/sections.json` (9 sections, 72 cities). Recommendations only: nothing in `data/` was changed.
 

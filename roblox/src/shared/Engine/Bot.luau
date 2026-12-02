@@ -1,19 +1,85 @@
 --!strict
 -- Luau port of src/engine/bot.ts.
 
+local Data = require("./Data")
 local Game = require("./Game")
 local Types = require("./Types")
 
 type GameState = Types.GameState
+type Player = Types.Player
+type Trip = { kind: string, dest: number, score: number }
 type TradeOffer = Types.TradeOffer
 type BuildOption = { i: number, check: Types.BuildCheck }
 
 local BUY_RESERVE = 200
 local BUILD_RESERVE = 150
+-- A trip may cost at most this share of the bot's cash.
+local TRAVEL_CASH_SHARE = 0.05
+-- A trip must save at least this many times its cost.
+local TRAVEL_MARGIN = 1.5
 
 local Bot = {}
 
--- Plays one step of the current bot's turn: roll, or (after rolling) buy/build/end.
+local function buyIfAffordable(s: GameState, p: Player)
+	local pending = s.pendingBuy
+	if pending ~= nil and p.cash - (Game.square(pending).price or 0) >= BUY_RESERVE then
+		Game.buy(s)
+	end
+end
+
+-- Rent `p` would pay landing on square `i` now (cities only; fees elsewhere are small).
+local function expectedRent(s: GameState, p: Player, i: number): number
+	local owner = Game.ownerOf(s, i)
+	if not owner or owner.id == p.id or Game.square(i).type ~= "city" then
+		return 0
+	end
+	return Game.cityRent(s, i)
+end
+
+-- The best flight or sail, or nil. Only forward along the track without passing New Year, so it never skips
+-- a payout. It skips the squares in between: worth the rent the bot would expect to pay there (each square ahead
+-- is landed on about once in AVG_ROLL), minus the lap income those squares would have earned, minus the fare.
+-- Taken only when that saving is at least TRAVEL_MARGIN times the cost and the fare is small next to its cash.
+local function bestTrip(s: GameState, p: Player): Trip?
+	local RULES = Data.RULES
+	-- Average squares moved per roll (two dice): the chance of landing on a given square ahead is about 1 / 7.
+	local AVG_ROLL = (RULES.dice.count * (RULES.dice.sides + 1)) / 2
+	local SIZE = Data.SIZE
+	local here = p.position
+	local options: { { kind: string, dest: number, fare: number } } = {}
+	if s.canFly and Game.square(here).type == "airport" then
+		for _, a in Data.AIRPORTS do
+			if a ~= here then
+				table.insert(options, { kind = "fly", dest = a, fare = Game.flightFare(s, a) })
+			end
+		end
+	end
+	if s.canSail and Game.square(here).type == "seaport" then
+		for _, r in Game.seaRoutesFrom(here) do
+			table.insert(options, { kind = "sail", dest = r.dest, fare = Game.sailFare(s, r.dest) })
+		end
+	end
+	local best: Trip? = nil
+	for _, o in options do
+		-- would pass New Year or go back
+		if o.dest > here and not (o.fare > p.cash * TRAVEL_CASH_SHARE) then
+			local skipped = o.dest - here
+			local rentAvoided = 0
+			for i = here + 1, o.dest - 1 do
+				rentAvoided += expectedRent(s, p, i) / AVG_ROLL
+			end
+			local lapLoss = Game.lapIncomeFor(p.lapProgress + SIZE - here) - Game.lapIncomeFor(p.lapProgress + SIZE - o.dest)
+			local cost = o.fare + lapLoss
+			local score = rentAvoided - cost
+			if skipped > 0 and rentAvoided >= cost * TRAVEL_MARGIN and score > 0 and (not best or score > best.score) then
+				best = { kind = o.kind, dest = o.dest, score = score }
+			end
+		end
+	end
+	return best
+end
+
+-- Plays one step of the current bot's turn: roll, or (after rolling) buy, travel, build, end.
 function Bot.botStep(s: GameState)
 	if s.phase == "roll" then
 		Game.roll(s)
@@ -23,9 +89,16 @@ function Bot.botStep(s: GameState)
 		return
 	end
 	local p = Game.currentPlayer(s)
-	local pending = s.pendingBuy
-	if pending ~= nil and p.cash - (Game.square(pending).price or 0) >= BUY_RESERVE then
-		Game.buy(s)
+	buyIfAffordable(s, p)
+	-- At most one trip a turn (the engine allows one flight or one sail), then buy where it arrived.
+	local trip = bestTrip(s, p)
+	if trip then
+		if trip.kind == "fly" then
+			Game.fly(s, trip.dest)
+		else
+			Game.sail(s, trip.dest)
+		end
+		buyIfAffordable(s, p)
 	end
 	-- Build cheapest-first on the least developed cities while cash stays above the reserve.
 	for _ = 1, 20 do

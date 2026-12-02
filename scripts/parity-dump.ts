@@ -8,7 +8,7 @@ import { botAcceptsTrade, botStep } from '../src/engine/bot';
 import { nextRandom, randomInt, shuffle } from '../src/engine/rng';
 import {
   AIRPORTS, activePlayers, createGame, currentPlayer, endGameByNetWorth, executeTrade, flightFare, fly,
-  levelOf, netWorth, ownedBy, sectionCities, sellBuilding, square, validateTrade,
+  levelOf, netWorth, ownedBy, sail, sailFare, seaRoutesFrom, sectionCities, sellBuilding, square, validateTrade,
 } from '../src/engine/game';
 import type { GameState } from '../src/engine/types';
 
@@ -30,10 +30,10 @@ function fnv(str: string) {
 }
 
 function digest(s: GameState) {
-  const players = s.players.map((p) => [p.cash, p.position, p.laps, p.bankrupt ? 1 : 0, p.skipNextTurn ? 1 : 0, p.skipAirportIncome ? 1 : 0].map((v) => fmt(v)).join(',')).join(';');
+  const players = s.players.map((p) => [p.cash, p.position, p.laps, p.lapProgress, p.bankrupt ? 1 : 0, p.skipNextTurn ? 1 : 0, p.skipAirportIncome ? 1 : 0].map((v) => fmt(v)).join(',')).join(';');
   const keys = (r: Record<number, number>) => Object.keys(r).map(Number).sort((a, b) => a - b).map((k) => `${k}:${fmt(r[k])}`).join(',');
   return [
-    s.turn, s.current, s.phase, s.rng, s.dice ? s.dice.join('+') : '-', fmt(s.pendingBuy), s.canFly ? 1 : 0, fmt(s.winner),
+    s.turn, s.current, s.phase, s.rng, s.dice ? s.dice.join('+') : '-', fmt(s.pendingBuy), s.canFly ? 1 : 0, s.canSail ? 1 : 0, fmt(s.winner),
     s.deck.join(','), players, keys(s.owners), keys(s.levels), s.lastEvent ? `${s.lastEvent.kind}/${s.lastEvent.title}` : '-',
     s.log.length, fnv(s.log.join('\n')),
   ].join('|');
@@ -82,6 +82,12 @@ for (let g = 0; g < count; g++) {
         const fare = flightFare(s, dest);
         out.push(`F ${p.id}>${dest} fare=${fmt(fare)}`);
         if (p.cash - fare >= 300) fly(s, dest);
+      } else if (r < 0.25 && s.canSail && square(p.position).type === 'seaport') {
+        const ways = seaRoutesFrom(p.position);
+        const dest = ways[randomInt(drv, ways.length)].dest;
+        const fare = sailFare(s, dest);
+        out.push(`P ${p.id}>${dest} fare=${fmt(fare)}`);
+        if (p.cash - fare >= 300) sail(s, dest);
       } else if (r < 0.3) {
         const developed = ownedBy(s, p.id).filter((i) => levelOf(s, i) > 0);
         if (developed.length) {

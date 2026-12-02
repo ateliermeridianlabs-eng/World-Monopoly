@@ -76,7 +76,7 @@ end
 local function digest(s: any): string
 	local players = {}
 	for _, p in s.players do
-		table.insert(players, `{fmt(p.cash)},{fmt(p.position)},{fmt(p.laps)},{b(p.bankrupt)},{b(p.skipNextTurn)},{b(p.skipAirportIncome)}`)
+		table.insert(players, `{fmt(p.cash)},{fmt(p.position)},{fmt(p.laps)},{fmt(p.lapProgress)},{b(p.bankrupt)},{b(p.skipNextTurn)},{b(p.skipAirportIncome)}`)
 	end
 	return table.concat({
 		fmt(s.turn),
@@ -86,6 +86,7 @@ local function digest(s: any): string
 		if s.dice then join(s.dice, "+") else "-",
 		fmt(s.pendingBuy),
 		b(s.canFly),
+		b(s.canSail),
 		fmt(s.winner),
 		join(s.deck, ","),
 		table.concat(players, ";"),
@@ -174,6 +175,14 @@ for g = 0, count - 1 do
 				push(`F {p.id}>{dest} fare={fmt(fare)}`)
 				if p.cash - fare >= 300 then
 					Game.fly(s, dest)
+				end
+			elseif r < 0.25 and s.canSail and Game.square(p.position).type == "seaport" then
+				local ways = Game.seaRoutesFrom(p.position)
+				local dest = ways[Rng.randomInt(drv, #ways) + 1].dest
+				local fare = Game.sailFare(s, dest)
+				push(`P {p.id}>{dest} fare={fmt(fare)}`)
+				if p.cash - fare >= 300 then
+					Game.sail(s, dest)
 				end
 			elseif r < 0.3 then
 				local developed = filter(Game.ownedBy(s, p.id), function(i)

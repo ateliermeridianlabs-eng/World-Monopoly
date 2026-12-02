@@ -11,9 +11,11 @@ type Square = Types.Square
 type Section = Types.Section
 type Role = Types.Role
 type Card = Types.Card
+type Flight = Types.Flight
+type SeaRoute = Types.SeaRoute
 
 export type RawData = {
-	board: any, -- data/board.json    ({ size, squares })
+	board: any, -- data/board.json    ({ size, squares, flights, seaRoutes })
 	sections: any, -- data/sections.json ({ sections })
 	rules: any, -- data/rules.json
 	roles: any, -- data/roles.json    ({ roles })
@@ -26,7 +28,9 @@ local Data = {
 	SECTIONS = {} :: { Section },
 	RULES = nil :: any,
 	ROLES = {} :: { Role },
-	CARDS = {} :: { Card }, -- 1-based array; card index c (0-based) is CARDS[c + 1]
+	CARDS = {} :: { Card },
+	FLIGHTS = {} :: { Flight }, -- every pair of airports with its fare band
+	SEA_ROUTES = {} :: { SeaRoute }, -- shipping routes between seaports; each runs both ways -- 1-based array; card index c (0-based) is CARDS[c + 1]
 	sectionById = {} :: { [string]: Section },
 	roleById = {} :: { [string]: Role },
 	PLAYER_COLORS = { "#e8590c", "#1971c2", "#2f9e44", "#ae3ec9", "#f2c94c", "#0ca678" },
@@ -35,6 +39,8 @@ local Data = {
 	SIZE = 0,
 	HOTEL = 0,
 	AIRPORTS = {} :: { number }, -- 0-based square indexes, board order
+	SEAPORTS = {} :: { number }, -- 0-based square indexes, board order
+	flightByPair = {} :: { [string]: Flight }, -- key "min-max"
 	citiesBySection = {} :: { [string]: { number } },
 	utilitiesBySection = {} :: { [string]: { number } },
 }
@@ -51,6 +57,8 @@ function Data.load(raw: RawData)
 	Data.RULES = raw.rules
 	Data.ROLES = raw.roles.roles
 	Data.CARDS = raw.cards.worldEvents
+	Data.FLIGHTS = raw.board.flights
+	Data.SEA_ROUTES = raw.board.seaRoutes
 
 	local sectionById: { [string]: Section } = {}
 	for _, s in Data.SECTIONS do
@@ -69,9 +77,12 @@ function Data.load(raw: RawData)
 	local cities: { [string]: { number } } = {}
 	local utilities: { [string]: { number } } = {}
 	local airports: { number } = {}
+	local seaports: { number } = {}
 	for _, sq in board do
 		if sq.type == "airport" then
 			table.insert(airports, sq.index)
+		elseif sq.type == "seaport" then
+			table.insert(seaports, sq.index)
 		end
 		local section = sq.section
 		if section then
@@ -87,6 +98,12 @@ function Data.load(raw: RawData)
 	Data.citiesBySection = cities
 	Data.utilitiesBySection = utilities
 	Data.AIRPORTS = airports
+	Data.SEAPORTS = seaports
+	local flightByPair: { [string]: Flight } = {}
+	for _, f in Data.FLIGHTS do
+		flightByPair[`{math.min(f.a, f.b)}-{math.max(f.a, f.b)}`] = f
+	end
+	Data.flightByPair = flightByPair
 	Data.loaded = true
 end
 

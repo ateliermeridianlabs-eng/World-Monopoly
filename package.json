@@ -9,8 +9,10 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "board": "node scripts/generate-board.mjs",
+    "board": "node scripts/generate-layout.mjs && node scripts/generate-board.mjs",
+    "layout": "npm run board",
     "simulate": "tsx scripts/simulate.ts",
+    "e2e": "node scripts/e2e.mjs",
     "tiles": "node scripts/normalize-tiles.mjs"
   },
   "devDependencies": {
@@ -20,5 +22,8 @@
     "typescript": "5.6.3",
     "vite": "5.4.10",
     "vitest": "2.1.4"
+  },
+  "dependencies": {
+    "@trystero-p2p/nostr": "0.27.0"
   }
 }

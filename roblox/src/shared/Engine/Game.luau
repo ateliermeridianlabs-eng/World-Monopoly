@@ -20,6 +20,8 @@ type Card = Types.Card
 type TradeOffer = Types.TradeOffer
 type FeeLine = Types.FeeLine
 type BuildCheck = Types.BuildCheck
+type Flight = Types.Flight
+type SeaRoute = Types.SeaRoute
 
 local nextRandom, randomInt, shuffle = Rng.nextRandom, Rng.randomInt, Rng.shuffle
 
@@ -127,13 +129,14 @@ function Game.createGame(setups: { PlayerSetup }, seed: number?, roundLimit: num
 			cash = RULES.startingCash + orElse(role.startingCashDelta, 0),
 			position = 0,
 			laps = 0,
+			lapProgress = 0,
 			bankrupt = false,
 			skipNextTurn = false,
 			skipAirportIncome = false,
 		})
 	end
 	local state: GameState = {
-		version = 1,
+		version = 4,
 		players = players,
 		owners = {},
 		levels = {},
@@ -144,6 +147,7 @@ function Game.createGame(setups: { PlayerSetup }, seed: number?, roundLimit: num
 		dice = nil,
 		pendingBuy = nil,
 		canFly = false,
+		canSail = false,
 		lastEvent = nil,
 		deck = {},
 		rng = Rng.toInt32(seedValue),
@@ -296,22 +300,68 @@ function Game.cityRent(s: GameState, index: number): number
 end
 local cityRent = Game.cityRent
 
-local function airportMultiplier(s: GameState, owner: Player): number
-	local n = 0
-	for _, i in Data.AIRPORTS do
+-- Owner bonus on fees and fares at an airport or seaport: +bonus for each other square of that type the owner has.
+function Game.transportMultiplier(s: GameState, owner: Player, kind: string): number
+	local own = 0
+	for _, i in (if kind == "airport" then Data.AIRPORTS else Data.SEAPORTS) do
 		if s.owners[i] == owner.id then
-			n += 1
+			own += 1
 		end
 	end
-	return 1 + Data.RULES.airports.bonusPerExtraAirport * math.max(0, n - 1)
+	local bonus = if kind == "airport" then Data.RULES.airports.bonusPerExtraAirport else Data.RULES.seaports.bonusPerExtraSeaport
+	return 1 + bonus * math.max(0, own - 1)
 end
 
-function Game.airportFee(s: GameState, index: number, payer: Player, base: number): number
+-- A fee or fare of `base` at airport/seaport `index`, paid by `payer`: owner bonus, then the payer's role discount.
+function Game.travelFee(s: GameState, index: number, payer: Player, base: number): number
 	local owner = ownerOf(s, index)
-	local mult = if owner then airportMultiplier(s, owner) else 1
-	return jsRound(base * mult * orElse(roleOf(payer).airportFeeMultiplier, 1))
+	local kind = if square(index).type == "seaport" then "seaport" else "airport"
+	local mult = if owner then Game.transportMultiplier(s, owner, kind) else 1
+	return jsRound(base * mult * orElse(roleOf(payer).travelFeeMultiplier, 1))
 end
-local airportFee = Game.airportFee
+local travelFee = Game.travelFee
+
+-- The flight between two airports (its band and distance).
+function Game.flightBetween(a: number, b: number): Flight
+	local f = Data.flightByPair[`{math.min(a, b)}-{math.max(a, b)}`]
+	if not f then
+		error("bad destination")
+	end
+	return f
+end
+
+function Game.flightBand(a: number, b: number): any
+	local id = Game.flightBetween(a, b).band
+	for _, x in Data.RULES.airports.flightBands do
+		if x.id == id then
+			return x
+		end
+	end
+	error(`unknown flight band {id}`)
+end
+
+-- Sea routes from seaport `from`, each with the port at its other end.
+function Game.seaRoutesFrom(from: number): { { route: SeaRoute, dest: number } }
+	local out = {}
+	for _, r in Data.SEA_ROUTES do
+		if r.a == from or r.b == from then
+			table.insert(out, { route = r, dest = if r.a == from then r.b else r.a })
+		end
+	end
+	return out
+end
+
+-- Lap income a player would get at New Year now: amount x min(1, lapProgress / board size), rounded down.
+-- Takes the progress itself so the bot can ask "what if" without copying the player (TS spreads the player).
+function Game.lapIncomeFor(lapProgress: number): number
+	local l = Data.RULES.lapIncome
+	local share = math.min(1, lapProgress / Data.SIZE)
+	return math.floor((l.amount * share) / l.roundDownTo) * l.roundDownTo
+end
+
+function Game.lapIncome(p: Player): number
+	return Game.lapIncomeFor(p.lapProgress)
+end
 
 -- Multiplier on build fees a meter owner earns.
 function Game.utilityMultiplier(s: GameState, owner: Player, sectionId: string): number
@@ -500,6 +550,7 @@ local function finish(s: GameState, winner: Player)
 	s.winner = winner.id
 	s.pendingBuy = nil
 	s.canFly = false
+	s.canSail = false
 	log(s, `🏆 {winner.name} wins.`)
 end
 
@@ -528,8 +579,14 @@ local function payCheckpoint(s: GameState, p: Player)
 	log(s, `{p.name} collected {money(net)} salary ({jsRound(rate * 100)}% income tax).`)
 end
 
+-- Every way of reaching or passing New Year goes through move(), which calls this.
 local function newYear(s: GameState, p: Player)
+	local income = Game.lapIncome(p)
+	local walked = math.min(p.lapProgress, Data.SIZE)
+	p.lapProgress = 0
 	p.laps += 1
+	receive(p, income)
+	log(s, `{p.name} collected {money(income)} lap income ({walked} of {Data.SIZE} squares walked).`)
 	local role = roleOf(p)
 	-- TS: `role.interestRate && ...` (0 is falsy in JS)
 	if role.interestRate and role.interestRate ~= 0 and p.cash > orElse(role.interestAbove, 0) then
@@ -546,7 +603,8 @@ local function newYear(s: GameState, p: Player)
 	pay(s, p, tax, nil, "property tax")
 end
 
--- Moves forward (paying every checkpoint passed) or backward (paying nothing).
+-- Moves along the track: forward (each square counts toward lap income; pays every checkpoint and New Year
+-- passed) or backward (pays and counts nothing). The only way to reach New Year.
 local function move(s: GameState, p: Player, steps: number)
 	local SIZE = Data.SIZE
 	if steps < 0 then
@@ -556,6 +614,7 @@ local function move(s: GameState, p: Player, steps: number)
 	local k = 0
 	while k < steps and not p.bankrupt do
 		p.position = (p.position + 1) % SIZE
+		p.lapProgress += 1
 		local sq = square(p.position)
 		if sq.checkpoint then
 			payCheckpoint(s, p)
@@ -571,12 +630,18 @@ local function moveTo(s: GameState, p: Player, target: number)
 	move(s, p, (target - p.position + Data.SIZE) % Data.SIZE)
 end
 
+-- Airport landing fee or seaport docking fee for landing on `index`.
 local function landingFee(s: GameState, p: Player, index: number, multiplier: number?)
 	local owner = ownerOf(s, index)
 	if not owner or owner.id == p.id then
 		return
 	end
-	local fee = airportFee(s, index, p, Data.RULES.airports.landingFee) * orElse(multiplier, 1)
+	local port = square(index).type == "seaport"
+	local fee = travelFee(s, index, p, if port then Data.RULES.seaports.dockingFee else Data.RULES.airports.landingFee) * orElse(multiplier, 1)
+	if port then
+		pay(s, p, fee, owner, `docking fee at {square(index).name}`)
+		return
+	end
 	if owner.skipAirportIncome then
 		owner.skipAirportIncome = false
 		log(s, `{owner.name}'s airport income was skipped (flight delayed).`)
@@ -596,17 +661,20 @@ local function resolveLanding(s: GameState, p: Player, depth: number?)
 	local sq = square(p.position)
 	log(s, `{p.name} landed on {sq.name}.`)
 	local t = sq.type
-	if t == "city" or t == "utility" or t == "airport" then
+	if t == "city" or t == "utility" or t == "airport" or t == "seaport" then
 		local owner = ownerOf(s, sq.index)
 		if not owner then
 			s.pendingBuy = sq.index
 		elseif owner.id ~= p.id and t == "city" then
 			pay(s, p, cityRent(s, sq.index), owner, `rent in {sq.name}`)
-		elseif t == "airport" then
+		elseif t == "airport" or t == "seaport" then
 			landingFee(s, p, sq.index)
 		end
 		if t == "airport" then
 			s.canFly = true
+		end
+		if t == "seaport" then
+			s.canSail = true
 		end
 	elseif t == "tax" then
 		pay(s, p, Data.RULES.taxSquare.amount, nil, "tax office")
@@ -687,6 +755,32 @@ drawCard = function(s: GameState, p: Player, depth: number)
 			end
 			s.canFly = true
 		end
+	elseif t == "nearestSeaport" then
+		local best: number? = nil
+		for _, a in Data.SEAPORTS do
+			local d = (a - p.position + SIZE) % SIZE
+			if d > 0 and (best == nil or d < best) then
+				best = d
+			end
+		end
+		move(s, p, best :: number)
+		if not p.bankrupt then
+			log(s, `{p.name} landed on {square(p.position).name}.`)
+			if not ownerOf(s, p.position) then
+				s.pendingBuy = p.position
+			else
+				landingFee(s, p, p.position, e.feeMultiplier)
+			end
+			s.canSail = true
+		end
+	elseif t == "payPerSeaport" then
+		local n = 0
+		for _, i in Data.SEAPORTS do
+			if s.owners[i] == p.id then
+				n += 1
+			end
+		end
+		pay(s, p, (e.amount :: number) * n, nil, card.name)
 	elseif t == "advanceTo" then
 		moveTo(s, p, e.square :: number)
 	elseif t == "move" then
@@ -831,13 +925,16 @@ function Game.sellBuilding(s: GameState, index: number)
 	log(s, `{p.name} sold a building in {square(index).name} for {money(refund)}.`)
 end
 
-function Game.flightFare(s: GameState, dest: number): number
+-- Fare for the current player to fly from `from` (default: where they stand) to airport `dest`: the band's fare,
+-- owner bonus, role discount; free into their own airport.
+function Game.flightFare(s: GameState, dest: number, from: number?): number
 	local p = currentPlayer(s)
+	local origin = if from == nil then p.position else from
 	local owner = ownerOf(s, dest)
 	if owner and owner.id == p.id then
 		return 0
 	end
-	return airportFee(s, dest, p, Data.RULES.airports.flightFare)
+	return travelFee(s, dest, p, Game.flightBand(origin, dest).fare)
 end
 
 function Game.fly(s: GameState, dest: number)
@@ -845,9 +942,11 @@ function Game.fly(s: GameState, dest: number)
 	if s.phase ~= "action" or not s.canFly or square(p.position).type ~= "airport" then
 		error("cannot fly now")
 	end
-	if square(dest).type ~= "airport" or dest == p.position then
+	local destSq = Data.BOARD[dest + 1]
+	if not destSq or destSq.type ~= "airport" or dest == p.position then
 		error("bad destination")
 	end
+	local band = Game.flightBand(p.position, dest)
 	local fare = Game.flightFare(s, dest)
 	if p.cash < fare then
 		error("not enough cash")
@@ -862,8 +961,49 @@ function Game.fly(s: GameState, dest: number)
 	end
 	p.position = dest
 	s.canFly = false
+	s.canSail = false
 	s.pendingBuy = if ownerOf(s, dest) then nil else dest
-	log(s, `✈️ {p.name} flew to {square(dest).name}.`)
+	log(s, `✈️ {p.name} flew {string.lower(band.name)} to {square(dest).name}.`)
+end
+
+-- Fare for the current player to sail to seaport `dest`: sailFare, owner bonus, role discount; free into their own port.
+function Game.sailFare(s: GameState, dest: number): number
+	local p = currentPlayer(s)
+	local owner = ownerOf(s, dest)
+	if owner and owner.id == p.id then
+		return 0
+	end
+	return travelFee(s, dest, p, Data.RULES.seaports.sailFare)
+end
+
+-- Sails along a sea route from the seaport the current player landed on to the port at its other end.
+-- Arrival works like a flight's.
+function Game.sail(s: GameState, dest: number)
+	local p = currentPlayer(s)
+	if s.phase ~= "action" or not s.canSail or square(p.position).type ~= "seaport" then
+		error("cannot sail now")
+	end
+	local way: { route: SeaRoute, dest: number }? = nil
+	for _, r in Game.seaRoutesFrom(p.position) do
+		if r.dest == dest then
+			way = r
+			break
+		end
+	end
+	if not way then
+		error("no sea route there")
+	end
+	local fare = Game.sailFare(s, dest)
+	if p.cash < fare then
+		error("not enough cash")
+	end
+	local owner = ownerOf(s, dest)
+	pay(s, p, fare, if owner and owner.id ~= p.id then owner else nil, `{way.route.name} to {square(dest).name}`)
+	p.position = dest
+	s.canSail = false
+	s.canFly = false
+	s.pendingBuy = if ownerOf(s, dest) then nil else dest
+	log(s, `⚓ {p.name} sailed the {way.route.name} to {square(dest).name}.`)
 end
 
 function Game.endTurn(s: GameState)
@@ -876,6 +1016,7 @@ end
 advance = function(s: GameState)
 	s.pendingBuy = nil
 	s.canFly = false
+	s.canSail = false
 	for _ = 1, #s.players * 2 do
 		s.current = (s.current + 1) % #s.players
 		if s.current == 0 then
@@ -920,7 +1061,11 @@ local function allOwnedBy(s: GameState, xs: { number }, id: number): boolean
 	return true
 end
 
+-- Pure and independent of whose turn it is or the phase; only a finished game refuses trades.
 function Game.validateTrade(s: GameState, t: TradeOffer): string?
+	if s.phase == "gameOver" then
+		return "The game is over"
+	end
 	local from = s.players[t.from + 1]
 	local to = s.players[t.to + 1]
 	if not from or not to or from.id == to.id or from.bankrupt or to.bankrupt then
@@ -928,6 +1073,10 @@ function Game.validateTrade(s: GameState, t: TradeOffer): string?
 	end
 	if #t.give == 0 and #t.get == 0 then
 		return "Trade must include at least one property"
+	end
+	-- JS Number.isInteger: finite and whole
+	if t.cash ~= t.cash or math.abs(t.cash) == math.huge or t.cash ~= math.floor(t.cash) then
+		return "Cash must be a whole number"
 	end
 	if not allOwnedBy(s, t.give, from.id) then
 		return `{from.name} does not own all offered properties`
@@ -972,7 +1121,7 @@ function Game.executeTrade(s: GameState, t: TradeOffer)
 	log(s, `🤝 {from.name} traded {names(t.give)}{if t.cash > 0 then ` + {money(t.cash)}` else ""} to {to.name} for {names(t.get)}{if t.cash < 0 then ` + {money(-t.cash)}` else ""}.`)
 end
 
--- TS exports AIRPORTS, HOTEL, SIZE as constants; here they are derived when data is
--- loaded and live on the Data module (Data.AIRPORTS, Data.HOTEL, Data.SIZE).
+-- TS exports AIRPORTS, HOTEL, SEAPORTS, SIZE as constants; here they are derived when data is
+-- loaded and live on the Data module (Data.AIRPORTS, Data.HOTEL, Data.SEAPORTS, Data.SIZE).
 
 return Game

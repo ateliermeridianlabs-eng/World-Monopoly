@@ -1,8 +1,8 @@
 # World Monopoly: Roblox port (engine only)
 
-This folder is README to-do #9: the rules engine from `src/engine/` rewritten in Luau, plus the Rojo project that loads the shared `data/*.json`.
+This folder holds the Roblox port: the rules engine from `src/engine/` rewritten in Luau, plus the Rojo project that loads the shared `data/*.json`.
 
-**Done:** the engine (rules, seeded RNG, bots, trading) and a server script that plays a bot-only game and prints the result.
+**Done:** the engine (rules, seeded RNG, bots, trading, flights by fare band, seaports and sailing, lap income) and a server script that plays a bot-only game and prints the result.
 **Not done:** client GUI, board rendering, input, networking (RemoteEvents), saving. Those are later stages.
 
 ## Layout
@@ -46,7 +46,7 @@ local GameData = ReplicatedStorage.GameData
 Data.load({ board = require(GameData.board), sections = require(GameData.sections),
   rules = require(GameData.rules), roles = require(GameData.roles), cards = require(GameData.cards) })
 local s = Game.createGame({ { name = "A", isBot = true, roleId = "banker" }, ... }, seed, roundLimit)
-Bot.botStep(s)  -- or Game.roll / buy / build / sellBuilding / fly / endTurn / executeTrade
+Bot.botStep(s)  -- or Game.roll / buy / build / sellBuilding / fly / sail / endTurn / executeTrade
 ```
 
 Outside Roblox, pass any decoded JSON tables to `Data.load`. `parity/Json.luau` is a small decoder for that; inside Roblox, use the Rojo modules or `HttpService:JSONDecode`.
@@ -57,7 +57,8 @@ Outside Roblox, pass any decoded JSON tables to `Data.load`. `parity/Json.luau` 
 - **State:** it has the same shape as `GameState`, and `s.rng` holds the same signed 32-bit value. `null` fields are `nil`.
 - **Errors:** where TS throws, Luau calls `error(...)` with the same message. Use `pcall` in UI code.
 - **`canBuild`:** returns `{ ok, cost, fees, reason }` (`cost = 0`, `fees = {}` when `ok` is false). TS returns a tagged union.
-- **Constants:** `AIRPORTS`, `HOTEL` and `SIZE` live on `Data` (`Data.AIRPORTS` etc.) and are set by `Data.load`. TS computes them at import time.
+- **Constants:** `AIRPORTS`, `SEAPORTS`, `HOTEL`, `SIZE`, `FLIGHTS` and `SEA_ROUTES` live on `Data` (`Data.AIRPORTS` etc.) and are set by `Data.load`. TS computes them at import time.
+- **`lapIncome`:** `Game.lapIncome(p)` matches TS; `Game.lapIncomeFor(lapProgress)` takes the progress directly (the TS bot spreads a copy of the player instead).
 - **`createGame` without a seed:** uses `os.time() * 1000`, where TS uses `Date.now()`. Pass a seed when you need a reproducible game.
 - **Extra exports:** `Game.jsRound` (JS `Math.round`), `Game.stableSort` (JS `sort` is stable and `table.sort` is not, and tie order affects bots and debt liquidation) and `Game.sumFees`.
 
@@ -66,7 +67,7 @@ Outside Roblox, pass any decoded JSON tables to `Data.load`. `parity/Json.luau` 
 `parity/run.sh` runs the TS engine (`scripts/parity-dump.ts`) and the Luau engine (`parity/harness.luau`, run by the standalone `luau` CLI) on the same seeds and compares the output line by line.
 
 ```bash
-roblox/parity/run.sh            # seeds 1..200, round cap 400
+roblox/parity/run.sh            # seeds 1..200, round cap 400 (CI runs this on every PR)
 roblox/parity/run.sh 1000 50    # 50 games starting at seed 1000
 ```
 
