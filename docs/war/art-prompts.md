@@ -8,6 +8,12 @@ Tips:
 - If the background is not clean, follow up with: "Make the background fully transparent, keep the subject unchanged."
 - Avoid real flags, logos and insignia; the prompts ask for neutral markings so any nation can use the same unit art (the UI tints by nation color).
 
+## Status (2026-12-06)
+
+In the game (`assets/war/`): Infantry, Artillery, Tank, Fighter, Bomber (prompts 1 to 5), world map background (24), title screen (25), victory banner (26). Unit icons had a baked-in checkerboard instead of real transparency; it was removed on import.
+
+Still needed: Transport, Destroyer, Submarine, Carrier (6 to 9), buildings (10 to 17), resources (18 to 23), defeat banner (27), nation emblems (28). These still show emoji.
+
 ## Shared style suffix (append to every unit, building and resource prompt)
 
 > Flat vector game icon, top-down three-quarter view, bold clean silhouette, thick dark outline, limited palette of olive green, steel grey and warm sand with one bright accent, soft single light from top left, no text, no letters, no numbers, no flags, no national insignia, centered with generous padding, transparent background, 512x512, consistent style for a strategy board game icon set.

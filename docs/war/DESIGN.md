@@ -110,7 +110,7 @@ First simulation (10 games, 4 bots, 40 rounds): 8 ended on score, 2 by economic 
 ## Not built yet (next steps, in order)
 
 1. Balance pass with `npm run war-sim`: unit costs and upkeep, GDP, capture rate, and a reachable conquest win.
-2. Art: replace the emoji unit and resource icons using the prompts in `docs/war/art-prompts.md`.
+2. Art: ship, building and resource icons still use emoji; prompts in `docs/war/art-prompts.md`.
 3. Diplomacy: peace treaties, alliances, standing trade agreements, sanctions.
 4. Fog of war, supply lines, unit stacking limits, retreats chosen by the player.
 5. Online multiplayer: reuse `src/net/` (host-authoritative, actions as messages; the war state is already plain JSON).

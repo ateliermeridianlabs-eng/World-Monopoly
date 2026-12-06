@@ -17,6 +17,12 @@ const app = document.getElementById('app')!;
 const ICON: Record<UnitType, string> = {
   infantry: '🪖', artillery: '💥', tank: '🛡️', fighter: '✈️', bomber: '🛩️', transport: '🚢', destroyer: '⚓', submarine: '🐟', carrier: '🛳️',
 };
+// Unit art made with the Nano Banana prompts (docs/war/art-prompts.md). Units without art yet fall back to emoji.
+const ART: Partial<Record<UnitType, string>> = {
+  infantry: './war/units/infantry.webp', artillery: './war/units/artillery.webp', tank: './war/units/tank.webp',
+  fighter: './war/units/fighter.webp', bomber: './war/units/bomber.webp',
+};
+const unitIcon = (t: UnitType) => (ART[t] ? `<img class="ico" src="${ART[t]}" alt="${UNITS[t].name}">` : ICON[t]);
 const RES_ICON: Record<string, string> = { money: '$', oil: '🛢️', gas: '🔥', metals: '⛏️', rareEarths: '💎' };
 
 let state: WarState | null = load();
@@ -50,7 +56,7 @@ function renderSetup() {
   const saved = load();
   app.innerHTML = `
   <div class="war-setup">
-    <h1>World War: Strategy</h1>
+    <div class="hero" style="background-image:url(./war/screens/title.webp)"><h1>World War: Strategy</h1></div>
     <p class="sub">Run a country: build its economy, mine and drill, trade on the world market, research weapons, then win with armies, navies and air power.</p>
     <table class="nations">
       <thead><tr><th>Nation</th><th>Capital</th><th>Controlled by</th></tr></thead>
@@ -129,10 +135,29 @@ function battleText(): string {
 
 // ---------- map ----------
 
-function badge(units: Unit[]): string {
+function tally(units: Unit[]): [UnitType, number][] {
   const counts = new Map<UnitType, number>();
   for (const u of units) counts.set(u.type, (counts.get(u.type) ?? 0) + 1);
-  return [...counts].map(([t, n]) => `${ICON[t]}${n}`).join(' ');
+  return [...counts];
+}
+
+/** Text badge for HTML panels. */
+function badge(units: Unit[]): string {
+  return tally(units).map(([t, n]) => `<span class="chip">${unitIcon(t)}${n}</span>`).join(' ');
+}
+
+/** Row of unit icons with counts, centered on (x, y), for the SVG map. */
+function svgBadge(units: Unit[], x: number, y: number, size: number): string {
+  const items = tally(units);
+  const w = size * 1.6;
+  const x0 = x - (items.length * w) / 2;
+  return items.map(([t, n], i) => {
+    const cx = x0 + i * w;
+    const icon = ART[t]
+      ? `<image href="${ART[t]}" x="${cx}" y="${y - size * 0.75}" width="${size}" height="${size}"/>`
+      : `<text x="${cx + size / 2}" y="${y}" font-size="${size * 0.8}">${ICON[t]}</text>`;
+    return `${icon}<text class="count" x="${cx + size * 1.15}" y="${y + size * 0.2}" font-size="${size * 0.55}">${n}</text>`;
+  }).join('');
 }
 
 function mapSvg(s: WarState): string {
@@ -163,7 +188,7 @@ function mapSvg(s: WarState): string {
     const here = unitsAt(s, p.id);
     const r = Math.max(0.35, Math.min(0.6, p.label.r * 0.45));
     return `<g class="plabel" pointer-events="none">${p.capital ? `<text class="cap" x="${p.label.x}" y="${p.label.y - r * 1.2}" font-size="${r * 1.3}">★</text>` : ''}
-      ${here.length ? `<text class="units" x="${p.label.x}" y="${p.label.y + r * 0.4}" font-size="${r}">${badge(here)}</text>` : ''}
+      ${here.length ? svgBadge(here, p.label.x, p.label.y + r * 0.4, r * 1.3) : ''}
       ${p.deposit ? `<text class="dep" x="${p.label.x}" y="${p.label.y + r * 1.5}" font-size="${r * 0.8}">${RES_ICON[p.deposit]}${s.provinces[p.id].buildings.includes('extractor') ? '+' : ''}</text>` : ''}</g>`;
   }).join('');
   const seas = SEA_ZONES.map((z) => {
@@ -173,10 +198,11 @@ function mapSvg(s: WarState): string {
     const ring = owners.length ? ownerColor(s, owners[0]) ?? '#888' : 'transparent';
     return `<g class="${cls}" data-place="${z.id}"><circle cx="${z.label.x}" cy="${z.label.y}" r="1.5" style="stroke:${ring}"/>
       <text class="sea-name" x="${z.label.x}" y="${z.label.y - 0.3}" font-size="0.5">${esc(z.name)}</text>
-      ${here.length ? `<text class="units" x="${z.label.x}" y="${z.label.y + 0.6}" font-size="0.55">${badge(here)}</text>` : ''}</g>`;
+      ${here.length ? svgBadge(here, z.label.x, z.label.y + 0.7, 0.7) : ''}</g>`;
   }).join('');
   return `<svg class="war-map" viewBox="0 0 ${MAP_SIZE.width} ${MAP_SIZE.height}" preserveAspectRatio="xMidYMid meet">
     <rect class="ocean" x="0" y="0" width="${MAP_SIZE.width}" height="${MAP_SIZE.height}"/>
+    <image href="./war/screens/ocean.webp" x="0" y="0" width="${MAP_SIZE.width}" height="${MAP_SIZE.height}" preserveAspectRatio="xMidYMid slice" opacity="0.85"/>
     ${seaLines.join('')}${provs}${labels}${seas}</svg>`;
 }
 
@@ -224,11 +250,11 @@ function placePanel(s: WarState): string {
       const builds = BUILDING_TYPES.filter((b) => canPlace(p, b) && !st.buildings.includes(b));
       body += builds.length ? `<h3>Build</h3><div class="btns">${builds.map((b) => `<button data-build="${b}" title="${costText(BUILDINGS[b].cost)}">${b === 'extractor' && p.deposit ? BUILDINGS.extractor.names![p.deposit] : BUILDINGS[b].name}<small>${costText(BUILDINGS[b].cost)}</small></button>`).join('')}</div>` : '';
       const rec = UNIT_TYPES.map((t) => ({ t, why: recruitCheck(s, me, p.id, t) })).filter((x) => x.why === null || /Costs/.test(x.why));
-      body += rec.length ? `<h3>Recruit</h3><div class="btns">${rec.map(({ t, why }) => `<button data-recruit="${t}" ${why ? 'disabled' : ''} title="${esc(why ?? '')}">${ICON[t]} ${UNITS[t].name}<small>${costText(UNITS[t].cost)}</small></button>`).join('')}</div>` : '';
+      body += rec.length ? `<h3>Recruit</h3><div class="btns">${rec.map(({ t, why }) => `<button data-recruit="${t}" ${why ? 'disabled' : ''} title="${esc(why ?? '')}">${unitIcon(t)} ${UNITS[t].name}<small>${costText(UNITS[t].cost)}</small></button>`).join('')}</div>` : '';
     }
   }
   if (mine.length) {
-    body += `<h3>Your units</h3><div class="unit-list">${mine.map((u) => `<label class="${u.movesLeft ? '' : 'spent'}"><input type="checkbox" data-unit="${u.id}" ${picked.has(u.id) ? 'checked' : ''} ${u.movesLeft ? '' : 'disabled'}> ${ICON[u.type]} ${UNITS[u.type].name}${u.hp > 1 ? ` (${u.hp} hp)` : ''} <small>${u.movesLeft} move${u.movesLeft === 1 ? '' : 's'}</small></label>`).join('')}</div>
+    body += `<h3>Your units</h3><div class="unit-list">${mine.map((u) => `<label class="${u.movesLeft ? '' : 'spent'}"><input type="checkbox" data-unit="${u.id}" ${picked.has(u.id) ? 'checked' : ''} ${u.movesLeft ? '' : 'disabled'}> ${unitIcon(u.type)} ${UNITS[u.type].name}${u.hp > 1 ? ` (${u.hp} hp)` : ''} <small>${u.movesLeft} move${u.movesLeft === 1 ? '' : 's'}</small></label>`).join('')}</div>
       <div class="btns"><button data-act="pickall">Select all ready</button><button data-act="clear">Clear</button></div>
       ${picked.size ? `<p class="hint">${targets.length ? `Click a <b>highlighted</b> place on the map to move or attack (${targets.length} options).` : 'No legal destination for this selection.'}</p>` : ''}`;
   }
@@ -291,7 +317,7 @@ function render() {
   const panel = { place: placePanel, market: marketPanel, research: researchPanel, deals: dealsPanel, log: logPanel }[tab](s);
   const tabs = (['place', 'market', 'research', 'deals', 'log'] as const).map((t) => `<button class="tab ${tab === t ? 'on' : ''}" data-tab="${t}">${{ place: 'Selected', market: 'Market', research: 'Research', deals: 'Diplomacy', log: 'Log' }[t]}${t === 'deals' && s.deals.some((d) => d.to === currentPlayer(s).id) ? ' •' : ''}</button>`).join('');
   app.innerHTML = `${topBar(s)}
-    ${s.winner ? `<div class="banner">${esc(playerById(s, s.winner)!.name)} wins by ${esc(s.winReason ?? '')}. <button data-act="new">New war</button></div>` : ''}
+    ${s.winner ? `<div class="banner" style="background-image:linear-gradient(90deg,#000c,#0004),url(./war/screens/victory.webp)">${esc(playerById(s, s.winner)!.name)} wins by ${esc(s.winReason ?? '')}. <button data-act="new">New war</button></div>` : ''}
     ${toast ? `<div class="toast">${esc(toast)}</div>` : ''}
     <main class="war-main"><div class="map-wrap">${mapSvg(s)}</div><aside class="panel"><nav>${tabs}</nav><div class="panel-body">${panel}</div></aside></main>`;
 }
