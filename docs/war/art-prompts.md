@@ -1,6 +1,6 @@
 # Art prompts for Nano Banana (World War: Strategy)
 
-Ready to paste into Nano Banana (Google Gemini image model). The game currently uses emoji as placeholders. Output standard follows the existing tiles: 512x512 PNG, then convert to WebP to WebP (as the city tiles are) and put files in `assets/war/` with lowercase, hyphenated names (for example `assets/war/units/tank.webp`).
+Ready to paste into Nano Banana (Google Gemini image model). The game currently uses emoji as placeholders. Output standard follows the existing tiles: 512x512 PNG, then convert to WebP (as the city tiles are) and put files in `assets/war/` with lowercase, hyphenated names (for example `assets/war/units/tank.webp`).
 
 Tips:
 - Generate one icon per prompt; ask for 2 to 4 variations and pick one.
