@@ -1,0 +1,71 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; background: #10161d; color: #e6e9ee; }
+button { font: inherit; background: #26313d; color: #e6e9ee; border: 1px solid #3a4756; border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button:hover:not(:disabled) { background: #314050; }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: #c2410c; border-color: #ea580c; font-weight: 600; }
+button small { display: block; font-size: 11px; opacity: 0.75; }
+input, select { font: inherit; background: #1b232c; color: inherit; border: 1px solid #3a4756; border-radius: 4px; padding: 2px 4px; }
+input[type='number'] { width: 64px; }
+.swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.muted { color: #9aa5b1; font-size: 12px; }
+.warn { color: #ffb4a2; font-weight: 600; }
+.neg { color: #ff8a80; }
+.err { color: #ff8a80; }
+
+.war-setup { max-width: 640px; margin: 40px auto; padding: 0 16px; }
+.war-setup h1 { margin-bottom: 4px; }
+.war-setup .sub { color: #9aa5b1; }
+.war-setup table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+.war-setup td, .war-setup th { padding: 6px; border-bottom: 1px solid #26313d; text-align: left; }
+.war-setup .row { display: flex; gap: 12px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.war-setup .alt { color: #9aa5b1; margin-left: auto; }
+
+.war-top { display: flex; gap: 14px; align-items: center; padding: 8px 12px; background: #17202a; border-bottom: 1px solid #26313d; flex-wrap: wrap; }
+.war-top .res small { color: #8bd17c; }
+.war-top .spacer { flex: 1; }
+.banner { background: #14532d; padding: 10px 14px; font-weight: 600; }
+.toast { background: #1e293b; border-bottom: 1px solid #334155; padding: 6px 14px; color: #fde68a; }
+
+.war-main { display: grid; grid-template-columns: 1fr 380px; height: calc(100vh - 50px); }
+.map-wrap { overflow: hidden; display: flex; align-items: center; justify-content: center; background: #0d2a3a; }
+.war-map { width: 100%; height: 100%; }
+.war-map .ocean { fill: #0f3b52; }
+.war-map .lane { stroke: #3d7391; stroke-width: 0.08; stroke-dasharray: 0.3 0.2; }
+.war-map .prov { stroke: #10161d; stroke-width: 0.06; cursor: pointer; opacity: 0.9; }
+.war-map .prov.neutral { opacity: 0.75; }
+.war-map .prov:hover { opacity: 1; stroke: #fff; }
+.war-map .prov.sel { stroke: #fff; stroke-width: 0.18; opacity: 1; }
+.war-map .prov.target, .war-map .sea.target circle { stroke: #fde047; stroke-width: 0.22; animation: pulse 1s infinite alternate; }
+@keyframes pulse { from { stroke-opacity: 1; } to { stroke-opacity: 0.35; } }
+.war-map text { text-anchor: middle; fill: #fff; paint-order: stroke; stroke: #0008; stroke-width: 0.08; }
+.war-map .cap { fill: #fde047; }
+.war-map .sea { cursor: pointer; }
+.war-map .sea circle { fill: #134e6f; fill-opacity: 0.7; stroke-width: 0.15; }
+.war-map .sea.sel circle { stroke: #fff; }
+.war-map .sea-name { fill: #a5d8ff; font-style: italic; }
+
+.panel { background: #151c24; border-left: 1px solid #26313d; display: flex; flex-direction: column; min-height: 0; }
+.panel nav { display: flex; border-bottom: 1px solid #26313d; }
+.panel .tab { flex: 1; border: 0; border-radius: 0; background: transparent; padding: 8px 4px; }
+.panel .tab.on { background: #26313d; font-weight: 600; }
+.panel-body { padding: 10px 14px; overflow-y: auto; }
+.panel-body h2 { margin: 4px 0; font-size: 18px; }
+.panel-body h3 { margin: 12px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: #9aa5b1; }
+.panel-body .tile { width: 100%; max-height: 150px; object-fit: cover; border-radius: 6px; }
+.btns { display: flex; flex-wrap: wrap; gap: 6px; }
+.unit-list label { display: block; padding: 2px 0; }
+.unit-list label.spent { opacity: 0.5; }
+.hint { color: #fde68a; }
+.market { width: 100%; border-collapse: collapse; }
+.market td, .market th { padding: 4px; border-bottom: 1px solid #26313d; text-align: left; }
+.market tr.dead { opacity: 0.4; text-decoration: line-through; }
+.tech { padding: 6px 0; border-bottom: 1px solid #26313d; }
+.deal { padding: 6px; background: #1e293b; border-radius: 6px; margin-bottom: 6px; }
+.offer label { display: block; margin: 4px 0; }
+.log { padding-left: 18px; font-size: 12px; }
+
+@media (max-width: 900px) {
+  .war-main { grid-template-columns: 1fr; height: auto; }
+  .map-wrap { height: 55vh; }
+}

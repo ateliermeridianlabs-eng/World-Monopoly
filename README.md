@@ -1,6 +1,31 @@
 # World Monopoly
 
-A 2D economy-heavy Monopoly variant played on real world cities. Web version first (TypeScript + Vite); the Roblox (Luau) engine port is done, its client is not.
+**Direction change (December 2026): the main game is now World War: Strategy**, a turn-based war and country-simulation game on the same world map: economy, mining, oil and natural gas, a world market, weapons research, and armies, navies and air forces, against bots or other people. Design: [`docs/war/DESIGN.md`](docs/war/DESIGN.md). Art prompts for Nano Banana: [`docs/war/art-prompts.md`](docs/war/art-prompts.md).
+
+- `index.html` is the war game (`src/war/`, data in `data/war/`). `npm run dev`, then open the page.
+- `monopoly.html` is the original Monopoly variant, unchanged. Everything below the war section describes it.
+
+## War game status
+
+Done:
+
+- [x] Design doc with systems, turn loop, resources, units and win conditions.
+- [x] Map: 126 provinces and 14 sea zones built from the board map (`npm run war-map`, checked in CI).
+- [x] Rules engine (`src/war/engine.ts`): economy, deposits and extractors, factories that burn gas, upkeep and desertion, oil shortages, world market with moving prices, blockades, deals, research, land, sea and air movement, landings, bombardment, dice combat, three win conditions.
+- [x] Bot player and a bot simulation (`npm run war-sim`).
+- [x] Browser UI: setup (person, bot or neutral per nation), map, province panel, market, research, diplomacy, log, autosave. Hot-seat only.
+- [x] Tests (`tests/war.test.ts`).
+
+To do, in order:
+
+1. **Balance** (`data/war/rules.json`, then `npm run war-sim`). Bots end games with hundreds of units and no bot game has ended by conquest yet.
+2. **Art:** generate icons with the Nano Banana prompts and swap out the emoji.
+3. **Diplomacy:** peace, alliances, standing trade agreements, sanctions.
+4. **Fog of war, supply lines, player-chosen retreats.**
+5. **Online play** by reusing `src/net/`.
+6. **Roblox (Luau) port** of the war engine with a parity check.
+
+The Monopoly sections below are kept for the classic mode.
 
 ## Goal
 

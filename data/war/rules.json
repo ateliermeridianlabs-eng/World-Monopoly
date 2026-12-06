@@ -1,0 +1,69 @@
+{
+  "_note": "War game rules and numbers. Every value is an unbalanced first-pass placeholder; change numbers here, not in code, then run npm run war-sim. Combat uses a ten-sided die: a unit hits when the die (0-9) is below its attack (or defense) value.",
+  "resources": ["money", "oil", "gas", "metals", "rareEarths"],
+  "resourceNames": { "money": "Money ($B)", "oil": "Oil", "gas": "Natural gas", "metals": "Metals", "rareEarths": "Rare earths" },
+  "start": {
+    "resources": { "money": 60, "oil": 8, "gas": 6, "metals": 12, "rareEarths": 4 },
+    "capitalBuildings": ["factory", "shipyard", "airbase", "lab"],
+    "capitalUnits": ["infantry", "infantry", "infantry", "artillery", "tank", "fighter"],
+    "cityUnits": ["infantry"],
+    "fleet": ["destroyer", "transport"],
+    "neutral": { "capital": ["infantry", "infantry", "infantry", "artillery"], "city": ["infantry", "infantry"], "rural": ["infantry"] }
+  },
+  "economy": {
+    "cityGdp": { "base": 3, "perPrice": 80 },
+    "ruralGdp": 1,
+    "farmlandGdp": 2,
+    "capitalBonus": 5,
+    "occupiedShare": 0.5,
+    "capitalLostShare": 0.5,
+    "depositBase": 1,
+    "baseResearch": 1
+  },
+  "market": {
+    "basePrice": { "oil": 6, "gas": 4, "metals": 5, "rareEarths": 10 },
+    "sellSpread": 0.8,
+    "impactPerUnit": 0.03,
+    "minPrice": 0.4,
+    "maxPrice": 4,
+    "driftPerRound": 0.15
+  },
+  "combat": { "maxRounds": 4, "die": 10, "unpaidPenalty": 1, "fuelDefensePenalty": 1 },
+  "amphibious": { "requireSeaControl": true },
+  "carrierAirRange": 2,
+  "victory": {
+    "economicShare": 0.35,
+    "economicTurns": 3,
+    "roundLimit": 40,
+    "score": { "perGdp": 1, "perTechLevel": 5, "militaryDivisor": 10 }
+  },
+  "units": {
+    "infantry":  { "name": "Infantry",  "domain": "land", "cost": { "money": 8,  "metals": 1 }, "upkeep": { "money": 1 }, "attack": 2, "defense": 3, "move": 1, "hp": 1, "needs": "city" },
+    "artillery": { "name": "Artillery", "domain": "land", "cost": { "money": 12, "metals": 2 }, "upkeep": { "money": 1 }, "attack": 4, "defense": 3, "move": 1, "hp": 1, "needs": "factory" },
+    "tank":      { "name": "Tank",      "domain": "land", "cost": { "money": 18, "metals": 3, "oil": 1 }, "upkeep": { "money": 2, "oil": 1 }, "attack": 5, "defense": 4, "move": 2, "hp": 1, "needs": "factory" },
+    "fighter":   { "name": "Fighter",   "domain": "air",  "cost": { "money": 25, "metals": 2, "rareEarths": 1 }, "upkeep": { "money": 2, "oil": 1 }, "attack": 4, "defense": 5, "range": 3, "hp": 1, "needs": "airbase" },
+    "bomber":    { "name": "Bomber",    "domain": "air",  "cost": { "money": 35, "metals": 3, "rareEarths": 1 }, "upkeep": { "money": 3, "oil": 1 }, "attack": 6, "defense": 1, "range": 5, "hp": 1, "needs": "airbase", "tech": { "air": 1 } },
+    "transport": { "name": "Transport", "domain": "sea",  "cost": { "money": 14, "metals": 2 }, "upkeep": { "money": 1, "oil": 1 }, "attack": 0, "defense": 1, "move": 2, "hp": 1, "capacity": 4, "needs": "shipyard" },
+    "destroyer": { "name": "Destroyer", "domain": "sea",  "cost": { "money": 20, "metals": 3 }, "upkeep": { "money": 2, "oil": 1 }, "attack": 4, "defense": 4, "move": 2, "hp": 1, "bombard": 3, "needs": "shipyard" },
+    "submarine": { "name": "Submarine", "domain": "sea",  "cost": { "money": 20, "metals": 3, "rareEarths": 1 }, "upkeep": { "money": 2, "oil": 1 }, "attack": 5, "defense": 2, "move": 2, "hp": 1, "shipsOnly": true, "needs": "shipyard", "tech": { "naval": 1 } },
+    "carrier":   { "name": "Carrier",   "domain": "sea",  "cost": { "money": 40, "metals": 6, "rareEarths": 2 }, "upkeep": { "money": 4, "oil": 2 }, "attack": 1, "defense": 3, "move": 2, "hp": 2, "needs": "shipyard", "tech": { "naval": 2 } }
+  },
+  "buildings": {
+    "factory":   { "name": "Factory",   "cost": { "money": 25, "metals": 4 }, "where": "city", "money": 3, "unpoweredMoney": 1, "gas": 1 },
+    "extractor": { "name": "Extractor", "cost": { "money": 15, "metals": 2 }, "where": "deposit", "output": 2, "names": { "oil": "Oil well", "gas": "Gas field", "metals": "Mine", "rareEarths": "Rare earth mine" } },
+    "shipyard":  { "name": "Shipyard",  "cost": { "money": 25, "metals": 4 }, "where": "coast" },
+    "airbase":   { "name": "Airbase",   "cost": { "money": 20, "metals": 3 }, "where": "any" },
+    "lab":       { "name": "Research lab", "cost": { "money": 20, "metals": 2, "rareEarths": 1 }, "where": "city", "research": 2 }
+  },
+  "tech": {
+    "tracks": {
+      "land":     { "name": "Land warfare",  "domains": ["land"] },
+      "naval":    { "name": "Naval warfare", "domains": ["sea"] },
+      "air":      { "name": "Air power",     "domains": ["air"] },
+      "industry": { "name": "Industry",      "domains": [] }
+    },
+    "cost": [8, 16, 28],
+    "bonus": [ { "attack": 0, "defense": 0 }, { "attack": 1, "defense": 0 }, { "attack": 1, "defense": 1 }, { "attack": 2, "defense": 1 } ],
+    "industry": { "extractorBonus": [0, 1, 1, 2], "factoryBonus": [0, 0, 1, 2] }
+  }
+}
