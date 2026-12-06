@@ -10,9 +10,7 @@ Tips:
 
 ## Status (2026-12-06)
 
-In the game (`assets/war/`): Infantry, Artillery, Tank, Fighter, Bomber (prompts 1 to 5), world map background (24), title screen (25), victory banner (26). Unit icons had a baked-in checkerboard instead of real transparency; it was removed on import.
-
-Still needed: Transport, Destroyer, Submarine, Carrier (6 to 9), buildings (10 to 17), resources (18 to 23), defeat banner (27), nation emblems (28). These still show emoji.
+All 36 images are in the game (`assets/war/`): 9 units, 8 buildings, 6 resources, 9 nation emblems, map background, title, victory and defeat banners. To re-import after regenerating any of them, keep the same folder layout and file names (`units/fighter-jet.png` and so on) and run `node scripts/import-war-art.mjs <folder>`. Nano Banana draws a fake checkerboard instead of real transparency; the script removes it. Small checker patches can remain where the background is fully enclosed (inside the shipyard gantry, for example).
 
 ## Shared style suffix (append to every unit, building and resource prompt)
 

@@ -8,22 +8,22 @@ import {
   WarError, apply, blockaded, canPlace, costText, createWar, currentPlayer, gdpOf, income, legalTargets, placeName,
   playerById, quote, recruitCheck, researchCost, score, unitsAt, worldGdp,
 } from './engine';
-import type { Action, Goods, PlayerSetup, Unit, UnitType, WarState } from './types';
+import type { Action, BuildingType, Goods, PlayerSetup, Unit, UnitType, WarState } from './types';
 
 const SAVE_KEY = 'world-war-save-v1';
 const R = WAR_RULES;
 const app = document.getElementById('app')!;
 
-const ICON: Record<UnitType, string> = {
-  infantry: '🪖', artillery: '💥', tank: '🛡️', fighter: '✈️', bomber: '🛩️', transport: '🚢', destroyer: '⚓', submarine: '🐟', carrier: '🛳️',
-};
-// Unit art made with the Nano Banana prompts (docs/war/art-prompts.md). Units without art yet fall back to emoji.
-const ART: Partial<Record<UnitType, string>> = {
-  infantry: './war/units/infantry.webp', artillery: './war/units/artillery.webp', tank: './war/units/tank.webp',
-  fighter: './war/units/fighter.webp', bomber: './war/units/bomber.webp',
-};
-const unitIcon = (t: UnitType) => (ART[t] ? `<img class="ico" src="${ART[t]}" alt="${UNITS[t].name}">` : ICON[t]);
-const RES_ICON: Record<string, string> = { money: '$', oil: '🛢️', gas: '🔥', metals: '⛏️', rareEarths: '💎' };
+// Art made with the Nano Banana prompts (docs/war/art-prompts.md), imported by scripts/import-war-art.mjs.
+const ART = (t: UnitType) => `./war/units/${t}.webp`;
+const unitIcon = (t: UnitType) => `<img class="ico" src="${ART(t)}" alt="${UNITS[t].name}">`;
+const RES_FILE: Record<string, string> = { money: 'money', oil: 'oil', gas: 'gas', metals: 'metals', rareEarths: 'rare-earths', research: 'research' };
+const resSrc = (r: string) => `./war/resources/${RES_FILE[r]}.webp`;
+const resIcon = (r: string) => `<img class="ico" src="${resSrc(r)}" alt="">`;
+const EXTRACTOR_ART: Record<string, string> = { oil: 'oil-well', gas: 'gas-field', metals: 'mine', rareEarths: 'rare-earth-mine' };
+const buildingIcon = (b: BuildingType, deposit: string | null) =>
+  `<img class="ico" src="./war/buildings/${b === 'extractor' ? EXTRACTOR_ART[deposit ?? 'metals'] : b}.webp" alt="">`;
+const emblem = (nation: string) => `<img class="emblem" src="./war/emblems/${nation}.webp" alt="">`;
 
 let state: WarState | null = load();
 let selected: string | null = null;
@@ -62,7 +62,7 @@ function renderSetup() {
       <thead><tr><th>Nation</th><th>Capital</th><th>Controlled by</th></tr></thead>
       <tbody>
       ${NATIONS.map((n, i) => `<tr>
-        <td><span class="swatch" style="background:${n.color}"></span>${n.name}</td>
+        <td>${emblem(n.id)}<span class="swatch" style="background:${n.color}"></span>${n.name}</td>
         <td>${provinceById.get(n.capital)!.name}</td>
         <td><select data-nation="${n.id}">
           <option value="off"${i > 2 ? ' selected' : ''}>Neutral</option>
@@ -153,9 +153,7 @@ function svgBadge(units: Unit[], x: number, y: number, size: number): string {
   const x0 = x - (items.length * w) / 2;
   return items.map(([t, n], i) => {
     const cx = x0 + i * w;
-    const icon = ART[t]
-      ? `<image href="${ART[t]}" x="${cx}" y="${y - size * 0.75}" width="${size}" height="${size}"/>`
-      : `<text x="${cx + size / 2}" y="${y}" font-size="${size * 0.8}">${ICON[t]}</text>`;
+    const icon = `<image href="${ART(t)}" x="${cx}" y="${y - size * 0.75}" width="${size}" height="${size}"/>`;
     return `${icon}<text class="count" x="${cx + size * 1.15}" y="${y + size * 0.2}" font-size="${size * 0.55}">${n}</text>`;
   }).join('');
 }
@@ -189,7 +187,7 @@ function mapSvg(s: WarState): string {
     const r = Math.max(0.35, Math.min(0.6, p.label.r * 0.45));
     return `<g class="plabel" pointer-events="none">${p.capital ? `<text class="cap" x="${p.label.x}" y="${p.label.y - r * 1.2}" font-size="${r * 1.3}">★</text>` : ''}
       ${here.length ? svgBadge(here, p.label.x, p.label.y + r * 0.4, r * 1.3) : ''}
-      ${p.deposit ? `<text class="dep" x="${p.label.x}" y="${p.label.y + r * 1.5}" font-size="${r * 0.8}">${RES_ICON[p.deposit]}${s.provinces[p.id].buildings.includes('extractor') ? '+' : ''}</text>` : ''}</g>`;
+      ${p.deposit ? `<image href="${resSrc(p.deposit)}" x="${p.label.x - r * 0.45}" y="${p.label.y + r * 0.75}" width="${r * 0.9}" height="${r * 0.9}" opacity="${s.provinces[p.id].buildings.includes('extractor') ? 1 : 0.55}"/>` : ''}</g>`;
   }).join('');
   const seas = SEA_ZONES.map((z) => {
     const here = unitsAt(s, z.id);
@@ -214,11 +212,11 @@ function topBar(s: WarState): string {
   const share = Math.round((gdpOf(s, me.id) / worldGdp(s)) * 100);
   const res = (['money', ...GOODS] as const).map((r) => {
     const net = inc.gross[r] - inc.upkeep[r];
-    return `<span class="res" title="${R.resourceNames[r]}: income ${inc.gross[r]}, upkeep ${inc.upkeep[r]}">${RES_ICON[r]} ${me.res[r]} <small class="${net < 0 ? 'neg' : ''}">${net >= 0 ? '+' : ''}${net}</small></span>`;
+    return `<span class="res" title="${R.resourceNames[r]}: income ${inc.gross[r]}, upkeep ${inc.upkeep[r]}">${resIcon(r)} ${me.res[r]} <small class="${net < 0 ? 'neg' : ''}">${net >= 0 ? '+' : ''}${net}</small></span>`;
   }).join('');
   return `<header class="war-top">
-    <span class="who"><span class="swatch" style="background:${nationById.get(me.nation)!.color}"></span><b>${esc(me.name)}</b> · Round ${s.round}${s.roundLimit ? `/${s.roundLimit}` : ''}</span>
-    ${res}<span class="res" title="Research points (+${inc.research} per turn)">🔬 ${me.rp}</span>
+    <span class="who">${emblem(me.nation)}<b>${esc(me.name)}</b> · Round ${s.round}${s.roundLimit ? `/${s.roundLimit}` : ''}</span>
+    ${res}<span class="res" title="Research points (+${inc.research} per turn)">${resIcon('research')} ${me.rp}</span>
     <span class="res" title="Share of world GDP. Hold ${Math.round(R.victory.economicShare * 100)}% for ${R.victory.economicTurns} turns to win.">📈 ${share}%</span>
     ${me.unpaid ? '<span class="warn">Army unpaid</span>' : ''}${me.noFuel ? '<span class="warn">Out of oil</span>' : ''}${blockaded(s, me) ? '<span class="warn">Blockaded</span>' : ''}
     <span class="spacer"></span>
@@ -245,10 +243,10 @@ function placePanel(s: WarState): string {
     head = `<h2>${p.capital ? '★ ' : ''}${esc(p.name)}</h2>
       ${p.image ? `<img class="tile" src="./${p.image}" alt="">` : ''}
       <p class="muted">${owner} · ${nationById.get(p.nation)!.name} · ${p.kind === 'city' ? 'City' : 'Rural'}${p.deposit ? ` · deposit: ${R.resourceNames[p.deposit]}` : ''}${p.coast.length ? ` · coast: ${p.coast.map(placeName).join(', ')}` : ''}</p>
-      <p>Buildings: ${st.buildings.length ? st.buildings.map((b) => BUILDINGS[b].name).join(', ') : 'none'}</p>`;
+      <p>Buildings: ${st.buildings.length ? st.buildings.map((b) => `${buildingIcon(b, p.deposit)} ${b === 'extractor' && p.deposit ? BUILDINGS.extractor.names![p.deposit] : BUILDINGS[b].name}`).join(', ') : 'none'}</p>`;
     if (st.owner === me.id) {
       const builds = BUILDING_TYPES.filter((b) => canPlace(p, b) && !st.buildings.includes(b));
-      body += builds.length ? `<h3>Build</h3><div class="btns">${builds.map((b) => `<button data-build="${b}" title="${costText(BUILDINGS[b].cost)}">${b === 'extractor' && p.deposit ? BUILDINGS.extractor.names![p.deposit] : BUILDINGS[b].name}<small>${costText(BUILDINGS[b].cost)}</small></button>`).join('')}</div>` : '';
+      body += builds.length ? `<h3>Build</h3><div class="btns">${builds.map((b) => `<button data-build="${b}" title="${costText(BUILDINGS[b].cost)}">${buildingIcon(b, p.deposit)} ${b === 'extractor' && p.deposit ? BUILDINGS.extractor.names![p.deposit] : BUILDINGS[b].name}<small>${costText(BUILDINGS[b].cost)}</small></button>`).join('')}</div>` : '';
       const rec = UNIT_TYPES.map((t) => ({ t, why: recruitCheck(s, me, p.id, t) })).filter((x) => x.why === null || /Costs/.test(x.why));
       body += rec.length ? `<h3>Recruit</h3><div class="btns">${rec.map(({ t, why }) => `<button data-recruit="${t}" ${why ? 'disabled' : ''} title="${esc(why ?? '')}">${unitIcon(t)} ${UNITS[t].name}<small>${costText(UNITS[t].cost)}</small></button>`).join('')}</div>` : '';
     }
@@ -267,7 +265,7 @@ function marketPanel(s: WarState): string {
   const blocked = blockaded(s, me);
   return `<h2>World market</h2>${blocked ? '<p class="warn">Your coasts are blockaded. Break the blockade with warships to trade.</p>' : ''}
   <table class="market"><thead><tr><th>Good</th><th>Price</th><th>You have</th><th>Buy</th><th>Sell</th></tr></thead><tbody>
-  ${GOODS.map((g) => `<tr><td>${RES_ICON[g]} ${R.resourceNames[g]}</td><td>$${s.prices[g].toFixed(1)}</td><td>${me.res[g]}</td>
+  ${GOODS.map((g) => `<tr><td>${resIcon(g)} ${R.resourceNames[g]}</td><td>$${s.prices[g].toFixed(1)}</td><td>${me.res[g]}</td>
     <td>${[1, 5].map((q) => `<button data-buy="${g}" data-qty="${q}" ${blocked ? 'disabled' : ''} title="$${quote(s, g, q, true)}B">+${q}</button>`).join('')}</td>
     <td>${[1, 5].map((q) => `<button data-sell="${g}" data-qty="${q}" ${blocked || me.res[g] < q ? 'disabled' : ''} title="$${quote(s, g, q, false)}B">-${q}</button>`).join('')}</td></tr>`).join('')}
   </tbody></table>
@@ -303,7 +301,7 @@ function dealsPanel(s: WarState): string {
   </div>
   <p class="muted">Bots accept when the deal is worth at least 10% more to them at market prices. People answer on their own turn.</p>
   <h3>Standings</h3><table class="market"><tr><th>Nation</th><th>Provinces</th><th>GDP</th><th>Score</th></tr>
-  ${s.players.map((p) => `<tr class="${p.alive ? '' : 'dead'}"><td><span class="swatch" style="background:${nationById.get(p.nation)!.color}"></span>${esc(p.name)}${p.bot ? ' (bot)' : ''}</td><td>${Object.values(s.provinces).filter((x) => x.owner === p.id).length}</td><td>${gdpOf(s, p.id)}</td><td>${score(s, p.id)}</td></tr>`).join('')}</table>`;
+  ${s.players.map((p) => `<tr class="${p.alive ? '' : 'dead'}"><td>${emblem(p.nation)}${esc(p.name)}${p.bot ? ' (bot)' : ''}</td><td>${Object.values(s.provinces).filter((x) => x.owner === p.id).length}</td><td>${gdpOf(s, p.id)}</td><td>${score(s, p.id)}</td></tr>`).join('')}</table>`;
 }
 
 function logPanel(s: WarState): string {
@@ -317,7 +315,7 @@ function render() {
   const panel = { place: placePanel, market: marketPanel, research: researchPanel, deals: dealsPanel, log: logPanel }[tab](s);
   const tabs = (['place', 'market', 'research', 'deals', 'log'] as const).map((t) => `<button class="tab ${tab === t ? 'on' : ''}" data-tab="${t}">${{ place: 'Selected', market: 'Market', research: 'Research', deals: 'Diplomacy', log: 'Log' }[t]}${t === 'deals' && s.deals.some((d) => d.to === currentPlayer(s).id) ? ' •' : ''}</button>`).join('');
   app.innerHTML = `${topBar(s)}
-    ${s.winner ? `<div class="banner" style="background-image:linear-gradient(90deg,#000c,#0004),url(./war/screens/victory.webp)">${esc(playerById(s, s.winner)!.name)} wins by ${esc(s.winReason ?? '')}. <button data-act="new">New war</button></div>` : ''}
+    ${s.winner ? `<div class="banner" style="background-image:linear-gradient(90deg,#000c,#0004),url(./war/screens/${playerById(s, s.winner)!.bot && s.players.some((p) => !p.bot) ? 'defeat' : 'victory'}.webp)">${esc(playerById(s, s.winner)!.name)} wins by ${esc(s.winReason ?? '')}. <button data-act="new">New war</button></div>` : ''}
     ${toast ? `<div class="toast">${esc(toast)}</div>` : ''}
     <main class="war-main"><div class="map-wrap">${mapSvg(s)}</div><aside class="panel"><nav>${tabs}</nav><div class="panel-body">${panel}</div></aside></main>`;
 }

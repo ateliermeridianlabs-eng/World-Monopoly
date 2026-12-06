@@ -19,7 +19,7 @@ Done:
 To do, in order:
 
 1. **Balance** (`data/war/rules.json`, then `npm run war-sim`). Bots end games with hundreds of units and no bot game has ended by conquest yet.
-2. **Art:** land and air unit icons, map background, title and victory art are in. Ships, buildings and resource icons still use emoji (prompts in `docs/war/art-prompts.md`).
+2. **Art:** done (36 Nano Banana images in `assets/war/`, imported with `scripts/import-war-art.mjs`). Polish only: a few icons keep small checkerboard patches inside enclosed shapes.
 3. **Diplomacy:** peace, alliances, standing trade agreements, sanctions.
 4. **Fog of war, supply lines, player-chosen retreats.**
 5. **Online play** by reusing `src/net/`.
