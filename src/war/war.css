@@ -81,3 +81,7 @@ button .ico { width: 26px; height: 26px; }
 .emblem { width: 22px; height: 22px; object-fit: contain; vertical-align: -6px; margin-right: 6px; }
 .war-top .emblem { width: 28px; height: 28px; vertical-align: -8px; }
 .war-top .res .ico { width: 24px; height: 24px; }
+.emo { display: inline-block; width: 22px; text-align: center; }
+button .emo { width: 26px; font-size: 18px; }
+.war-map .prov.wild { opacity: 0.6; }
+.war-map .prov.tribe { opacity: 0.85; }

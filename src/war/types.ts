@@ -1,18 +1,24 @@
 // War game types. The engine (engine.ts) is DOM-free and every state is plain JSON, so saves and a future Luau port stay simple.
 
-export type Resource = 'money' | 'oil' | 'gas' | 'metals' | 'rareEarths';
+export type Resource = 'food' | 'wood' | 'stone' | 'metals' | 'money' | 'oil' | 'gas' | 'rareEarths';
 export type Goods = Exclude<Resource, 'money'>;
 export type Stock = Record<Resource, number>;
 export type Cost = Partial<Record<Resource, number>>;
 export type Domain = 'land' | 'sea' | 'air';
-export type UnitType = 'infantry' | 'artillery' | 'tank' | 'fighter' | 'bomber' | 'transport' | 'destroyer' | 'submarine' | 'carrier';
-export type BuildingType = 'factory' | 'extractor' | 'shipyard' | 'airbase' | 'lab';
-export type TechTrack = 'land' | 'naval' | 'air' | 'industry';
-export type Deposit = Goods | null;
+export type UnitType =
+  | 'villager' | 'clubman' | 'raft' | 'spearman' | 'archer' | 'galley' | 'swordsman' | 'cavalry' | 'catapult' | 'frigate'
+  | 'infantry' | 'artillery' | 'transport' | 'destroyer' | 'tank' | 'submarine' | 'carrier' | 'fighter' | 'bomber';
+export type BuildingType =
+  | 'towncenter' | 'house' | 'farm' | 'lumbercamp' | 'quarry' | 'dock' | 'barracks' | 'mine' | 'market' | 'library'
+  | 'workshop' | 'factory' | 'extractor' | 'airbase' | 'lab';
+export type TechTrack = 'tools' | 'land' | 'naval' | 'air';
+export type Deposit = 'oil' | 'gas' | 'metals' | 'rareEarths' | null;
+export type Terrain = 'plains' | 'farmland' | 'metals' | 'rareEarths' | 'oil' | 'gas';
 
 export interface UnitDef {
   name: string;
   domain: Domain;
+  age: number;
   cost: Cost;
   upkeep: Cost;
   attack: number;
@@ -23,20 +29,31 @@ export interface UnitDef {
   capacity?: number;
   bombard?: number;
   shipsOnly?: boolean;
-  needs: 'city' | 'factory' | 'shipyard' | 'airbase';
-  tech?: Partial<Record<TechTrack, number>>;
+  worker?: boolean;
+  food?: number; // food eaten per turn; default rules.economy.foodPerUnit
+  needs: BuildingType;
 }
 
 export interface BuildingDef {
   name: string;
+  age: number;
   cost: Cost;
-  where: 'city' | 'deposit' | 'coast' | 'any';
+  where: 'city' | 'any' | 'coast' | 'stone' | 'metals' | 'fuel';
+  max?: number;
+  pop?: number;
   money?: number;
   unpoweredMoney?: number;
   gas?: number;
-  output?: number;
   research?: number;
+  boost?: Resource[];
   names?: Record<string, string>;
+}
+
+export interface AgeDef {
+  id: string;
+  name: string;
+  cost: Cost;
+  needs?: Partial<Record<BuildingType, number>>;
 }
 
 export interface ProvinceDef {
@@ -72,14 +89,15 @@ export interface NationDef {
 export interface Unit {
   id: number;
   type: UnitType;
-  owner: string; // player id or NEUTRAL
+  owner: string; // player id or NEUTRAL (tribes)
   at: string; // province id or sea zone id
   hp: number;
   movesLeft: number;
+  job?: Resource | null; // villagers only: what they gather each turn
 }
 
 export interface ProvinceState {
-  owner: string;
+  owner: string; // player id or NEUTRAL (wild land or tribe)
   buildings: BuildingType[];
 }
 
@@ -89,12 +107,14 @@ export interface Player {
   nation: string;
   bot: boolean;
   alive: boolean;
+  age: number;
   res: Stock;
   rp: number;
   tech: Record<TechTrack, number>;
+  starving: boolean;
   unpaid: boolean;
   noFuel: boolean;
-  econStreak: number;
+  domStreak: number;
   transportUsed: Record<string, number>; // sea zone -> land units shipped this turn
 }
 
@@ -118,7 +138,7 @@ export interface Battle {
 }
 
 export interface WarState {
-  version: 1;
+  version: 2;
   rng: number;
   round: number;
   roundLimit: number;
@@ -146,7 +166,9 @@ export interface PlayerSetup {
 export type Action =
   | { type: 'build'; province: string; building: BuildingType }
   | { type: 'recruit'; province: string; unit: UnitType; zone?: string }
+  | { type: 'assign'; units: number[]; job: Resource }
   | { type: 'research'; track: TechTrack }
+  | { type: 'ageUp' }
   | { type: 'buy'; good: Goods; qty: number }
   | { type: 'sell'; good: Goods; qty: number }
   | { type: 'move'; units: number[]; to: string }

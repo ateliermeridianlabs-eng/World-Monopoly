@@ -2,7 +2,7 @@
 // Usage: node scripts/import-war-art.mjs <folder with units/ buildings/ resources/ emblems/ screens/>
 // Nano Banana draws a fake checkerboard instead of real transparency, so icons get their background
 // removed: flood fill from the image edge through the checkerboard colors, stopping at the dark outline.
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import sharp from 'sharp';
 
 const SRC = process.argv[2];
@@ -10,9 +10,16 @@ if (!SRC) throw new Error('usage: node scripts/import-war-art.mjs <war-art folde
 const OUT = new URL('../assets/war/', import.meta.url).pathname;
 
 const ICONS = {
-  units: { infantry: 'infantry', artillery: 'artillery', tank: 'tank', fighter: 'fighter-jet', bomber: 'bomber', transport: 'transport-ship', destroyer: 'destroyer', submarine: 'submarine', carrier: 'aircraft-carrier' },
-  buildings: { factory: 'factory', airbase: 'airbase', shipyard: 'shipyard', lab: 'research-lab', 'oil-well': 'oil-well', 'gas-field': 'gas-field', mine: 'mine', 'rare-earth-mine': 'rare-earth-mine' },
-  resources: { money: 'money', oil: 'oil', gas: 'natural-gas', metals: 'metals', 'rare-earths': 'rare-earths', research: 'research-points' },
+  units: {
+    // Stone to Iron Age (survival civilization art, added 2026-12-07)
+    villager: 'villager', clubman: 'clubman', raft: 'raft', spearman: 'spearman', archer: 'archer', galley: 'galley',
+    swordsman: 'swordsman', cavalry: 'cavalry', catapult: 'catapult', frigate: 'frigate',
+    infantry: 'infantry', artillery: 'artillery', tank: 'tank', fighter: 'fighter-jet', bomber: 'bomber', transport: 'transport-ship', destroyer: 'destroyer', submarine: 'submarine', carrier: 'aircraft-carrier' },
+  buildings: {
+    towncenter: 'town-center', house: 'house', farm: 'farm', lumbercamp: 'lumber-camp', quarry: 'quarry', dock: 'dock',
+    barracks: 'barracks', market: 'market', library: 'library', workshop: 'workshop',
+    factory: 'factory', airbase: 'airbase', shipyard: 'shipyard', lab: 'research-lab', 'oil-well': 'oil-well', 'gas-field': 'gas-field', mine: 'mine', 'rare-earth-mine': 'rare-earth-mine' },
+  resources: { food: 'food', wood: 'wood', stone: 'stone', pop: 'population', money: 'money', oil: 'oil', gas: 'natural-gas', metals: 'metals', 'rare-earths': 'rare-earths', research: 'research-points' },
   emblems: { japan: 'japan', china: 'china', russia: 'russia', germany: 'germany', uk: 'united-kingdom', usa: 'united-states', 'south-america': 'south-america', africa: 'africa', australia: 'australia' },
 };
 const SCREENS = { title: ['title-screen', 1600], victory: ['victory-banner', 1600], defeat: ['defeat-banner', 1600], ocean: ['world-map', 1440] };
@@ -103,11 +110,28 @@ async function cutout(file, out, size) {
     .webp({ quality: 82, alphaQuality: 90 }).toFile(out);
 }
 
+// Missing source files are skipped, so a partial set can be imported as the art arrives.
+const missing = [];
 for (const [dir, map] of Object.entries(ICONS)) {
   mkdirSync(`${OUT}${dir}`, { recursive: true });
   const size = dir === 'units' || dir === 'buildings' ? 384 : 256;
-  for (const [id, name] of Object.entries(map)) await cutout(`${SRC}/${dir}/${name}.png`, `${OUT}${dir}/${id}.webp`, size);
+  for (const [id, name] of Object.entries(map)) {
+    const file = `${SRC}/${dir}/${name}.png`;
+    if (!existsSync(file)) { missing.push(`${dir}/${name}.png`); continue; }
+    await cutout(file, `${OUT}${dir}/${id}.webp`, size);
+  }
 }
 mkdirSync(`${OUT}screens`, { recursive: true });
-for (const [id, [name, w]] of Object.entries(SCREENS)) await sharp(`${SRC}/screens/${name}.png`).resize(w).webp({ quality: 72 }).toFile(`${OUT}screens/${id}.webp`);
+for (const [id, [name, w]] of Object.entries(SCREENS)) {
+  const file = `${SRC}/screens/${name}.png`;
+  if (!existsSync(file)) { missing.push(`screens/${name}.png`); continue; }
+  await sharp(file).resize(w).webp({ quality: 72 }).toFile(`${OUT}screens/${id}.webp`);
+}
+// The UI reads this list to decide between art and an emoji placeholder.
+const manifest = {};
+for (const dir of [...Object.keys(ICONS), 'screens']) {
+  manifest[dir] = existsSync(`${OUT}${dir}`) ? readdirSync(`${OUT}${dir}`).filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).sort() : [];
+}
+writeFileSync(new URL('../src/war/art-manifest.json', import.meta.url), JSON.stringify(manifest, null, 2) + '\n');
 console.log('war art imported into assets/war/');
+if (missing.length) console.log(`not found (still placeholders): ${missing.join(', ')}`);

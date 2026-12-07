@@ -1,7 +1,7 @@
 import mapJson from '../../data/war/map.json';
 import nationsJson from '../../data/war/nations.json';
 import rulesJson from '../../data/war/rules.json';
-import type { BuildingDef, BuildingType, Goods, NationDef, ProvinceDef, Resource, SeaZoneDef, TechTrack, UnitDef, UnitType } from './types';
+import type { AgeDef, BuildingDef, BuildingType, Cost, Goods, NationDef, ProvinceDef, Resource, SeaZoneDef, TechTrack, Terrain, UnitDef, UnitType } from './types';
 
 export const NEUTRAL = 'neutral';
 export const WAR_RULES = rulesJson;
@@ -11,11 +11,17 @@ export const UNITS = rulesJson.units as Record<UnitType, UnitDef>;
 export const UNIT_TYPES = Object.keys(UNITS) as UnitType[];
 export const BUILDINGS = rulesJson.buildings as Record<BuildingType, BuildingDef>;
 export const BUILDING_TYPES = Object.keys(BUILDINGS) as BuildingType[];
+export const AGES = rulesJson.ages as AgeDef[];
 export const TECH_TRACKS = Object.keys(rulesJson.tech.tracks) as TechTrack[];
 export const NATIONS = nationsJson.nations as NationDef[];
 export const PROVINCES = mapJson.provinces as ProvinceDef[];
 export const SEA_ZONES = mapJson.seaZones as SeaZoneDef[];
 export const MAP_SIZE = { width: mapJson.width, height: mapJson.height };
+
+/** Cities are fertile plains; a rural province is its deposit, or farmland without one. */
+export const terrainOf = (p: ProvinceDef): Terrain => (p.kind === 'city' ? 'plains' : p.deposit ?? 'farmland');
+/** What one villager gathers per turn in this province, before tools and buildings. */
+export const yieldOf = (p: ProvinceDef): Cost => (rulesJson.terrain as unknown as Record<Terrain, Cost>)[terrainOf(p)];
 
 export const provinceById = new Map(PROVINCES.map((p) => [p.id, p]));
 export const zoneById = new Map(SEA_ZONES.map((z) => [z.id, z]));
