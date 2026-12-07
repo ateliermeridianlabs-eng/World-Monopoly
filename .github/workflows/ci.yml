@@ -17,6 +17,8 @@ jobs:
       - run: npm ci
       - name: Board data is up to date
         run: npm run board && git diff --exit-code data/board.json
+      - name: War map data is up to date
+        run: npm run war-map && git diff --exit-code data/war/map.json
       - run: npm test
       - run: npm run build
 

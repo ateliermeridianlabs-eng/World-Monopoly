@@ -1,0 +1,356 @@
+{
+  "_note": "War game nations and seas. One nation per board section. rural = the deposit of each non-city province in board order (oil, gas, metals, rareEarths or farmland). seaZones: at = label position in layout map cells; a coastal province joins its nearest zone(s), measured to the label or any extra anchor point. Deposits, capitals and sea links are gameplay picks loosely inspired by real geography, not verified data.",
+  "depositNames": {
+    "oil": "Oil Fields",
+    "gas": "Gas Fields",
+    "metals": "Mines",
+    "rareEarths": "Rare Earth Mines",
+    "farmland": "Farmland"
+  },
+  "nations": [
+    {
+      "id": "japan",
+      "name": "Japan",
+      "color": "#d6455d",
+      "capital": "tokyo",
+      "rural": [
+        "farmland",
+        "metals",
+        "farmland",
+        "gas",
+        "farmland",
+        "farmland"
+      ]
+    },
+    {
+      "id": "china",
+      "name": "China",
+      "color": "#e8590c",
+      "capital": "beijing",
+      "rural": [
+        "rareEarths",
+        "metals",
+        "rareEarths",
+        "oil",
+        "farmland",
+        "gas"
+      ]
+    },
+    {
+      "id": "russia",
+      "name": "Russia",
+      "color": "#8e3b46",
+      "capital": "moscow",
+      "rural": [
+        "oil",
+        "gas",
+        "gas",
+        "oil",
+        "metals",
+        "farmland"
+      ]
+    },
+    {
+      "id": "germany",
+      "name": "Germany",
+      "color": "#495057",
+      "capital": "berlin",
+      "rural": [
+        "metals",
+        "farmland",
+        "farmland",
+        "gas",
+        "farmland",
+        "metals"
+      ]
+    },
+    {
+      "id": "uk",
+      "name": "United Kingdom",
+      "color": "#3b5bdb",
+      "capital": "london",
+      "rural": [
+        "oil",
+        "gas",
+        "farmland",
+        "farmland",
+        "metals",
+        "farmland"
+      ]
+    },
+    {
+      "id": "usa",
+      "name": "United States",
+      "color": "#1c7ed6",
+      "capital": "washington-dc",
+      "rural": [
+        "oil",
+        "gas",
+        "metals",
+        "farmland",
+        "oil",
+        "rareEarths"
+      ]
+    },
+    {
+      "id": "south-america",
+      "name": "South America",
+      "color": "#2f9e5b",
+      "capital": "sao-paulo",
+      "rural": [
+        "oil",
+        "metals",
+        "metals",
+        "farmland",
+        "oil",
+        "farmland"
+      ]
+    },
+    {
+      "id": "africa",
+      "name": "Africa",
+      "color": "#c9822b",
+      "capital": "johannesburg",
+      "rural": [
+        "metals",
+        "oil",
+        "rareEarths",
+        "gas",
+        "metals",
+        "farmland"
+      ]
+    },
+    {
+      "id": "australia",
+      "name": "Australia",
+      "color": "#e0a526",
+      "capital": "canberra",
+      "rural": [
+        "metals",
+        "gas",
+        "metals",
+        "rareEarths",
+        "farmland",
+        "gas"
+      ]
+    }
+  ],
+  "seaZones": [
+    {
+      "id": "east-pacific",
+      "name": "East Pacific",
+      "at": [
+        3.5,
+        21
+      ],
+      "links": [
+        "caribbean",
+        "south-east-pacific",
+        "north-pacific"
+      ]
+    },
+    {
+      "id": "south-east-pacific",
+      "name": "South Pacific",
+      "at": [
+        7,
+        33
+      ],
+      "links": [
+        "east-pacific",
+        "south-atlantic",
+        "coral-sea"
+      ]
+    },
+    {
+      "id": "caribbean",
+      "name": "Caribbean Sea",
+      "at": [
+        16,
+        19.5
+      ],
+      "links": [
+        "east-pacific",
+        "north-atlantic",
+        "south-atlantic"
+      ]
+    },
+    {
+      "id": "north-atlantic",
+      "name": "North Atlantic",
+      "at": [
+        18,
+        7
+      ],
+      "links": [
+        "caribbean",
+        "north-sea",
+        "arctic-ocean",
+        "south-atlantic",
+        "mediterranean"
+      ]
+    },
+    {
+      "id": "north-sea",
+      "name": "North Sea",
+      "at": [
+        31.5,
+        8
+      ],
+      "links": [
+        "north-atlantic",
+        "baltic-sea",
+        "arctic-ocean"
+      ]
+    },
+    {
+      "id": "baltic-sea",
+      "name": "Baltic Sea",
+      "at": [
+        41,
+        4
+      ],
+      "links": [
+        "north-sea",
+        "arctic-ocean"
+      ]
+    },
+    {
+      "id": "arctic-ocean",
+      "name": "Arctic Ocean",
+      "at": [
+        40,
+        0.7
+      ],
+      "links": [
+        "north-atlantic",
+        "north-sea",
+        "baltic-sea",
+        "north-pacific"
+      ],
+      "anchors": [
+        [
+          30,
+          0.6
+        ],
+        [
+          48,
+          0.4
+        ],
+        [
+          62,
+          0.4
+        ],
+        [
+          72,
+          0.4
+        ]
+      ]
+    },
+    {
+      "id": "mediterranean",
+      "name": "Mediterranean",
+      "at": [
+        36,
+        20
+      ],
+      "links": [
+        "north-atlantic",
+        "indian-ocean"
+      ]
+    },
+    {
+      "id": "south-atlantic",
+      "name": "South Atlantic",
+      "at": [
+        23,
+        31
+      ],
+      "links": [
+        "north-atlantic",
+        "caribbean",
+        "south-east-pacific",
+        "indian-ocean"
+      ]
+    },
+    {
+      "id": "indian-ocean",
+      "name": "Indian Ocean",
+      "at": [
+        47,
+        33
+      ],
+      "links": [
+        "south-atlantic",
+        "mediterranean",
+        "south-china-sea",
+        "coral-sea"
+      ]
+    },
+    {
+      "id": "south-china-sea",
+      "name": "South China Sea",
+      "at": [
+        57,
+        24
+      ],
+      "links": [
+        "indian-ocean",
+        "sea-of-japan",
+        "coral-sea",
+        "north-pacific"
+      ]
+    },
+    {
+      "id": "sea-of-japan",
+      "name": "Sea of Japan",
+      "at": [
+        64.5,
+        14
+      ],
+      "links": [
+        "south-china-sea",
+        "north-pacific"
+      ]
+    },
+    {
+      "id": "north-pacific",
+      "name": "North Pacific",
+      "at": [
+        76,
+        17
+      ],
+      "links": [
+        "sea-of-japan",
+        "south-china-sea",
+        "arctic-ocean",
+        "east-pacific",
+        "coral-sea"
+      ],
+      "anchors": [
+        [
+          76,
+          17
+        ],
+        [
+          77,
+          6
+        ]
+      ]
+    },
+    {
+      "id": "coral-sea",
+      "name": "Coral Sea",
+      "at": [
+        72.5,
+        33
+      ],
+      "links": [
+        "north-pacific",
+        "south-china-sea",
+        "indian-ocean",
+        "south-east-pacific"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,33 @@
 # World Monopoly
 
-A 2D economy-heavy Monopoly variant played on real world cities. Web version first (TypeScript + Vite); the Roblox (Luau) engine port is done, its client is not.
+**Direction change (December 2026): the main game is now World Civilizations**, a turn-based survival-to-war strategy game on the same world map. Every nation starts with nothing but four villagers and a town center, gathers food, wood, stone and metal, builds houses, tools and barracks, climbs five ages from the Stone Age to the Modern Age, and fights with armies, navies and air forces, against bots or other people. Design: [`docs/war/DESIGN.md`](docs/war/DESIGN.md). Art prompts for Nano Banana: [`docs/war/art-prompts.md`](docs/war/art-prompts.md).
+
+- `index.html` is the war game (`src/war/`, data in `data/war/`). `npm run dev`, then open the page.
+- `monopoly.html` is the original Monopoly variant, unchanged. Everything below the war section describes it.
+
+## War game status
+
+Done:
+
+- [x] Design doc (survival rework, 2026-12-07): start from nothing, gathering by terrain, food and population, five ages, buildings, units per age, win conditions.
+- [x] Map: 126 provinces and 14 sea zones built from the board map (`npm run war-map`, checked in CI). Wild land and neutral tribes outside the capitals.
+- [x] Rules engine (`src/war/engine.ts`): villager jobs, gathering, food upkeep and starvation, population cap, ages, buildings, research (Tools, Land, Naval, Air), world market, blockades, deals, land, sea and air movement, landings, bombardment, dice combat, three win conditions.
+- [x] Bot player and a bot simulation (`npm run war-sim`).
+- [x] Browser UI: setup (person, bot or neutral per nation), map, province panel with jobs, build and train, ages and research, market, diplomacy, log, autosave. Hot-seat only.
+- [x] Tests (`tests/war.test.ts`).
+- [x] Modern art (36 Nano Banana images in `assets/war/`).
+
+To do, in order:
+
+1. **Balance** (`data/war/rules.json`, then `npm run war-sim`). Bots average the Iron Age after 120 rounds, so modern units are rare, and no game ends by conquest yet.
+2. **Early-age art:** 24 prompts (29 to 52) in `docs/war/art-prompts.md`. Save into `~/Downloads/war-art/` and run `node scripts/import-war-art.mjs ~/Downloads/war-art`; emoji until then.
+3. **Training and build times**, auto-jobs for people's villagers.
+4. **Diplomacy:** peace, alliances, tribute.
+5. **Fog of war, supply lines, player-chosen retreats.**
+6. **Online play** by reusing `src/net/`.
+7. **Roblox (Luau) port** of the war engine with a parity check.
+
+The Monopoly sections below are kept for the classic mode.
 
 ## Goal
 

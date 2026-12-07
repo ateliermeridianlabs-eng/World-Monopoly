@@ -14,7 +14,7 @@ try {
 }
 
 const PORT = 5188;
-const BASE = `http://127.0.0.1:${PORT}/`;
+const BASE = `http://127.0.0.1:${PORT}/monopoly.html`;
 const SHOTS = process.env.SHOTS ?? '/tmp/e2e-shots';
 mkdirSync(SHOTS, { recursive: true });
 
@@ -23,7 +23,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/
 // One context so both pages share a BroadcastChannel; `as=` keeps their localStorage keys apart.
 const [W, H] = (process.env.VIEWPORT ?? '1280x800').split('x').map(Number);
 const context = await browser.newContext({ viewport: { width: W, height: H } });
-await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE.slice(0, -1) });
+await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: new URL(BASE).origin });
 
 let failures = 0;
 const check = (ok, what) => {
