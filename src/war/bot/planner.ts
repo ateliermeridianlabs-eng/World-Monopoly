@@ -655,7 +655,9 @@ class Planner {
     if (next?.cost) addTo(g, ageCost(s, this.me));
     for (const [r, v] of Object.entries(next?.needs?.stock ?? {}) as [Resource, number][]) g[r] += v;
     for (const b of this.plannedBuildings()) addTo(g, BUILDINGS[b].cost);
-    g.wood = Math.max(g.wood, E.minWood) + claimCost(s, this.me).wood! * 2;
+    const cc = claimCost(s, this.me);
+    g.wood = Math.max(g.wood, E.minWood) + cc.wood! * 2;
+    g.gold += (cc.gold ?? 0) * 3;
     g.stone = Math.max(g.stone, E.minStone);
     if (this.p.age >= 2) g.metal = Math.max(g.metal, 30);
     const up = upkeepPreview(s, this.me);
@@ -687,7 +689,9 @@ class Planner {
     const cap = this.p.capital;
     const set = new Set<number>();
     if (cap && this.p.age >= M.armyFromAge) {
-      const want = Math.ceil(this.cmd() * M.garrisonShare);
+      // A third of the army at most in peace (garrisonPeaceShare), more at war; the rest clears land and fights.
+      const share = this.atWarWith().length ? M.garrisonWarShare : M.garrisonPeaceShare;
+      const want = Math.ceil(Math.min(this.cmd() * M.garrisonShare, this.combatUnits().length * share));
       const here = this.combatUnits().filter((u) => u.at === cap).sort((a, b) => UNITS[b.type].defense - UNITS[a.type].defense || a.id - b.id);
       for (const u of here.slice(0, want)) set.add(u.id);
     }
@@ -820,7 +824,7 @@ class Planner {
       const cand = field.filter((u) => !assigned.has(u.id)).map((u) => ({ u, dist: this.distFrom(d, u.at, o.at) })).filter((x) => x.dist < 12).sort((a, b) => a.dist - b.dist || a.u.id - b.u.id);
       let power = 0;
       for (const c of cand) {
-        if (power >= o.need * 1.3) break;
+        if (power >= o.need * M.objectiveMargin) break;
         assigned.set(c.u.id, o.at);
         power += this.power([c.u]);
         spare -= this.power([c.u]);
@@ -925,7 +929,7 @@ class Planner {
       if (!landShort && !targets.some((t) => this.def(t)?.region === 'gate' || this.def(t)?.terrain === 'rare' || this.def(t)?.terrain === 'oil')) break;
       if (s.provinces[u.at]?.owner === NEUTRAL && !s.tribes[u.at]) {
         const c = claimCost(s, this.me).wood ?? 0;
-        if (wood >= c) { wood -= c; owned++; continue; } // claim where it stands
+        if (wood >= c && this.stock.gold >= (claimCost(s, this.me).gold ?? 0)) { wood -= c; owned++; continue; } // claim where it stands
       }
       // Chief stays home from the Town age or in a war.
       if (u.type === 'chief' && (this.p.age >= M.armyFromAge || this.atWarWith().length)) {

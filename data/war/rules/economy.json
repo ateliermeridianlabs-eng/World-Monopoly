@@ -74,8 +74,8 @@
     },
     {
       "id": 4, "name": "Kingdom", "era": "Industrial",
-      "needs": { "population": 24, "provinces": 10, "buildings": ["library", "workshop"] },
-      "cost": { "food": 180, "wood": 140, "stone": 120, "metal": 100, "gold": 80 },
+      "needs": { "population": 22, "provinces": 10, "buildings": ["library", "workshop"] },
+      "cost": { "food": 150, "wood": 120, "stone": 100, "metal": 90, "gold": 70 },
       "rounds": 3,
       "landmarks": {
         "A": { "id": "royalAcademy", "name": "Royal Academy", "text": "+3 research per round", "effects": { "research": 3 } },
@@ -84,7 +84,7 @@
     },
     {
       "id": 5, "name": "Empire", "era": "Modern",
-      "needs": { "population": 34, "provinces": 14, "buildings": ["oilWell"] },
+      "needs": { "population": 32, "provinces": 13, "buildings": ["oilWell"] },
       "cost": { "food": 180, "metal": 200, "gold": 200, "oil": 50, "rare": 15 },
       "rounds": 4,
       "landmarks": {
@@ -94,7 +94,7 @@
     }
   ],
   "eraClock": { "rounds": [12, 26, 42, 58], "behindDiscount": 0.25, "behindFaster": 1 },
-  "claims": { "baseWood": 8, "freeProvinces": 5, "woodPerExtra": 4, "goldFromAge": 2, "goldFreeProvinces": 8, "goldPerExtra": 1, "underdogCount": 3, "underdogFactor": 0.5 },
+  "claims": { "baseWood": 8, "freeProvinces": 5, "woodPerExtra": 3, "goldFromAge": 2, "goldFreeProvinces": 10, "goldPerExtra": 1, "underdogCount": 3, "underdogFactor": 0.5 },
   "overextension": { "freeProvinces": 20, "goldPerExtra": 1 },
   "research": {
     "costs": [6, 14, 26],

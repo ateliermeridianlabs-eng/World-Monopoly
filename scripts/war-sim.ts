@@ -24,7 +24,7 @@ export interface GameStats {
 
 const NAMES = ['Ash', 'Bryn', 'Cael', 'Dara', 'Eske', 'Finn', 'Gale', 'Hale', 'Isa', 'Jory'];
 
-export function playGame(seed: number, players = 10, pace: PaceId = 'standard', difficulty: Difficulty = 'normal', mapOverride?: Parameters<typeof createGame>[2]['map']): GameStats {
+export function playGame(seed: number, players = 10, pace: PaceId = 'standard', difficulty: Difficulty = 'normal', mapOverride?: NonNullable<typeof CROWN_MAP>): GameStats {
   const t0 = Date.now();
   const map = mapOverride ?? CROWN_MAP ?? normalizeMap(JSON.parse(readFileSync(new URL('../tests/fixtures/war-mini-map.json', import.meta.url), 'utf8')), 'mini')!;
   const seats = Math.min(players, map.homelands.length);
