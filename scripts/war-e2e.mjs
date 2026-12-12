@@ -137,11 +137,18 @@ try {
   await page.waitForSelector('.report');
   check((await page.locator('.round b').textContent()) === '2', 'hot-seat: round 2 after both humans were ready');
 
-  // Saved game shows on the setup screen.
-  await page.goto(BASE);
+  // A reload in the same tab (refresh, or the dev server reloading) goes straight back into the game.
+  await page.reload();
+  await page.waitForSelector('.pass-card');
+  check((await page.evaluate(() => window.__war?.fullState?.().round)) === 2 && (await page.locator('.war-setup').count()) === 0, 'reload mid-game returns to the same round, not setup');
+
+  // A new tab shows the setup screen with the saved game offered.
+  const tab = await context.newPage();
+  await tab.goto(BASE);
   // boot() awaits the online module before drawing setup, so wait for the setup screen first.
-  await page.waitForSelector('[data-act="start"]');
-  check((await page.locator('[data-act="resume"]').count()) === 1, 'saved game can be continued');
+  await tab.waitForSelector('[data-act="start"]');
+  check((await tab.locator('[data-act="resume"]').count()) === 1, 'saved game can be continued');
+  await tab.close();
 } catch (err) {
   check(false, `unexpected: ${err.message}`);
   await shot('zz-failure').catch(() => {});
