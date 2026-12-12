@@ -18,11 +18,15 @@ describe('war bots', () => {
     expect(c).toEqual(a);
   });
 
-  it('give no invalid orders over 3 full games', () => {
-    for (const seed of [101, 202, 303]) {
-      const g = playGame(seed, 10);
-      expect(g.invalid, g.invalidSamples.join('\n')).toBe(0);
-    }
+  it('give no invalid orders over 3 full games, and use pacts, alliances, ships, isles and aircraft', () => {
+    const games = [101, 202, 303].map((seed) => playGame(seed, 10));
+    for (const g of games) expect(g.invalid, g.invalidSamples.join('\n')).toBe(0);
+    const sum = (k: 'pacts' | 'alliances' | 'islesTaken' | 'peakShips' | 'peakPlanes') => games.reduce((n, g) => n + g[k], 0);
+    expect(sum('pacts')).toBeGreaterThan(0);
+    expect(sum('alliances')).toBeGreaterThan(0);
+    expect(sum('islesTaken')).toBeGreaterThan(0);
+    expect(sum('peakShips')).toBeGreaterThan(0);
+    expect(sum('peakPlanes')).toBeGreaterThan(0);
   }, 60_000);
 
   it('finish a 10-bot game with a winner', () => {

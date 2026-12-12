@@ -2,7 +2,7 @@
 // Plays full games with Normal bots on the Crown of Ten and prints the balance metrics from the build plan.
 // JOBS=4 npm run war-sim -- 200 runs the games in 4 processes.
 import { readFileSync } from 'node:fs';
-import { CROWN_MAP, ECONOMY, normalizeMap } from '../src/war/data';
+import { CROWN_MAP, ECONOMY, UNITS, mapIndex, normalizeMap } from '../src/war/data';
 import { createGame, resolveRound, submitOrders } from '../src/war/engine';
 import { planOrders } from '../src/war/bot';
 import type { Difficulty, PaceId, WarState } from '../src/war/types';
@@ -21,8 +21,15 @@ export interface GameStats {
   invalid: number;
   invalidSamples: string[];
   ms: number;
+  /** Parts of the game the bots use: pacts and alliances formed, isles taken, peak ships and aircraft on the map. */
+  pacts: number;
+  alliances: number;
+  islesTaken: number;
+  peakShips: number;
+  peakPlanes: number;
 }
 
+const mapIndexOf = (s: WarState) => mapIndex(s.mapId);
 const NAMES = ['Ash', 'Bryn', 'Cael', 'Dara', 'Eske', 'Finn', 'Gale', 'Hale', 'Isa', 'Jory'];
 
 export function playGame(seed: number, players = 10, pace: PaceId = 'standard', difficulty: Difficulty = 'normal', mapOverride?: NonNullable<typeof CROWN_MAP>): GameStats {
@@ -37,6 +44,8 @@ export function playGame(seed: number, players = 10, pace: PaceId = 'standard', 
   const invalidSamples: string[] = [];
   let capitalCaptured = false;
   let diedEarly = false;
+  const pactKeys = new Set<string>(), allianceKeys = new Set<string>();
+  let peakShips = 0, peakPlanes = 0;
   const warOpen = Math.round(20 * (pace === 'quick' ? 2 / 3 : pace === 'epic' ? 4 / 3 : 1));
   while (!s.winner && s.round <= s.roundLimit + 1) {
     for (const p of s.players) {
@@ -47,6 +56,10 @@ export function playGame(seed: number, players = 10, pace: PaceId = 'standard', 
       for (const e of res.errors) if (invalidSamples.length < 8) invalidSamples.push(`r${s.round} ${p.id} ${e.order.type}: ${e.error}`);
     }
     s = resolveRound(s);
+    for (const pc of s.diplomacy.pacts) pactKeys.add(`${pc.a}-${pc.b}-${pc.until}`);
+    for (const al of s.diplomacy.alliances) allianceKeys.add([...al.members].sort().join('+'));
+    peakShips = Math.max(peakShips, s.units.filter((u) => UNITS[u.type].domain === 'sea').length);
+    peakPlanes = Math.max(peakPlanes, s.units.filter((u) => UNITS[u.type].domain === 'air').length);
     for (const [i, p] of s.players.entries()) {
       for (let a = 2; a <= 5; a++) if (p.age >= a && ageRound[i][a - 2] < 0) ageRound[i][a - 2] = s.round;
       const army = s.units.filter((u) => u.owner === p.id && u.type !== 'chief' && u.type !== 'scout').length;
@@ -70,6 +83,11 @@ export function playGame(seed: number, players = 10, pace: PaceId = 'standard', 
     invalid,
     invalidSamples,
     ms: Date.now() - t0,
+    pacts: pactKeys.size,
+    alliances: allianceKeys.size,
+    islesTaken: Object.entries(s.provinces).filter(([id, v]) => mapIndexOf(s).province.get(id)?.region === 'isle' && v.owner !== 'neutral').length,
+    peakShips,
+    peakPlanes,
   };
 }
 
@@ -105,6 +123,9 @@ export function summarize(games: GameStats[], seats: number, roundLimit: number)
     'Max seat win share': pct(Math.max(...wins), games.length),
     'Run time per game': `${(games.reduce((n, g) => n + g.ms, 0) / games.length / 1000).toFixed(2)} s`,
     'Invalid bot orders': String(games.reduce((n, g) => n + g.invalid, 0)),
+    'Pacts / alliances formed per game': `${(games.reduce((n, g) => n + g.pacts, 0) / games.length).toFixed(1)} / ${(games.reduce((n, g) => n + g.alliances, 0) / games.length).toFixed(1)}`,
+    'Isles held at the end, per game': (games.reduce((n, g) => n + g.islesTaken, 0) / games.length).toFixed(1),
+    'Peak ships / aircraft on the map, median': `${median(games.map((g) => g.peakShips))} / ${median(games.map((g) => g.peakPlanes))}`,
   };
 }
 

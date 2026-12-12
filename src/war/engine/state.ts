@@ -34,6 +34,14 @@ export function paceCost(s: { options: GameOptions }, cost: Cost): Cost {
   return out;
 }
 
+/** One-way mix of the seed (murmur3 finalizer): differs per game, reveals nothing usable about the RNG. */
+function saltFromSeed(seed: number): number {
+  let h = (seed ^ 0x9e3779b9) | 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
 export function createGame(setup: PlayerSetup[], seed: number, options: CreateOptions = {}): WarState {
   if (options.map) registerMap(options.map);
   const mapId = options.map?.id ?? options.mapId ?? DEFAULT_MAP_ID;
@@ -48,6 +56,7 @@ export function createGame(setup: PlayerSetup[], seed: number, options: CreateOp
     openLands: options.openLands ?? false,
     mapId,
     tips: options.tips ?? true,
+    botSalt: saltFromSeed(seed),
   };
 
   const s: WarState = {

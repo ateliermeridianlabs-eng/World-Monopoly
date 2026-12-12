@@ -23,7 +23,7 @@
     "den": { "count": 2, "attack": 2, "defense": 2, "regrowEvery": 0, "reward": { "food": 25, "wood": 10 } },
     "camp": { "count": 3, "attack": 2, "defense": 3, "regrowEvery": 8, "maxPerEra": 1, "reward": { "random": 40 }, "randomFrom": ["food", "wood", "stone", "metal"] },
     "gate": { "count": 3, "eraStrength": true, "regrowEvery": 6, "max": 5, "reward": { "gold": 60 } },
-    "isle": { "count": 3, "eraStrength": true, "regrowEvery": 6, "max": 6, "reward": { "gold": 40, "rare": 5 } },
+    "isle": { "count": 3, "eraStrength": true, "regrowEvery": 6, "max": 4, "reward": { "gold": 40, "rare": 5 } },
     "throne": { "count": 6, "eraStrength": true, "regrowEvery": 5, "max": 8, "stopsInReckoning": true, "reward": { "gold": 150 } },
     "eraStrengthBase": 2,
     "terrainBonus": true,

@@ -10,7 +10,7 @@ import type {
 import {
   ageCheck, ageCost, battleOdds, buildCheck, canBuildHere, claimCost, command, commandUsed, crews, crewsBusy, dealValue,
   hasPact, isAtWar, paceRound, researchCheck, shelter, storageCap, trainCheck, unitCost, validateOrder, warOpensRound,
-  willBeAtWar, yieldPer, slotsIn, capitalsOpenRound, upkeepPreview, hearths, batchSize, quote, areAllied,
+  willBeAtWar, yieldPer, slotsIn, capitalsOpenRound, upkeepPreview, hearths, batchSize, quote, areAllied, boatSpace,
 } from '../engine';
 import { applyEconomyOrder, ECONOMY_ORDERS, MARKET_ORDERS } from '../engine/orders';
 import { ownedBuildings, peopleCount, soldierPeople } from '../engine/economy';
@@ -21,6 +21,9 @@ import type { DifficultyRules, PersonalityRules } from './personality';
 
 const E = BOTS.economy;
 const M = BOTS.military;
+const NAVY = BOTS.navy;
+const AIR = BOTS.air;
+const PACTS = BOTS.pacts;
 
 type Bag = Record<Resource, number>;
 /**
@@ -112,6 +115,7 @@ class Planner {
     }
     this.fixCapital();
     this.diplomacy();
+    this.pactsAndAlliances();
     this.ageUp();
     this.research();
     this.construction();
@@ -154,7 +158,13 @@ class Planner {
         const canPay = (Object.entries(o.get ?? {}) as [Resource, number][]).every(([r, v]) => this.stock[r] >= v);
         accept = canPay && gain >= loss * (1 + BOTS.deals.margin);
       }
-      // Bots never ally (spec 17).
+      else if (o.kind === 'alliance') {
+        // Coalitions only: accept an alliance from someone who fights one of my enemies (the Leader first).
+        const theirWars = this.s.players.filter((x) => x.id !== o.from && willBeAtWar(this.s, o.from, x.id)).map((x) => x.id);
+        const common = this.atWarWith().filter((w) => theirWars.includes(w));
+        const coalitionTime = common.includes(this.s.diplomacy.leader ?? '') || this.s.round >= paceRound(this.s, PACTS.allianceFromRound);
+        accept = PACTS.allianceVsLeader && coalitionTime && !this.atWarWith().includes(o.from) && common.length > 0;
+      }
       if (!this.try({ type: 'answer', offer: o.id, accept }) && accept) this.try({ type: 'answer', offer: o.id, accept: false });
     }
   }
@@ -181,12 +191,13 @@ class Planner {
   private _salt: number | null = null;
   /**
    * Tie-break that stays the same for the whole game (targets the army walks to, so it does not turn around every
-   * round). Salted with this game's seeded bonus-land layout, so it differs between games.
+   * round). Salted per game, so the same seat does not always make the same choice.
    */
   stableTie(key: string): number {
     if (this._salt === null) {
-      let salt = 0;
-      for (const [id, pv] of Object.entries(this.s.provinces)) if (pv.variant && this.def(id)?.realm === this.p.realm) salt = (salt + Math.floor(tieBreak(0, id, pv.variant) * 1e9)) | 0;
+      // Per-game salt from the options (older saves: the seeded bonus-land layout of my homeland).
+      let salt = this.v.options.botSalt ?? 0;
+      if (!this.v.options.botSalt) for (const [id, pv] of Object.entries(this.s.provinces)) if (pv.variant && this.def(id)?.realm === this.p.realm) salt = (salt + Math.floor(tieBreak(0, id, pv.variant) * 1e9)) | 0;
       this._salt = salt;
     }
     return tieBreak(this._salt, this.me, key);
@@ -236,6 +247,50 @@ class Planner {
       if (!best || score > best.score || (score === best.score && this.tie(o.id) > this.tie(best.id))) best = { id: o.id, score };
     }
     if (best) this.try({ type: 'declareWar', target: best.id });
+  }
+
+  /**
+   * Pacts and coalitions (runs after the war decision). At war, secure the other flank with a non-aggression pact;
+   * against the Leader, ask another of its enemies for an alliance.
+   */
+  pactsAndAlliances() {
+    const s = this.s;
+    if (s.round < warOpensRound(s) || this.p.rebel) return;
+    const wars = this.atWarWith();
+    if (!wars.length) return;
+    let offers = 0;
+    const mine = new Set(this.owned());
+    const reachOf = (pid: string) => {
+      let r = Infinity;
+      for (const t of this.enemyLand(pid)) for (const m of mine) r = Math.min(r, hopDistance(s.mapId, m, t, 'land'));
+      return r;
+    };
+    if (PACTS.flankWhenAtWar) {
+      const others = s.players
+        .filter((o) => o.id !== this.me && !o.rebel && !wars.includes(o.id) && !hasPact(s, this.me, o.id) && !areAllied(s, this.me, o.id))
+        .map((o) => ({ id: o.id, reach: reachOf(o.id) }))
+        .filter((x) => x.reach <= M.warReach)
+        // Only a flank that could hurt me: its army is at least close to mine.
+        .filter((x) => this.power(s.units.filter((u) => u.owner === x.id)) >= this.power(this.myUnits()) * PACTS.flankIfTheirPower)
+        .sort((a, b) => a.reach - b.reach || this.tie(b.id) - this.tie(a.id));
+      for (const o of others) {
+        if (offers >= PACTS.maxOffersPerRound) break;
+        // Ask the same neighbour again only every few rounds (bots keep no memory between rounds).
+        if ((s.round + Math.floor(this.stableTie(o.id) * PACTS.offerEvery)) % PACTS.offerEvery !== 0) continue;
+        if (this.try({ type: 'offerPact', target: o.id })) offers++;
+      }
+    }
+    // The common enemy: the Leader, else the top scorer among my enemies.
+    const top = [...wars].sort((a, b) => (s.players.find((x) => x.id === b)?.score ?? 0) - (s.players.find((x) => x.id === a)?.score ?? 0))[0];
+    const leader = s.diplomacy.leader && wars.includes(s.diplomacy.leader) ? s.diplomacy.leader : PACTS.allianceVsTopScorer ? top : null;
+    // Before the War act, only the Leader mark (20 percent of the land) brings bots into an alliance.
+    const coalitionTime = s.diplomacy.leader === leader || s.round >= paceRound(s, PACTS.allianceFromRound);
+    if (PACTS.allianceVsLeader && coalitionTime && leader && leader !== this.me && (s.round + Math.floor(this.stableTie(leader) * PACTS.offerEvery)) % PACTS.offerEvery === 0) {
+      const friends = s.players
+        .filter((o) => o.id !== this.me && o.id !== leader && !o.rebel && willBeAtWar(s, o.id, leader) && !wars.includes(o.id) && !areAllied(s, this.me, o.id))
+        .sort((a, b) => this.tie(b.id) - this.tie(a.id));
+      for (const o of friends) if (this.try({ type: 'offerAlliance', target: o.id })) break;
+    }
   }
 
   /** Where the army waits in peace: my province nearest to the closest neighbour's land (or the capital). */
@@ -441,6 +496,10 @@ class Planner {
       wants.push(['factory', () => this.bestSite('factory', (id) => (id === cap ? 1 : 0)), false]);
     }
     if (age >= 5) wants.push(['lab', () => this.bestSite('lab', (id) => (id === cap ? 1 : 0)), false]);
+    // Navy for the isle, air force in the Empire age.
+    const isle = this.islePlan();
+    if (isle && !this.dockFor(isle.zone)) wants.push(['dock', () => (canBuildHere(s, isle.stage, 'dock') ? isle.stage : null), false]);
+    if (age >= AIR.fromAge && !this.has('airbase')) wants.push(['airbase', () => this.bestSite('airbase', (id) => (id === cap ? 1 : 0)), false]);
     // More improvements when crews idle.
     wants.push(['farm', () => this.bestSite('farm', yieldScore('food')), false]);
     wants.push(['lumberCamp', () => this.bestSite('lumberCamp', yieldScore('wood')), false]);
@@ -510,6 +569,111 @@ class Planner {
     return made;
   }
 
+  // ---------- navy and air ----------
+
+  /** The isle to take next: the bot's own facing isle first, then any isle in a sea zone it touches. */
+  _isle: { isle: string; zone: string; stage: string } | null | undefined;
+  islePlan(): { isle: string; zone: string; stage: string } | null {
+    if (this._isle !== undefined) return this._isle;
+    this._isle = null;
+    const s = this.s;
+    if (this.p.age < NAVY.fromAge) return null;
+    const mine = this.owned();
+    const coastal = mine.filter((id) => (this.def(id)?.coast ?? []).length && this.def(id)?.region !== 'isle');
+    // One isle per bot: its own facing isle (or, once that is held, nothing more), so the navy stays a side show.
+    const own = `isle-${this.p.realm}`;
+    if (s.provinces[own]?.owner === this.me) return null;
+    const isles = Object.keys(s.provinces).filter((id) => id === own && !(s.provinces[id].owner !== NEUTRAL && !willBeAtWar(s, this.me, s.provinces[id].owner)));
+    isles.sort((a, b) => (b === `isle-${this.p.realm}` ? 1 : 0) - (a === `isle-${this.p.realm}` ? 1 : 0) || this.stableTie(b) - this.stableTie(a));
+    for (const isle of isles) {
+      const zone = this.def(isle)!.coast[0];
+      const stage = coastal.filter((id) => this.def(id)!.coast.includes(zone)).sort((a, b) => (a === this.p.capital ? 1 : 0) - (b === this.p.capital ? 1 : 0) || this.stableTie(b) - this.stableTie(a))[0];
+      if (stage) return (this._isle = { isle, zone, stage });
+    }
+    return null;
+  }
+
+  /** An owned province with a dock that launches into this sea zone. */
+  dockFor(zone: string): string | null {
+    const withDock = this.owned().filter((id) => this.s.provinces[id].buildings.includes('dock') && this.def(id)!.coast.includes(zone));
+    if (withDock.length) return withDock[0];
+    return this.s.queues.construction.some((j) => j.player === this.me && j.building === 'dock') ? 'queued' : null;
+  }
+
+  trainNavyAndAir() {
+    const s = this.s;
+    const cmdLeft = this.cmd() - commandUsed(s, this.me);
+    if (cmdLeft <= 0) return;
+    const isle = this.islePlan();
+    const atWar = this.atWarWith();
+    const calm = !atWar.length || (!atWar.some((w) => this.losingTo(w)) && this.fieldUnits().length >= NAVY.landingParty + NAVY.spareFieldAtWar);
+    if (isle && this.combatUnits().length >= NAVY.landingParty && calm) {
+      const dock = this.dockFor(isle.zone);
+      const ships = this.myUnits().filter((u) => UNITS[u.type].domain === 'sea').length + s.queues.training.filter((j) => j.player === this.me && UNITS[j.unit].domain === 'sea').reduce((n, j) => n + j.count, 0);
+      const queued = s.queues.training.filter((j) => j.player === this.me && UNITS[j.unit].domain === 'sea').reduce((n, j) => n + j.count * (UNITS[j.unit].carries ?? 0), 0);
+      if (dock && dock !== 'queued' && ships < NAVY.maxShips && boatSpace(s, this.me, isle.zone) + queued < NAVY.landingParty) {
+        const kinds = (['transport', 'galley', 'raft'] as UnitType[]).filter((u) => UNITS[u].age <= this.p.age);
+        for (const u of kinds) if (this.trainAt('dock', u, 1) > 0) break;
+      }
+    }
+    if (this.p.age >= AIR.fromAge && this.has('airbase')) {
+      const planes = this.myUnits().filter((u) => UNITS[u.type].domain === 'air').length + s.queues.training.filter((j) => j.player === this.me && UNITS[j.unit].domain === 'air').reduce((n, j) => n + j.count, 0);
+      if (planes < AIR.maxPlanes) this.trainAt('airbase', 'fighter', 1);
+    }
+  }
+
+  /** Land a party on the isle: gather at the staging coast, then cross when the boats and the odds allow. */
+  isleMoves(field: Unit[]): Set<number> {
+    const used = new Set<number>();
+    const plan = this.islePlan();
+    if (!plan) return used;
+    const s = this.s;
+    const space = boatSpace(s, this.me, plan.zone);
+    if (space <= 0 || s.units.some((u) => u.at === plan.zone && u.owner !== this.me && UNITS[u.type].domain === 'sea')) return used;
+    // The isle waits while a war is on (the army is needed at home), unless the party is already afloat.
+    const atWar = this.atWarWith();
+    const busy = atWar.some((w) => this.losingTo(w)) || (atWar.length && field.length < NAVY.landingParty + NAVY.spareFieldAtWar);
+    if (field.length < NAVY.landingParty + NAVY.spareField || (busy && !field.some((u) => u.at === plan.stage))) return used;
+    const need = Math.max(2, this.targetPower(plan.isle) * NAVY.isleMargin);
+    const pool = field.filter((u) => u.type !== 'chief').sort((a, b) => hopDistance(s.mapId, a.at, plan.stage, 'land') - hopDistance(s.mapId, b.at, plan.stage, 'land') || a.id - b.id);
+    const party: Unit[] = [];
+    let power = 0;
+    for (const u of pool) {
+      if (party.length >= Math.min(space, NAVY.landingParty) || power >= need * M.objectiveMargin) break;
+      party.push(u);
+      power += this.power([u]);
+    }
+    if (power < need) return used;
+    for (const u of party) used.add(u.id);
+    const ready = party.filter((u) => u.at === plan.stage);
+    if (ready.length === party.length && this.odds(ready.map((u) => u.id), plan.isle) >= this.dif.attackOdds) {
+      this.try({ type: 'move', units: ready.map((u) => u.id), to: plan.isle });
+      return used;
+    }
+    for (const u of party) if (u.at !== plan.stage) this.stepToward([u.id], u.at, plan.stage);
+    return used;
+  }
+
+  /** Aircraft strike the biggest enemy stack in range when the odds are fair. */
+  airMoves() {
+    const s = this.s;
+    const planes = this.myUnits().filter((u) => UNITS[u.type].domain === 'air' && u.readyRound <= s.round && !this.moved.has(u.id));
+    if (!planes.length || !this.atWarWith().length) return;
+    const targets = new Map<string, number>();
+    for (const u of s.units) if (u.owner !== this.me && willBeAtWar(s, this.me, u.owner) && this.def(u.at)) targets.set(u.at, (targets.get(u.at) ?? 0) + 1);
+    const byBase = new Map<string, Unit[]>();
+    for (const p of planes) (byBase.get(p.at) ?? byBase.set(p.at, []).get(p.at)!).push(p);
+    for (const [, group] of byBase) {
+      const ids = group.map((u) => u.id);
+      const opts = [...targets].sort((a, b) => b[1] - a[1] || this.tie(b[0]) - this.tie(a[0]));
+      for (const [at] of opts) {
+        if (validateOrder(s, this.me, { type: 'move', units: ids, to: at })) continue;
+        if (this.odds(ids, at) < AIR.strikeOdds) continue;
+        if (this.try({ type: 'move', units: ids, to: at })) break;
+      }
+    }
+  }
+
   combatUnits(): Unit[] {
     return this.myUnits().filter((u) => UNITS[u.type].domain === 'land' && UNITS[u.type].command > 0);
   }
@@ -519,6 +683,7 @@ class Planner {
   }
 
   training() {
+    this.trainNavyAndAir();
     const s = this.s;
     const age = this.p.age;
     const cmd = this.cmd();
@@ -808,7 +973,7 @@ class Planner {
         const isCap = s.players.some((pl) => pl.capital === t);
         if (isCap && (!capOpen || this.p.age < M.capitalFromAge)) continue;
         const reg = this.def(t)?.region;
-        add(t, 100 - near * 5 + (isCap ? 30 : 0) + (reg === 'gate' || reg === 'throne' ? 15 : 0));
+        add(t, 100 - near * 5 + (isCap ? M.capitalPrio : 0) + (reg === 'gate' || reg === 'throne' ? 15 : 0));
       }
     }
     // Tribes: dens and camps next to my land, then the Crown from the Kingdom age.
@@ -839,7 +1004,9 @@ class Planner {
     // Before the Town age the Chief fights with the early guard (it returns 3 rounds after a death).
     const chief = this.myUnits().find((u) => u.type === 'chief' && movable(u));
     if (chief && this.p.age < M.armyFromAge && field.length >= 2 && !this.atWarWith().length) field.push(chief);
-    this.fieldMoves(field);
+    const toIsle = this.isleMoves(field);
+    this.fieldMoves(field.filter((u) => !toIsle.has(u.id)));
+    this.airMoves();
     this.claimMoves(movable);
   }
 

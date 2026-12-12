@@ -391,6 +391,11 @@ export interface GameOptions {
   /** Map id registered with data.ts (default: the generated Crown of Ten). */
   mapId: string;
   tips: boolean;
+  /**
+   * Public per-game number for bot tie-breaks (a hash of the seed, so it cannot be used to predict the RNG).
+   * Optional: saves from before it existed load without it.
+   */
+  botSalt?: number;
 }
 
 export interface WarState {

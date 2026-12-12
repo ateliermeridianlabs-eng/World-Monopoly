@@ -38,10 +38,14 @@
     "peaceAfterRounds": 10,
     "keepWarIfStronger": 1.5,
     "capitalFromAge": 3,
+    "capitalPrio": 30,
     "peaceIfWeaker": 0.6,
     "pactIfWeaker": 1.5,
     "warReach": 5,
     "minWarUnits": 3
   },
-  "deals": { "margin": 0.1 }
+  "deals": { "margin": 0.1 },
+  "navy": { "fromAge": 4, "landingParty": 8, "isleMargin": 1.2, "maxShips": 2, "spareField": 2, "spareFieldAtWar": 8 },
+  "air": { "fromAge": 5, "maxPlanes": 4, "strikeOdds": 0.5 },
+  "pacts": { "flankWhenAtWar": true, "maxOffersPerRound": 1, "offerEvery": 10, "flankIfTheirPower": 0.6, "allianceFromRound": 60, "allianceVsLeader": true, "allianceVsTopScorer": true }
 }
