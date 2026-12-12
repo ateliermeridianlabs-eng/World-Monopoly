@@ -173,8 +173,23 @@ class Planner {
     return this.myUnits().some((u) => links.includes(u.at) && UNITS[u.type].command > 0);
   }
 
+  /** Tie-break that changes every round (one-off choices such as whom to declare war on). */
   tie(key: string): number {
     return tieBreak(this.s.round, this.me, key);
+  }
+
+  private _salt: number | null = null;
+  /**
+   * Tie-break that stays the same for the whole game (targets the army walks to, so it does not turn around every
+   * round). Salted with this game's seeded bonus-land layout, so it differs between games.
+   */
+  stableTie(key: string): number {
+    if (this._salt === null) {
+      let salt = 0;
+      for (const [id, pv] of Object.entries(this.s.provinces)) if (pv.variant && this.def(id)?.realm === this.p.realm) salt = (salt + Math.floor(tieBreak(0, id, pv.variant) * 1e9)) | 0;
+      this._salt = salt;
+    }
+    return tieBreak(this._salt, this.me, key);
   }
 
   losingTo(other: string): boolean {
@@ -723,7 +738,6 @@ class Planner {
   distTo(target: string): Map<string, number> {
     const cached = this._dist.get(target);
     if (cached) return cached;
-    const s = this.s;
     const d = new Map<string, number>([[target, 0]]);
     const q = [target];
     while (q.length) {
@@ -735,7 +749,6 @@ class Planner {
         q.push(n);
       }
     }
-    void s;
     this._dist.set(target, d);
     return d;
   }
@@ -812,7 +825,7 @@ class Planner {
         if (gates >= M.throneGates) add(id, 90);
       }
     }
-    out.sort((a, b) => b.prio - a.prio || this.tie(b.at) - this.tie(a.at));
+    out.sort((a, b) => b.prio - a.prio || this.stableTie(b.at) - this.stableTie(a.at));
     return out;
   }
 
@@ -941,7 +954,7 @@ class Planner {
       if (s.provinces[id].owner !== NEUTRAL || s.tribes[id] || !this.visible.has(id) || taken.has(id)) return false;
       if (s.units.some((u) => u.at === id && u.owner !== this.me)) return false;
       return def.links.some((n) => mine.has(n));
-    }).sort((a, b) => value(b) - value(a) || this.tie(b) - this.tie(a));
+    }).sort((a, b) => value(b) - value(a) || this.stableTie(b) - this.stableTie(a));
     // Claim when land is short: the next age needs provinces, workers run out of slots, or the place is special.
     const slots = this.owned().reduce((n, id) => n + slotsIn(s, id), 0);
     const landShort = mine.size < needProv || slots - this.p.population < Math.max(3, this.p.population * 0.25) || this.p.age >= 4 || this.slotShort.size > 0;

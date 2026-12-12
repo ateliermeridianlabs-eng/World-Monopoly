@@ -5,7 +5,7 @@
   "resourceAge": { "food": 1, "wood": 1, "stone": 1, "metal": 2, "gold": 2, "oil": 4, "rare": 4 },
   "start": {
     "population": 3,
-    "stock": { "food": 30, "wood": 40 },
+    "stock": { "food": 30, "wood": 40, "stone": 10 },
     "buildings": ["campfire"],
     "units": ["chief"],
     "labor": { "food": 2, "wood": 1 },
@@ -85,7 +85,7 @@
     {
       "id": 5, "name": "Empire", "era": "Modern",
       "needs": { "population": 32, "provinces": 13, "buildings": ["oilWell"] },
-      "cost": { "food": 180, "metal": 200, "gold": 200, "oil": 50, "rare": 15 },
+      "cost": { "food": 180, "metal": 170, "gold": 160, "oil": 50, "rare": 15 },
       "rounds": 4,
       "landmarks": {
         "A": { "id": "grandParliament", "name": "Grand Parliament", "text": "+1 work slot in every province", "effects": { "slots": 1 } },

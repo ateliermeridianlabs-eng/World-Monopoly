@@ -7,7 +7,7 @@
   },
   "difficulties": {
     "easy": { "attackOdds": 0.8, "warRatioFactor": 1.4, "warFrom": 30 },
-    "normal": { "attackOdds": 0.62, "warRatioFactor": 1, "warFrom": 16 },
+    "normal": { "attackOdds": 0.55, "warRatioFactor": 1, "warFrom": 16 },
     "hard": { "attackOdds": 0.55, "warRatioFactor": 0.85, "warFrom": 20 }
   },
   "economy": {
