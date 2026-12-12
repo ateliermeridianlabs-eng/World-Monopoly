@@ -9,20 +9,35 @@ const SRC = process.argv[2];
 if (!SRC) throw new Error('usage: node scripts/import-war-art.mjs <war-art folder>');
 const OUT = new URL('../assets/war/', import.meta.url).pathname;
 
+// Output id (file name the UI looks for in src/war/art-manifest.json) -> source PNG name from docs/war/art-prompts.md.
+// v3 (World Civilizations) ids match src/war/ui/art.ts. Prompts 53 to 98 are the v3 additions.
 const ICONS = {
   units: {
-    // Stone to Iron Age (survival civilization art, added 2026-12-07)
-    villager: 'villager', clubman: 'clubman', raft: 'raft', spearman: 'spearman', archer: 'archer', galley: 'galley',
+    chief: 'chief', scout: 'scout', survivors: 'survivors', wolves: 'wolves', 'tribe-warrior': 'tribe-warrior', 'rebel-band': 'rebel-band',
+    clubman: 'clubman', raft: 'raft', spearman: 'spearman', archer: 'archer', galley: 'galley',
     swordsman: 'swordsman', cavalry: 'cavalry', catapult: 'catapult', frigate: 'frigate',
     infantry: 'infantry', artillery: 'artillery', tank: 'tank', fighter: 'fighter-jet', bomber: 'bomber', transport: 'transport-ship', destroyer: 'destroyer', submarine: 'submarine', carrier: 'aircraft-carrier' },
   buildings: {
-    towncenter: 'town-center', house: 'house', farm: 'farm', lumbercamp: 'lumber-camp', quarry: 'quarry', dock: 'dock',
+    campfire: 'campfire', hut: 'hut', house: 'house', 'town-hall': 'town-center', farm: 'farm', 'lumber-camp': 'lumber-camp', quarry: 'quarry',
+    storehouse: 'storehouse', palisade: 'palisade', walls: 'stone-walls', stable: 'stable', dock: 'dock',
     barracks: 'barracks', market: 'market', library: 'library', workshop: 'workshop',
-    factory: 'factory', airbase: 'airbase', shipyard: 'shipyard', lab: 'research-lab', 'oil-well': 'oil-well', 'gas-field': 'gas-field', mine: 'mine', 'rare-earth-mine': 'rare-earth-mine' },
-  resources: { food: 'food', wood: 'wood', stone: 'stone', pop: 'population', money: 'money', oil: 'oil', gas: 'natural-gas', metals: 'metals', 'rare-earths': 'rare-earths', research: 'research-points' },
-  emblems: { japan: 'japan', china: 'china', russia: 'russia', germany: 'germany', uk: 'united-kingdom', usa: 'united-states', 'south-america': 'south-america', africa: 'africa', australia: 'australia' },
+    factory: 'factory', airbase: 'airbase', shipyard: 'shipyard', lab: 'research-lab', 'oil-well': 'oil-well', 'gas-field': 'gas-field', mine: 'mine', 'rare-earth-mine': 'rare-earth-mine',
+    'wolf-den': 'wolf-den', 'tribe-camp': 'tribe-camp', 'crown-gate': 'crown-gate', 'crown-gate-oil': 'crown-gate-oil', 'crown-gate-rare': 'crown-gate-rare', throne: 'throne', isle: 'isle' },
+  landmarks: {
+    'granary-mound': 'granary-mound', 'war-totem': 'war-totem', 'great-forge': 'great-forge', 'merchant-hall': 'merchant-hall',
+    'royal-academy': 'royal-academy', arsenal: 'arsenal', 'grand-parliament': 'grand-parliament', 'strategic-command': 'strategic-command' },
+  resources: { food: 'food', wood: 'wood', stone: 'stone', population: 'population', money: 'money', oil: 'oil', gas: 'natural-gas', metals: 'metals', 'rare-earths': 'rare-earths', research: 'research-points',
+    'season-spring': 'season-spring', 'season-summer': 'season-summer', 'season-autumn': 'season-autumn', 'season-winter': 'season-winter' },
+  emblems: {
+    ashvale: 'ashvale', brightmoor: 'brightmoor', cindral: 'cindral', duskmere: 'duskmere', embersky: 'embersky',
+    frosthold: 'frosthold', greywater: 'greywater', hollowpine: 'hollowpine', ironreach: 'ironreach', jadecliff: 'jadecliff' },
 };
-const SCREENS = { title: ['title-screen', 1600], victory: ['victory-banner', 1600], defeat: ['defeat-banner', 1600], ocean: ['world-map', 1440] };
+// Full images (no background removal): id -> [folder/source name, width].
+const SCREENS = {
+  title: ['screens/title-screen', 1600], victory: ['screens/victory-banner', 1600], defeat: ['screens/defeat-banner', 1600], ocean: ['screens/world-map', 1440],
+  'title-v3': ['screens/title-v3', 1920], 'map-parchment': ['screens/map-parchment', 2340], 'outer-sea': ['screens/outer-sea', 2340],
+  'winter-overlay': ['overlays/winter', 2340], 'fog-tile': ['overlays/fog', 1024],
+};
 
 async function cutout(file, out, size) {
   const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -114,7 +129,7 @@ async function cutout(file, out, size) {
 const missing = [];
 for (const [dir, map] of Object.entries(ICONS)) {
   mkdirSync(`${OUT}${dir}`, { recursive: true });
-  const size = dir === 'units' || dir === 'buildings' ? 384 : 256;
+  const size = dir === 'units' || dir === 'buildings' || dir === 'landmarks' ? 384 : 256;
   for (const [id, name] of Object.entries(map)) {
     const file = `${SRC}/${dir}/${name}.png`;
     if (!existsSync(file)) { missing.push(`${dir}/${name}.png`); continue; }
@@ -123,9 +138,9 @@ for (const [dir, map] of Object.entries(ICONS)) {
 }
 mkdirSync(`${OUT}screens`, { recursive: true });
 for (const [id, [name, w]] of Object.entries(SCREENS)) {
-  const file = `${SRC}/screens/${name}.png`;
-  if (!existsSync(file)) { missing.push(`screens/${name}.png`); continue; }
-  await sharp(file).resize(w).webp({ quality: 72 }).toFile(`${OUT}screens/${id}.webp`);
+  const file = `${SRC}/${name}.png`;
+  if (!existsSync(file)) { missing.push(`${name}.png`); continue; }
+  await sharp(file).resize(w).webp({ quality: id.endsWith('overlay') || id === 'fog-tile' ? 80 : 72, alphaQuality: 90 }).toFile(`${OUT}screens/${id}.webp`);
 }
 // The UI reads this list to decide between art and an emoji placeholder.
 const manifest = {};
