@@ -1,0 +1,137 @@
+{
+  "_note": "Core economy numbers (spec sections 3 to 6). First guesses for bot tuning, not tested values. Change numbers here, never in code. Ages are numbered 1 (Camp) to 5 (Empire). Round numbers are Standard pace and are scaled by the pace's roundScale.",
+  "resources": ["food", "wood", "stone", "metal", "gold", "oil", "rare"],
+  "resourceNames": { "food": "Food", "wood": "Wood", "stone": "Stone", "metal": "Metal", "gold": "Gold", "oil": "Oil", "rare": "Rare earths" },
+  "resourceAge": { "food": 1, "wood": 1, "stone": 1, "metal": 2, "gold": 2, "oil": 4, "rare": 5 },
+  "start": {
+    "population": 3,
+    "stock": { "food": 30, "wood": 40 },
+    "buildings": ["campfire"],
+    "units": ["chief"],
+    "labor": { "food": 2, "wood": 1 },
+    "growth": true,
+    "revealRadius": 1
+  },
+  "terrains": ["capital", "plains", "forest", "hills", "mountain", "coast", "oil", "rare", "isle", "throne"],
+  "yields": {
+    "capital": { "food": 3, "wood": 2, "stone": 1 },
+    "plains": { "food": 3 },
+    "forest": { "food": 1, "wood": 3 },
+    "hills": { "stone": 2, "metal": 2 },
+    "mountain": { "stone": 3, "metal": 1 },
+    "coast": { "food": 2, "wood": 1, "gold": 1 },
+    "oil": { "oil": 2 },
+    "rare": { "stone": 1, "metal": 1, "rare": 1 },
+    "isle": { "food": 2, "wood": 1, "gold": 2, "rare": 1 },
+    "throne": { "food": 2, "gold": 4 }
+  },
+  "gateBonus": { "oil": 1 },
+  "variants": {
+    "riverPlains": { "terrain": "plains", "bonus": { "food": 1 }, "name": "River plains" },
+    "gameForest": { "terrain": "forest", "bonus": { "food": 1 }, "name": "Game forest" },
+    "richOre": { "terrain": "hills", "bonus": { "metal": 1 }, "name": "Rich ore" }
+  },
+  "slots": { "base": 3, "capital": 5 },
+  "improvementBonus": 1,
+  "botDifficultyYield": { "easy": 0.8, "normal": 1, "hard": 1.15 },
+  "toolsBonus": [0, 1, 1, 2],
+  "flatIncome": {
+    "throneGold": 6,
+    "isleGold": 3,
+    "baseResearch": 1
+  },
+  "storage": { "base": 150, "perAgeAboveCamp": 100 },
+  "food": { "perPerson": 1 },
+  "growth": { "perHearth": 1, "minFood": 10, "cost": 5, "springBonus": 1, "springMinFood": 20 },
+  "starvation": { "foodPerPersonLost": 3, "minPopulation": 1, "attackPenalty": 1 },
+  "firewood": { "peoplePerWood": 4, "foodPerMissingWood": 1 },
+  "seasons": {
+    "names": ["Spring", "Summer", "Autumn", "Winter"],
+    "autumnFood": 0.25,
+    "winterFood": -0.5
+  },
+  "ages": [
+    { "id": 1, "name": "Camp", "era": "Stone" },
+    {
+      "id": 2, "name": "Village", "era": "Bronze",
+      "needs": { "population": 6, "provinces": 3 },
+      "cost": { "food": 40, "wood": 40, "stone": 15 },
+      "rounds": 2,
+      "landmarks": {
+        "A": { "id": "granaryMound", "name": "Granary Mound", "text": "Food storage +100, winter food penalty only -25 percent", "effects": { "storage": { "food": 100 }, "winterFood": -0.25 } },
+        "B": { "id": "warTotem", "name": "War Totem", "text": "+1 attack for Camp and Village units, +2 Command", "effects": { "earlyUnitAttack": 1, "command": 2 } }
+      }
+    },
+    {
+      "id": 3, "name": "Town", "era": "Iron",
+      "needs": { "population": 14, "provinces": 6, "buildings": ["barracks", "mine"] },
+      "cost": { "food": 140, "wood": 120, "stone": 80, "metal": 40, "gold": 20 },
+      "rounds": 3,
+      "landmarks": {
+        "A": { "id": "greatForge", "name": "Great Forge", "text": "+1 metal per metal worker, units cost 10 percent less metal", "effects": { "workerBonus": { "metal": 1 }, "unitMetalDiscount": 0.1 } },
+        "B": { "id": "merchantHall", "name": "Merchant Hall", "text": "+4 gold per round, market sell price 90 percent", "effects": { "gold": 4, "sellSpread": 0.9 } }
+      }
+    },
+    {
+      "id": 4, "name": "Kingdom", "era": "Industrial",
+      "needs": { "population": 26, "provinces": 10, "buildings": ["library", "workshop"] },
+      "cost": { "food": 220, "wood": 160, "stone": 150, "metal": 120, "gold": 100 },
+      "rounds": 3,
+      "landmarks": {
+        "A": { "id": "royalAcademy", "name": "Royal Academy", "text": "+3 research per round", "effects": { "research": 3 } },
+        "B": { "id": "arsenal", "name": "Arsenal", "text": "Training time -1 round (minimum 1), +4 Command", "effects": { "trainingTime": -1, "command": 4 } }
+      }
+    },
+    {
+      "id": 5, "name": "Empire", "era": "Modern",
+      "needs": { "population": 38, "provinces": 14, "buildings": ["oilWell"], "stock": { "rare": 10 } },
+      "cost": { "food": 200, "metal": 250, "gold": 250, "oil": 60, "rare": 20 },
+      "rounds": 4,
+      "landmarks": {
+        "A": { "id": "grandParliament", "name": "Grand Parliament", "text": "+1 work slot in every province", "effects": { "slots": 1 } },
+        "B": { "id": "strategicCommand", "name": "Strategic Command", "text": "+1 air range, +1 defense in your own provinces", "effects": { "airRange": 1, "homeDefense": 1 } }
+      }
+    }
+  ],
+  "eraClock": { "rounds": [12, 26, 42, 58], "behindDiscount": 0.25, "behindFaster": 1 },
+  "claims": { "baseWood": 10, "freeProvinces": 4, "woodPerExtra": 5, "goldFromAge": 2, "goldFreeProvinces": 8, "goldPerExtra": 2, "underdogCount": 3, "underdogFactor": 0.5 },
+  "overextension": { "freeProvinces": 20, "goldPerExtra": 1 },
+  "research": {
+    "costs": [6, 14, 26],
+    "tracks": {
+      "tools": { "name": "Tools", "minAge": 1 },
+      "land": { "name": "Land warfare", "minAge": 2 },
+      "naval": { "name": "Naval warfare", "minAge": 2 },
+      "air": { "name": "Air power", "minAge": 5 }
+    }
+  },
+  "market": {
+    "needsBuilding": "market",
+    "goods": ["food", "wood", "stone", "metal", "oil", "rare"],
+    "basePrice": { "food": 1, "wood": 1, "stone": 2, "metal": 4, "oil": 6, "rare": 10 },
+    "sellSpread": 0.8,
+    "impactPerUnit": 0.02,
+    "driftPerRound": 0.15,
+    "minPrice": 0.4,
+    "maxPrice": 4,
+    "maxPerOrder": 200
+  },
+  "deals": { "openRound": 20, "botMargin": 0.1, "expireRounds": 1 },
+  "laborPresets": {
+    "balanced": { "food": 4, "wood": 3, "stone": 2, "metal": 2, "gold": 1, "oil": 1, "rare": 1 },
+    "food": { "food": 6, "wood": 2, "stone": 1, "metal": 1, "gold": 0, "oil": 0, "rare": 0 },
+    "build": { "food": 3, "wood": 4, "stone": 3, "metal": 2, "gold": 1, "oil": 0, "rare": 0 },
+    "war": { "food": 4, "wood": 1, "stone": 1, "metal": 3, "gold": 2, "oil": 2, "rare": 1 }
+  },
+  "paces": {
+    "quick": { "name": "Quick", "rounds": 60, "roundScale": 0.6667, "costScale": 0.85 },
+    "standard": { "name": "Standard", "rounds": 90, "roundScale": 1, "costScale": 1 },
+    "epic": { "name": "Epic", "rounds": 120, "roundScale": 1.3333, "costScale": 1.15 }
+  },
+  "onboarding": {
+    "1": "Put 2 survivors on food and 1 on wood",
+    "2": "Build a hut before winter (round 4)",
+    "3": "Send your scout to claim the forest"
+  },
+  "news": { "keepRounds": 10 }
+}
