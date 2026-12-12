@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import map from '../data/war/map.json';
 import realmsJson from '../data/war/realms.json';
+import { REALM_EDGES } from '../src/war/data';
 
 interface Province { id: string; region: string; terrain: string; realm: string | null; capital: boolean; links: string[]; coast: string[]; slots: number; defense: number }
 const provinces = map.provinces as Province[];
@@ -44,15 +45,22 @@ describe('war map', () => {
     for (const r of realms) expect(provinces.filter((p) => p.realm === r.id && p.capital)).toHaveLength(1);
   });
 
-  it('gives every capital the same start: 6 neighbours (3 plains, 3 forests), 5 slots, gate 2 and Throne 3 hops away', () => {
+  it('gives every capital 5 slots, at least 2 rich food fields next to it, gate 2 and Throne 3 hops away', () => {
     for (const r of realms) {
       const cap = provinces.find((p) => p.realm === r.id && p.capital)!;
       expect(cap.slots).toBe(5);
-      expect(cap.links.map((l) => byId.get(l)!.terrain).sort()).toEqual(['forest', 'forest', 'forest', 'plains', 'plains', 'plains']);
+      expect(cap.links).toHaveLength(6);
+      expect(cap.links.filter((l) => ['plains', 'coast'].includes(byId.get(l)!.terrain)).length).toBeGreaterThanOrEqual(2);
       const d = hops(cap.id);
       expect(d.get(`gate-${r.id}`)).toBe(2);
       expect(d.get('throne')).toBe(3);
     }
+  });
+
+  it('makes every homeland different: no two realms have the same terrain layout, and every realm has an edge', () => {
+    const layouts = realms.map((r) => provinces.filter((p) => p.realm === r.id).map((p) => p.terrain).join(','));
+    expect(new Set(layouts).size).toBe(realms.length);
+    for (const r of realms) expect(REALM_EDGES[r.id]?.text).toBeTruthy();
   });
 
   it('only mountain passes and hills give a defense bonus, and links are symmetric', () => {

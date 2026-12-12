@@ -1,4 +1,5 @@
-// Structural and fairness checks for data/war/map.json (game spec section 15.2). Exits 1 on any failure.
+// Structural and fairness checks for data/war/map.json (game spec section 15.2). Homelands differ in terrain and edge;
+// fairness is checked on total value per seat (land plus edge) and on identical distances. Exits 1 on any failure.
 // Run: npm run war-map-check   (or: node scripts/check-war-map.mjs [path/to/map.json])
 // The bot-simulation part of 15.2 (seat win shares, first contact) lives in the bot package (npm run war-sim).
 import { readFileSync } from 'node:fs';
@@ -114,6 +115,8 @@ function bfs(start, next) {
 const land = (id) => byId.get(id).links;
 const crown = (id) => ['gate', 'throne'].includes(byId.get(id).region);
 const landOutsideCrown = (id) => byId.get(id).links.filter((l) => !crown(l));
+// Passes are the template's two border provinces toward the marches (mountains in most realms, open land in some).
+const isPass = (p) => p.region === 'homeland' && (p.template === 'pass-a' || p.template === 'pass-b');
 const nearest = (d, pred) => Math.min(...[...d].filter(([id]) => pred(byId.get(id))).map(([, n]) => n));
 
 // ---------- spec distances (15.1) ----------
@@ -131,7 +134,7 @@ const profile = realms.map((r, s) => {
   return {
     realm: r.id,
     homeMax: Math.max(...home.map((p) => d.get(p.id))),
-    passes: home.filter((p) => p.terrain === 'mountain').map((p) => d.get(p.id)).sort().join(','),
+    passes: home.filter((p) => isPass(p)).map((p) => d.get(p.id)).sort().join(','),
     nearestMarch: nearest(d, (p) => p.region === 'march'),
     facingGate: d.get(P.find((p) => p.region === 'gate' && p.faces === r.id).id),
     throne: d.get('throne'),
@@ -165,9 +168,55 @@ const same = (key, label) => {
   for (const f of profile) if (JSON.stringify(f[key]) !== base) pr.push(`${f.realm}: ${label} ${JSON.stringify(f[key])}, ${profile[0].realm} has ${base}`);
   return pr;
 };
-// Crown gates count as "gate" here: the spec alternates oil-rich (even seats) and rare-vein (odd seats) gates, so the
-// facing gate's resource differs by seat parity on purpose. Everything else must match exactly.
-check('Every seat: same terrain counts within 1, 2 and 3 hops of the capital (Crown gates counted as gates)', same('terrainRings', 'terrain rings'));
+// Homelands are not identical on purpose (2026-12-12, the user's call): same topology and distances, different
+// terrain and a different edge per realm. Fairness is the total: land value plus edge value within a tolerance.
+const VR = JSON.parse(readFileSync(new URL('../data/war/rules/realms.json', import.meta.url), 'utf8'));
+const ECON = JSON.parse(readFileSync(new URL('../data/war/rules/economy.json', import.meta.url), 'utf8'));
+const VM = VR.valueModel;
+const yv = (terrain) => {
+  const vals = Object.entries(ECON.yields[terrain] ?? {}).map(([r, n]) => n * VM.weights[r]).sort((a, b) => b - a);
+  return vals.length ? vals[0] + VM.spread * vals.slice(1).reduce((a, b) => a + b, 0) : 0;
+};
+const costValue = (c) => Object.entries(c ?? {}).reduce((t, [r, n]) => t + n * VM.weights[r], 0);
+const seatValue = realms.map((r) => {
+  const home = P.filter((p) => p.realm === r.id && !p.capital);
+  const land = home.reduce((t, p) => t + p.slots * yv(p.terrain) + (p.defense ?? 0) * VM.defense, 0);
+  const edge = VR.edges[r.id];
+  let priced = 0;
+  for (const [t, bonus] of Object.entries(edge?.effects?.terrainBonus ?? {})) priced += home.filter((p) => p.terrain === t).reduce((n, p) => n + p.slots, 0) * costValue(bonus) * VM.bonusUse;
+  for (const [res, n] of Object.entries(edge?.effects?.workerBonus ?? {})) priced += home.filter((p) => (ECON.yields[p.terrain]?.[res] ?? 0) > 0).reduce((k, p) => k + p.slots, 0) * n * VM.weights[res] * VM.bonusUse;
+  const edgeValue = priced + (edge?.value ?? 0);
+  const counts = {};
+  for (const p of home) counts[p.terrain] = (counts[p.terrain] ?? 0) + 1;
+  return { realm: r.id, landscape: r.landscape ?? '', edge: edge?.name ?? '', land, edgeValue, total: land + edgeValue, counts };
+});
+const meanValue = seatValue.reduce((t, v) => t + v.total, 0) / N;
+{
+  const pr = [];
+  if (Object.keys(VR.edges).length !== N || realms.some((r) => !VR.edges[r.id])) pr.push('every realm needs exactly one edge in data/war/rules/realms.json');
+  for (const v of seatValue) {
+    const off = (v.total - meanValue) / meanValue;
+    if (Math.abs(off) > VM.tolerance) pr.push(`${v.realm}: total value ${v.total.toFixed(1)} is ${(off * 100).toFixed(1)} percent from the mean ${meanValue.toFixed(1)} (limit ${VM.tolerance * 100})`);
+  }
+  check(`Every seat: land value plus edge value within ${VM.tolerance * 100} percent of the mean`, pr);
+}
+{
+  // Different on purpose, but never missing what an age needs: food, wood, stone and metal at home, and oil within reach.
+  const pr = [];
+  const homes = realms.map((r) => P.filter((p) => p.realm === r.id));
+  const sigs = new Set(homes.map((h) => h.map((p) => p.terrain).join(',')));
+  if (sigs.size !== N) pr.push(`only ${sigs.size} distinct homelands, want ${N}`);
+  realms.forEach((r, s) => {
+    const h = homes[s];
+    const gives = (res) => h.some((p) => !p.capital && (ECON.yields[p.terrain]?.[res] ?? 0) > 0);
+    for (const res of ['food', 'wood', 'stone', 'metal', 'oil']) if (!gives(res)) pr.push(`${r.id}: no home province yields ${res}`);
+    const ring = profile[s].d;
+    const food1 = h.filter((p) => ring.get(p.id) === 1 && (ECON.yields[p.terrain]?.food ?? 0) >= 3).length;
+    if (food1 < 2) pr.push(`${r.id}: only ${food1} rich food provinces next to the capital (want 2 or more)`);
+    if (!h.some((p) => p.coast.length)) pr.push(`${r.id}: no coast`);
+  });
+  check('Every homeland is different, and each still has food, wood, stone, metal, oil, a coast and 2 rich food fields by the capital', pr);
+}
 check('Every seat: same hops to every other capital (by seat offset), facing gate, Throne, nearest coast, nearest march rare vein', [
   ...same('capitals', 'capital distances'), ...same('capitalsOutsideCrown', 'capital distances outside the Crown'),
   ...same('facingGate', 'gate'), ...same('throne', 'Throne'), ...same('nearestCoast', 'coast'), ...same('nearestMarchVein', 'march vein'),
@@ -192,16 +241,16 @@ check('Every seat: same hops to every other capital (by seat offset), facing gat
   const pr = [];
   const homeOf = (p) => (p.region === 'homeland' ? p.realm : null);
   for (const p of P) {
-    const touching = new Set(p.links.map((l) => byId.get(l)).filter((o) => homeOf(o) && o.terrain !== 'mountain').map(homeOf));
+    const touching = new Set(p.links.map((l) => byId.get(l)).filter((o) => homeOf(o) && !isPass(o)).map(homeOf));
     if (touching.size > 1) pr.push(`${p.id} touches the inner land of ${[...touching].join(' and ')}`);
     // Stricter: a homeland's non-pass provinces only border their own homeland and their own Crown gate.
-    if (p.region === 'homeland' && p.terrain !== 'mountain') {
+    if (p.region === 'homeland' && !isPass(p)) {
       for (const l of p.links) {
         const o = byId.get(l);
         if (o.realm !== p.realm && !(o.region === 'gate' && o.faces === p.realm)) pr.push(`${p.id} borders ${o.id} outside its homeland`);
       }
     }
-    if (p.region === 'homeland' && p.terrain === 'mountain') {
+    if (isPass(p)) {
       const outside = p.links.map((l) => byId.get(l)).filter((o) => o.realm !== p.realm);
       if (outside.length !== 1 || outside[0].region !== 'march') pr.push(`${p.id} should open onto exactly one march`);
     }
@@ -254,7 +303,9 @@ check('Every seat: same hops to every other capital (by seat offset), facing gat
       else if (key === 'dens' && p.capital) pr.push(`${r.id} dens: the capital cannot hold a den`);
       return profile[s].d.get(id);
     }).join(','));
-    if (new Set(dists).size !== 1) pr.push(`${key}: hop distances differ by seat (${[...new Set(dists)].join(' / ')})`);
+    // Dens use the same template slots in every realm; terrain bonuses follow each realm's own terrain.
+    if (key === 'dens' && new Set(dists).size !== 1) pr.push(`${key}: hop distances differ by seat (${[...new Set(dists)].join(' / ')})`);
+    if (key !== 'dens') realms.forEach((r) => { if (!(vs[r.id]?.[key] ?? []).length && key !== 'richOre') pr.push(`${r.id} has no ${key} candidate`); });
   }
   if (map.gaps.length !== N) pr.push(`${map.gaps.length} gaps, want ${N}`);
   map.gaps.forEach((g, s) => {
@@ -263,7 +314,7 @@ check('Every seat: same hops to every other capital (by seat offset), facing gat
   });
   const gapDists = map.gaps.map((g, s) => g.map((id) => profile[s].d.get(id)).join(','));
   if (new Set(gapDists).size !== 1) pr.push('march hop distances differ by gap');
-  check('Homelands, gaps and seeded bonus slots sit at the same hops from the capital in every realm', pr);
+  check('Homelands and gaps in seat order; dens and march gaps at the same hops in every realm; bonus slots on the right terrain', pr);
 }
 
 // ---------- report ----------
@@ -272,9 +323,11 @@ console.log(`war map check: ${P.length} land provinces, ${map.seas.length} sea z
 console.log(`  per seat: homeland within ${f0.homeMax}, passes ${f0.passes}, march ${f0.nearestMarch}, gate ${f0.facingGate}, Throne ${f0.throne}, coast ${f0.nearestCoast}, march vein ${f0.nearestMarchVein}`);
 console.log(`  capitals by seat offset 1..9 (land): ${f0.capitals}`);
 console.log(`  capitals by seat offset 1..9 (land outside the Crown): ${f0.capitalsOutsideCrown}`);
-console.log(`  terrain within 1 hop: ${f0.terrainRings[0]}`);
-console.log(`  terrain within 2 hops: ${f0.terrainRings[1]}`);
-console.log(`  terrain within 3 hops: ${f0.terrainRings[2]}`);
+console.log(`  seat values (mean ${meanValue.toFixed(1)}, tolerance ${VM.tolerance * 100} percent):`);
+for (const v of seatValue) {
+  const c = Object.keys(v.counts).sort().map((t) => `${t} ${v.counts[t]}`).join(', ');
+  console.log(`    ${v.realm.padEnd(11)} ${v.landscape.padEnd(14)} land ${v.land.toFixed(1).padStart(5)} + ${v.edge.padEnd(13)} ${v.edgeValue.toFixed(1).padStart(4)} = ${v.total.toFixed(1).padStart(5)} (${((v.total - meanValue) / meanValue * 100 >= 0 ? '+' : '')}${((v.total - meanValue) / meanValue * 100).toFixed(1)}%)  ${c}`);
+}
 for (const p of passed) console.log(`  PASS ${p}`);
 for (const f of failures) console.log(`  FAIL ${f}`);
 if (failures.length) {

@@ -199,3 +199,18 @@ These colors are copied from `data/war/realms.json` (the map and UI use the same
 ### Counting what is needed
 
 New for v3: 46 prompts (53 to 98). With the 24 early-age prompts (29 to 52) that are still not made, that makes 70 images for a fully illustrated v3. If you only want a minimum set: 53, 56, 57, 62, 66, 69, 72 to 79 and 84 to 93 cover the new things the map will show first; everything else keeps its emoji.
+
+## Realm edges (2026-12-12)
+
+Each realm now has its own edge (ability), shown today as an emoji badge in the top bar, Age tab, setup and diplomacy table. Optional: replace the emoji with small badges. Ask for 256x256, append the shared style suffix, and save as `edges/<realm id>.png`. The importer and UI manifest need entries for them (not wired yet).
+
+99. **Forgeborn (Ashvale)** [`edges/ashvale.png`]: "A blacksmith hammer crossed over an ore-veined rock with glowing ember sparks."
+100. **Open Roads (Brightmoor)** [`edges/brightmoor.png`]: "A winding dirt road through golden wheat fields toward a small milestone."
+101. **Black Gold (Cindral)** [`edges/cindral.png`]: "A bubbling black tar pit with a wooden derrick and a lump of slag stone beside it."
+102. **Fenfolk (Duskmere)** [`edges/duskmere.png`]: "A reed basket full of mushrooms and berries resting on mossy marsh ground."
+103. **Horse Lords (Embersky)** [`edges/embersky.png`]: "A rearing horse head in profile with a flowing mane and a simple bridle."
+104. **Mountain Folk (Frosthold)** [`edges/frosthold.png`]: "A round shield in front of a snowy mountain peak."
+105. **Seafarers (Greywater)** [`edges/greywater.png`]: "A small sailing ship on a curling wave with a fish leaping beside it."
+106. **Longbows (Hollowpine)** [`edges/hollowpine.png`]: "A tall wooden longbow with a nocked arrow in front of a pine tree."
+107. **Stonewrights (Ironreach)** [`edges/ironreach.png`]: "A mason's chisel resting on a neatly cut stone block."
+108. **Jade Traders (Jadecliff)** [`edges/jadecliff.png`]: "A pair of balance scales with a jade stone on one side and gold coins on the other."

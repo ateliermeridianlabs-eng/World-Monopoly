@@ -1,0 +1,174 @@
+{
+  "_note": "Realm edges (each realm's own ability) and the value model that scores homeland fairness. Homelands share one topology but differ in terrain (data/war/realms.json land) and in edge, so no two seats are alike; the map check (scripts/check-war-map.mjs) sums each seat's land value plus edge value and fails if any seat is more than tolerance away from the mean. Edges are always on from round 1 and do not need the capital. Effect keys: terrainBonus (extra output per worker on that terrain, from the resource's age), workerBonus (per worker on that resource anywhere), storage, winterFoodRelief (added to the winter food factor, -0.5 base), unitBonus (attack/defense for unit types or domains), homeDefense, command, gold (per round from Village), research, sellSpread, claimDiscount (share off claim costs), unitMetalDiscount. value = estimated worth in value-model points of everything the formula cannot price itself (it prices terrainBonus and workerBonus on home land); bot simulations (npm run war-sim) are the real test and the reason these numbers are what they are.",
+  "valueModel": {
+    "_note": "Value of a homeland province = slots x (best yield x weight + spread x the other yields x weight) + defense x defense value. Capital, coast access, passes and distances are the same for every seat and are left out. Weights are rough worth per unit, food highest early.",
+    "weights": {
+      "food": 1.25,
+      "wood": 2,
+      "stone": 1,
+      "metal": 1.25,
+      "gold": 1.25,
+      "oil": 0.75,
+      "rare": 1.5
+    },
+    "spread": 0.25,
+    "defense": 3,
+    "bonusUse": 0.6,
+    "tolerance": 0.05
+  },
+  "edges": {
+    "ashvale": {
+      "name": "Forgeborn",
+      "icon": "⚒️",
+      "text": "+1 metal per worker in hills and mountains. Units cost 15 percent less metal. +2 Command.",
+      "effects": {
+        "terrainBonus": {
+          "hills": {
+            "metal": 1
+          },
+          "mountain": {
+            "metal": 1
+          }
+        },
+        "unitMetalDiscount": 0.15,
+        "command": 2
+      },
+      "value": 5
+    },
+    "brightmoor": {
+      "name": "Open Roads",
+      "icon": "🛤️",
+      "text": "Claiming land costs 30 percent less. +2 Command.",
+      "effects": {
+        "claimDiscount": 0.3,
+        "command": 2
+      },
+      "value": 10
+    },
+    "cindral": {
+      "name": "Black Gold",
+      "icon": "🛢️",
+      "text": "Oil fields give 2 stone per worker from the start (tar and slag). +1 oil per oil worker. Units cost 10 percent less metal.",
+      "effects": {
+        "terrainBonus": {
+          "oil": {
+            "stone": 2
+          }
+        },
+        "workerBonus": {
+          "oil": 1
+        },
+        "unitMetalDiscount": 0.1
+      },
+      "value": 2
+    },
+    "duskmere": {
+      "name": "Fenfolk",
+      "icon": "🐸",
+      "text": "+1 food per worker in forests.",
+      "effects": {
+        "terrainBonus": {
+          "forest": {
+            "food": 1
+          }
+        }
+      },
+      "value": 0
+    },
+    "embersky": {
+      "name": "Horse Lords",
+      "icon": "🐎",
+      "text": "Cavalry and tanks get +1 attack and +1 defense. Claiming land costs 20 percent less.",
+      "effects": {
+        "unitBonus": [
+          {
+            "types": [
+              "cavalry",
+              "tank"
+            ],
+            "attack": 1,
+            "defense": 1
+          }
+        ],
+        "claimDiscount": 0.2
+      },
+      "value": 8
+    },
+    "frosthold": {
+      "name": "Mountain Folk",
+      "icon": "🏔️",
+      "text": "Your units get +1 defense in your own provinces. Winter cuts food by 25 percent instead of 50.",
+      "effects": {
+        "homeDefense": 1,
+        "winterFoodRelief": 0.25
+      },
+      "value": 10
+    },
+    "greywater": {
+      "name": "Seafarers",
+      "icon": "⛵",
+      "text": "+1 food and +1 gold per worker on the coast. Ships get +1 attack and +1 defense.",
+      "effects": {
+        "terrainBonus": {
+          "coast": {
+            "food": 1,
+            "gold": 1
+          }
+        },
+        "unitBonus": [
+          {
+            "domain": "sea",
+            "attack": 1,
+            "defense": 1
+          }
+        ]
+      },
+      "value": 3
+    },
+    "hollowpine": {
+      "name": "Longbows",
+      "icon": "🏹",
+      "text": "Archers get +1 attack. Wood storage +100.",
+      "effects": {
+        "unitBonus": [
+          {
+            "types": [
+              "archer"
+            ],
+            "attack": 1
+          }
+        ],
+        "storage": {
+          "wood": 100
+        }
+      },
+      "value": 4
+    },
+    "ironreach": {
+      "name": "Stonewrights",
+      "icon": "🧱",
+      "text": "+1 stone per worker in hills and mountains.",
+      "effects": {
+        "terrainBonus": {
+          "hills": {
+            "stone": 1
+          },
+          "mountain": {
+            "stone": 1
+          }
+        }
+      },
+      "value": 0
+    },
+    "jadecliff": {
+      "name": "Jade Traders",
+      "icon": "💰",
+      "text": "+2 gold per round from the Village age. Market sales pay 90 percent instead of 80.",
+      "effects": {
+        "gold": 2,
+        "sellSpread": 0.9
+      },
+      "value": 9
+    }
+  }
+}

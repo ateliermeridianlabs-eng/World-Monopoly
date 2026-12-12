@@ -4,6 +4,7 @@ import type { Cost, LandmarkChoice, LandmarkDef, LandmarkEffects, PlayerState, T
 import type { RoundContext } from './context';
 import { canAfford as afford, costText as ctext, paceCost, pay as payCost, playerById } from './state';
 import { ownedBuildings, peopleCount } from './economy';
+import { edgeCost, edgeNumber } from './realm';
 
 /** Landmark definition by id. */
 export function landmarkById(id: string): LandmarkDef | null {
@@ -16,8 +17,19 @@ export function hasLandmark(s: WarState, p: PlayerState, id: string): boolean {
   return p.landmarks.includes(id) && s.provinces[p.homeCapital]?.owner === p.id;
 }
 
-/** Sum of one numeric landmark effect over the player's working landmarks. */
+const EDGE_KEYS = new Set(['homeDefense', 'command', 'gold', 'research', 'sellSpread', 'unitMetalDiscount']);
+
+/**
+ * Sum of one numeric effect over the player's working landmarks plus their realm edge (homeDefense, command, gold,
+ * research, unitMetalDiscount add up; sellSpread takes the best of the two).
+ */
 export function landmarkEffect(s: WarState, p: PlayerState, key: keyof LandmarkEffects): number {
+  const edge = EDGE_KEYS.has(key) ? edgeNumber(p, key as 'command') : 0;
+  if (key === 'sellSpread') return Math.max(landmarkOnly(s, p, key), edge);
+  return landmarkOnly(s, p, key) + edge;
+}
+
+function landmarkOnly(s: WarState, p: PlayerState, key: keyof LandmarkEffects): number {
   let total = 0;
   for (const id of p.landmarks) {
     if (!hasLandmark(s, p, id)) continue;
@@ -29,7 +41,7 @@ export function landmarkEffect(s: WarState, p: PlayerState, key: keyof LandmarkE
 
 /** Sum of a Cost-shaped landmark effect (storage, workerBonus). */
 export function landmarkCostEffect(s: WarState, p: PlayerState, key: 'storage' | 'workerBonus'): Cost {
-  const out: Cost = {};
+  const out: Cost = { ...edgeCost(p, key) };
   for (const id of p.landmarks) {
     if (!hasLandmark(s, p, id)) continue;
     const v = landmarkById(id)?.effects[key];

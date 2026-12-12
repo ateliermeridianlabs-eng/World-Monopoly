@@ -5,6 +5,7 @@ import { command, commandUsed, crews, crewsBusy, productionPreview, roundsToWint
 import type { NewsItem, PlayerView, Report, Resource, Stock, WarState } from '../types';
 import { RES_EMOJI, resIcon, seasonIcon } from './art';
 import { esc, plural, signed } from './dom';
+import { edgeBadge } from './realms';
 import { ageName, chip, costHtml, lookOf, placeName, resName, unlockedResources } from './helpers';
 import { SEASONS } from './map';
 
@@ -35,7 +36,7 @@ export function hudHtml(v: PlayerView, vs: WarState, stock: Stock, timerLeft: nu
   const timer = timerLeft !== null ? `<div class="timer${timerLeft <= 10 ? ' low' : ''}" title="Time left to plan">⏱ ${timerLeft}s</div>` : '';
   const init = v.initiative.map((id, i) => `<span class="ini${id === me ? ' me' : ''}" style="--c:${lookOf(v, id).color}" title="${i + 1}. ${esc(v.players.find((p) => p.id === id)?.name ?? '')}">${esc(lookOf(v, id).emblem)}</span>`).join('');
   const vic = victoryBars(v);
-  return `<div class="hud-l"><span class="realm" style="--c:${look.color}"><b>${esc(look.emblem)}</b>${esc(v.self.name)}</span><span class="age" title="Your age">${esc(ageName(v.self.age))}</span></div>
+  return `<div class="hud-l"><span class="realm" style="--c:${look.color}"><b>${esc(look.emblem)}</b>${esc(v.self.name)}</span><span class="age" title="Your age">${esc(ageName(v.self.age))}</span>${edgeBadge(v.self.realm)}</div>
   <div class="hud-res">${items.join('')}
     <div class="res${people >= shel ? ' waste' : ''}" title="People (survivors and soldiers) / shelter. Growth stops at the shelter cap.">${resIcon('people', 'People')}<b>${people}</b><small class="cap">/${shel}</small></div>
     <div class="res${cmdU > cmd ? ' bad' : ''}" title="Command: army size used / cap">${RES_EMOJI.command}<b>${cmdU}</b><small class="cap">/${cmd}</small></div>

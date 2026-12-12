@@ -191,3 +191,8 @@ svg.warmap.winter .prov { filter: saturate(0.55) brightness(1.08); }
 table.dip tr.acts-row td { border-bottom: 1px solid #2c3b49; padding-top: 0; }
 table.dip tr:has(+ tr.acts-row) td { border-bottom: none; }
 .card .lm { width: 44px; height: 44px; font-size: 32px; line-height: 44px; float: right; }
+/* Realm edge badge (each realm's own ability) */
+.edge { display: inline-flex; gap: 3px; align-items: center; padding: 1px 7px; margin-left: 6px; border-radius: 10px; background: #3a2f1f; color: #f3e2b5; font-size: 12px; font-weight: 600; cursor: help; white-space: nowrap; }
+.edge-line { display: inline-block; margin-top: 3px; line-height: 1.35; }
+.edge-line .edge { margin-left: 0; }
+.edge-box { border-left: 4px solid #c9a24a; }

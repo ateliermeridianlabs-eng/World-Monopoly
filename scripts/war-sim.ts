@@ -27,6 +27,9 @@ export interface GameStats {
   islesTaken: number;
   peakShips: number;
   peakPlanes: number;
+  /** Per seat at the end: score and provinces held. */
+  finalScore: number[];
+  finalProvinces: number[];
 }
 
 const mapIndexOf = (s: WarState) => mapIndex(s.mapId);
@@ -88,6 +91,8 @@ export function playGame(seed: number, players = 10, pace: PaceId = 'standard', 
     islesTaken: Object.entries(s.provinces).filter(([id, v]) => mapIndexOf(s).province.get(id)?.region === 'isle' && v.owner !== 'neutral').length,
     peakShips,
     peakPlanes,
+    finalScore: s.players.map((p) => p.score),
+    finalProvinces: s.players.map((p) => Object.values(s.provinces).filter((v) => v.owner === p.id).length),
   };
 }
 
@@ -96,6 +101,14 @@ const median = (xs: number[]) => {
   const a = [...xs].sort((x, y) => x - y);
   return a.length % 2 ? a[(a.length - 1) / 2] : (a[a.length / 2 - 1] + a[a.length / 2]) / 2;
 };
+const fmtR = (x: number) => (x >= 999 ? 'never' : String(x));
+/** Each seat's mean of a per-seat stat, as percent above or below the table mean. */
+function seatRel(games: GameStats[], seats: number, f: (g: GameStats) => number[]): string {
+  const sums = new Array(seats).fill(0);
+  for (const g of games) f(g).forEach((v, i) => { if (i < seats) sums[i] += v; });
+  const mean = sums.reduce((a, b) => a + b, 0) / seats || 1;
+  return sums.map((v, i) => `${i + 1}:${v >= mean ? '+' : ''}${Math.round((100 * (v - mean)) / mean)}`).join(' ');
+}
 const pct = (n: number, d: number) => `${Math.round((100 * n) / Math.max(1, d))}%`;
 
 export function summarize(games: GameStats[], seats: number, roundLimit: number) {
@@ -121,6 +134,9 @@ export function summarize(games: GameStats[], seats: number, roundLimit: number)
     'Win reasons': Object.entries(games.reduce((m, g) => ({ ...m, [g.reason]: (m[g.reason] ?? 0) + 1 }), {} as Record<string, number>)).map(([k, v]) => `${k} ${v}`).join(', '),
     'Seat win share': wins.map((w, i) => `${i + 1}:${pct(w, games.length)}`).join(' '),
     'Max seat win share': pct(Math.max(...wins), games.length),
+    'Seat score vs table mean (end of game), percent': seatRel(games, seats, (g) => g.finalScore),
+    'Seat provinces vs table mean (end of game), percent': seatRel(games, seats, (g) => g.finalProvinces),
+    'Age reached per seat, median Town / Kingdom round': Array.from({ length: seats }, (_, i) => `${i + 1}:${fmtR(median(games.map((g) => (g.ageRound[i][1] < 0 ? 999 : g.ageRound[i][1]))))}/${fmtR(median(games.map((g) => (g.ageRound[i][2] < 0 ? 999 : g.ageRound[i][2]))))}`).join(' '),
     'Run time per game': `${(games.reduce((n, g) => n + g.ms, 0) / games.length / 1000).toFixed(2)} s`,
     'Invalid bot orders': String(games.reduce((n, g) => n + g.invalid, 0)),
     'Pacts signed / alliance line-ups formed, per game': `${(games.reduce((n, g) => n + g.pacts, 0) / games.length).toFixed(1)} / ${(games.reduce((n, g) => n + g.alliances, 0) / games.length).toFixed(1)}`,

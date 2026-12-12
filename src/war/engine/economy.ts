@@ -8,6 +8,7 @@ import { AUTUMN, SPRING, WINTER, seasonOf } from './season';
 import { addUnit, canAfford, costText, explore, ownedProvinces, paceRound, pay, playerById, unitsOf } from './state';
 import { applySupply } from './supply';
 import { growTribes } from './tribes';
+import { edgeNumber } from './realm';
 import { command, commandUsed, progressTraining } from './train';
 import { progressConstruction } from './build';
 
@@ -51,6 +52,12 @@ export function storageCap(s: WarState, playerId: string, res: Resource): number
 }
 
 // ---------- production ----------
+
+/** Winter food change for this player: base, or the Granary Mound's, eased by a realm edge (never above 0). */
+export function winterFoodFactor(s: WarState, p: PlayerState): number {
+  const base = hasLandmark(s, p, 'granaryMound') ? landmarkEffect(s, p, 'winterFood') : ECONOMY.seasons.winterFood;
+  return Math.min(0, base + edgeNumber(p, 'winterFoodRelief'));
+}
 
 export interface ProductionPreview {
   /** Gross production this round with season, difficulty and capital-loss modifiers. */
@@ -102,7 +109,7 @@ export function productionPreview(s: WarState, playerId: string): ProductionPrev
   for (const r of RESOURCES) produced[r] = alloc.output[r];
   if (season === AUTUMN) produced.food *= 1 + ECONOMY.seasons.autumnFood;
   if (season === WINTER) {
-    const pen = hasLandmark(s, p, 'granaryMound') ? landmarkEffect(s, p, 'winterFood') : ECONOMY.seasons.winterFood;
+    const pen = winterFoodFactor(s, p);
     produced.food *= 1 + pen;
   }
   // Flat income.
@@ -169,6 +176,8 @@ export function claimCost(s: WarState, playerId: string): Cost {
     if (g > 0) cost.gold = g;
   }
   if (isUnderdog(s, playerId)) for (const k of Object.keys(cost) as Resource[]) cost[k] = Math.ceil(cost[k]! * c.underdogFactor);
+  const off = edgeNumber(p, 'claimDiscount');
+  if (off) for (const k of Object.keys(cost) as Resource[]) cost[k] = Math.ceil(cost[k]! * (1 - off));
   return cost;
 }
 

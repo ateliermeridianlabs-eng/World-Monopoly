@@ -160,6 +160,33 @@ export interface LandmarkEffects {
   homeDefense?: number;
 }
 
+/** A realm's own ability (data/war/rules/realms.json edges). Always on from round 1. */
+export interface RealmEdgeEffects {
+  terrainBonus?: Partial<Record<Terrain, Cost>>;
+  workerBonus?: Cost;
+  storage?: Cost;
+  /** Added to the winter food factor (base -0.5). */
+  winterFoodRelief?: number;
+  unitBonus?: { types?: UnitType[]; domain?: Domain; attack?: number; defense?: number }[];
+  homeDefense?: number;
+  command?: number;
+  /** Gold per round once gold is open (Village). */
+  gold?: number;
+  research?: number;
+  sellSpread?: number;
+  /** Share taken off claim costs. */
+  claimDiscount?: number;
+  unitMetalDiscount?: number;
+}
+
+export interface RealmEdge {
+  name: string;
+  icon?: string;
+  text: string;
+  effects: RealmEdgeEffects;
+  value?: number;
+}
+
 export interface LandmarkDef {
   id: string;
   name: string;

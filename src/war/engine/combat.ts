@@ -8,6 +8,7 @@ import { BUILDINGS, UNITS, UNIT_RULES, WAR, hopDistance, mapIndex } from '../dat
 import { NEUTRAL } from '../types';
 import type { BattleReport, Domain, Resource, TechTrack, Unit, UnitType, WarState } from '../types';
 import { landmarkEffect } from './ages';
+import { edgeUnitBonus } from './realm';
 import type { RoundContext } from './context';
 import { isAtWar, isTraitor } from './diplomacy';
 import { inSupply } from './supply';
@@ -57,6 +58,7 @@ export function unitStrength(s: WarState, unit: Unit, side: 'attack' | 'defense'
   if (side === 'attack' && def.noAttack) return 0;
   const track = trackFor(def.domain);
   if (track) v += (WAR.tech.bonus[p.tech[track]] ?? WAR.tech.bonus[WAR.tech.bonus.length - 1])[side];
+  v += edgeUnitBonus(p, unit.type, def.domain, side);
   if (side === 'attack') {
     if (def.age <= 2) v += landmarkEffect(s, p, 'earlyUnitAttack');
     if (against && s.diplomacy.leader === against && isAtWar(s, unit.owner, against)) v += WAR.leader.attackBonus;
