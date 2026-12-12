@@ -12,8 +12,8 @@
     { "id": "forest-c", "name": "{root}wood", "terrain": "forest", "at": [0, 16], "links": ["capital", "plains-a", "plains-b", "coast-a", "coast-b"] },
     { "id": "hills-stone", "name": "{root}crag", "terrain": "hills", "feature": "stone", "at": [-17, -24], "links": ["road", "forest-a", "oil"] },
     { "id": "hills-ore", "name": "{root}delve", "terrain": "hills", "feature": "ore", "at": [17, -24], "links": ["road", "forest-b"] },
-    { "id": "pass-a", "name": "{root} Notch", "terrain": "pass", "at": [-28, 0], "links": ["forest-a", "plains-a", "oil", "tor@-1"] },
-    { "id": "pass-b", "name": "{root} Gap", "terrain": "pass", "at": [28, 0], "links": ["forest-b", "plains-b", "wood"] },
+    { "id": "pass-a", "name": "{root} Notch", "terrain": "mountain", "at": [-28, 0], "links": ["forest-a", "plains-a", "oil", "tor@-1"] },
+    { "id": "pass-b", "name": "{root} Gap", "terrain": "mountain", "at": [28, 0], "links": ["forest-b", "plains-b", "wood"] },
     { "id": "oil", "name": "{root}mire", "terrain": "oil", "at": [-27, -17], "links": ["forest-a", "hills-stone", "pass-a"] },
     { "id": "coast-a", "name": "{root}haven", "terrain": "coast", "at": [-10, 28], "links": ["plains-a", "forest-c", "coast-b"], "coast": ["sea"] },
     { "id": "coast-b", "name": "{root} Strand", "terrain": "coast", "at": [10, 28], "links": ["plains-b", "forest-c", "coast-a"], "coast": ["sea"] }
@@ -58,14 +58,13 @@
     { "kind": "sea", "at": [51.8, 60] }
   ],
   "slots": { "capital": 5, "default": 3 },
-  "defense": { "hills": 1, "pass": 1 },
+  "defense": { "hills": 1, "mountain": 1 },
   "variants": {
-    "_note": "Candidate slots for the seeded bonuses. The engine picks one index per list from the match seed and applies it to every realm, so each realm gets the bonus in the same place.",
+    "_note": "Candidate slots for the seeded bonuses. The engine picks one index per list from the match seed and applies it to every realm, so each realm gets the bonus in the same place. gapOrder is the order of march provinces in map.json gaps.",
     "riverPlains": ["road", "plains-a", "plains-b"],
     "gameForest": ["forest-a", "forest-b", "forest-c"],
     "richOre": ["hills-stone", "hills-ore"],
     "dens": ["road", "forest-a", "forest-b", "plains-a", "plains-b", "forest-c", "hills-stone", "hills-ore", "pass-a", "pass-b", "oil", "coast-a", "coast-b"],
-    "denCount": 3,
-    "campFree": ["wood", "vein", "tor"]
+        "gapOrder": ["wood", "vein", "tor"]
   }
 }

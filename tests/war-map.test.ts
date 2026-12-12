@@ -55,9 +55,9 @@ describe('war map', () => {
     }
   });
 
-  it('only passes and hills give a defense bonus, and links are symmetric', () => {
+  it('only mountain passes and hills give a defense bonus, and links are symmetric', () => {
     for (const p of provinces) {
-      expect(p.defense).toBe(p.terrain === 'pass' || p.terrain === 'hills' ? 1 : 0);
+      expect(p.defense).toBe(p.terrain === 'mountain' || p.terrain === 'hills' ? 1 : 0);
       for (const l of p.links) expect(byId.get(l)!.links).toContain(p.id);
     }
   });

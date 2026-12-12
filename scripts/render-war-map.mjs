@@ -14,10 +14,10 @@ const svgOut = svgArg >= 0 ? args.splice(svgArg, 2)[1] : null;
 const out = args[0] ?? (existsSync('/mnt/project-files/design') ? '/mnt/project-files/design/map-preview.png' : 'war-map-preview.png');
 
 const terrainColor = {
-  capital: '#e9dcae', plains: '#d9cf8a', forest: '#7fa267', hills: '#b59c73', pass: '#a39a8c', coast: '#e3d6a4',
+  capital: '#e9dcae', plains: '#d9cf8a', forest: '#7fa267', hills: '#b59c73', mountain: '#a39a8c', coast: '#e3d6a4',
   oil: '#6f6857', rare: '#a68fc2', isle: '#d8c98f', throne: '#f2cf5b',
 };
-const icon = { capital: '\u{1F3F0}', plains: '\u{1F33E}', forest: '\u{1F332}', hills: '⛰️', pass: '⛰️', coast: '⚓', oil: '\u{1F6E2}️', rare: '\u{1F48E}', isle: '\u{1F334}', throne: '\u{1F451}' };
+const icon = { capital: '\u{1F3F0}', plains: '\u{1F33E}', forest: '\u{1F332}', hills: '⛰️', mountain: '⛰️', coast: '⚓', oil: '\u{1F6E2}️', rare: '\u{1F48E}', isle: '\u{1F334}', throne: '\u{1F451}' };
 const mix = (a, b, t) => {
   const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const [x, y] = [p(a), p(b)];
@@ -68,7 +68,7 @@ for (const p of map.provinces) {
   parts.push(`<text x="${p.label.x}" y="${p.label.y + 3.2 * big}" font-size="${2.3 * Math.min(big, 1.6)}" fill="#2a1f12" text-anchor="middle" font-family="Georgia, serif">${esc(p.name)}</text>`);
 }
 for (const z of map.seas) parts.push(`<text x="${z.label.x}" y="${z.label.y}" font-size="3.6" font-style="italic" fill="#cfe5f2" fill-opacity="0.85" text-anchor="middle" font-family="Georgia, serif">${esc(z.name)}</text>`);
-const legend = [['capital', 'Capital'], ['plains', 'Plains (food)'], ['forest', 'Forest (wood)'], ['hills', 'Hills and passes (stone, metal)'], ['coast', 'Coast (food, gold)'], ['oil', 'Oil field'], ['rare', 'Rare vein'], ['isle', 'Isle (sea only)'], ['throne', 'The Crown (Throne)']];
+const legend = [['capital', 'Capital'], ['plains', 'Plains (food)'], ['forest', 'Forest (wood)'], ['hills', 'Hills, mountain passes (stone, metal)'], ['coast', 'Coast (food, gold)'], ['oil', 'Oil field'], ['rare', 'Rare vein'], ['isle', 'Isle (sea only)'], ['throne', 'The Crown (Throne)']];
 legend.forEach(([t, text], k) => {
   const y = H - 6 - (legend.length - 1 - k) * 6.2;
   parts.push(`<rect x="6" y="${y - 4.2}" width="5.4" height="5.4" rx="1" fill="${terrainColor[t]}" stroke="#2a1f12" stroke-width="0.3"/>`);

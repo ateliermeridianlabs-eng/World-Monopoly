@@ -131,7 +131,7 @@ const profile = realms.map((r, s) => {
   return {
     realm: r.id,
     homeMax: Math.max(...home.map((p) => d.get(p.id))),
-    passes: home.filter((p) => p.terrain === 'pass').map((p) => d.get(p.id)).sort().join(','),
+    passes: home.filter((p) => p.terrain === 'mountain').map((p) => d.get(p.id)).sort().join(','),
     nearestMarch: nearest(d, (p) => p.region === 'march'),
     facingGate: d.get(P.find((p) => p.region === 'gate' && p.faces === r.id).id),
     throne: d.get('throne'),
@@ -192,16 +192,16 @@ check('Every seat: same hops to every other capital (by seat offset), facing gat
   const pr = [];
   const homeOf = (p) => (p.region === 'homeland' ? p.realm : null);
   for (const p of P) {
-    const touching = new Set(p.links.map((l) => byId.get(l)).filter((o) => homeOf(o) && o.terrain !== 'pass').map(homeOf));
+    const touching = new Set(p.links.map((l) => byId.get(l)).filter((o) => homeOf(o) && o.terrain !== 'mountain').map(homeOf));
     if (touching.size > 1) pr.push(`${p.id} touches the inner land of ${[...touching].join(' and ')}`);
     // Stricter: a homeland's non-pass provinces only border their own homeland and their own Crown gate.
-    if (p.region === 'homeland' && p.terrain !== 'pass') {
+    if (p.region === 'homeland' && p.terrain !== 'mountain') {
       for (const l of p.links) {
         const o = byId.get(l);
         if (o.realm !== p.realm && !(o.region === 'gate' && o.faces === p.realm)) pr.push(`${p.id} borders ${o.id} outside its homeland`);
       }
     }
-    if (p.region === 'homeland' && p.terrain === 'pass') {
+    if (p.region === 'homeland' && p.terrain === 'mountain') {
       const outside = p.links.map((l) => byId.get(l)).filter((o) => o.realm !== p.realm);
       if (outside.length !== 1 || outside[0].region !== 'march') pr.push(`${p.id} should open onto exactly one march`);
     }
@@ -244,18 +244,26 @@ check('Every seat: same hops to every other capital (by seat offset), facing gat
 {
   const pr = [];
   const vs = map.variantSlots;
+  if (JSON.stringify(map.homelands) !== JSON.stringify(realms.map((r) => r.id))) pr.push('homelands are not the realms in seat order');
+  const want = { riverPlains: 'plains', gameForest: 'forest', richOre: 'hills' };
   for (const key of ['riverPlains', 'gameForest', 'richOre', 'dens']) {
-    const dists = vs.homelands.map((h, s) => h[key].map((id) => {
+    const dists = realms.map((r, s) => (vs[r.id]?.[key] ?? []).map((id) => {
       const p = byId.get(id);
-      if (!p || p.realm !== h.realm) pr.push(`${h.realm} ${key}: ${id} is not in the realm`);
+      if (!p || p.realm !== r.id) pr.push(`${r.id} ${key}: ${id} is not in the realm`);
+      else if (want[key] && p.terrain !== want[key]) pr.push(`${r.id} ${key}: ${id} is ${p.terrain}, want ${want[key]}`);
+      else if (key === 'dens' && p.capital) pr.push(`${r.id} dens: the capital cannot hold a den`);
       return profile[s].d.get(id);
     }).join(','));
     if (new Set(dists).size !== 1) pr.push(`${key}: hop distances differ by seat (${[...new Set(dists)].join(' / ')})`);
   }
-  const marchDists = vs.marches.map((m, s) => m.campFree.map((id) => profile[s].d.get(id)).join(','));
-  if (new Set(marchDists).size !== 1) pr.push(`campFree: hop distances differ by gap`);
-  if (vs.homelands[0].dens.length < vs.denCount) pr.push('fewer den candidates than dens');
-  check('Seeded bonus slots sit at the same hops from the capital in every realm', pr);
+  if (map.gaps.length !== N) pr.push(`${map.gaps.length} gaps, want ${N}`);
+  map.gaps.forEach((g, s) => {
+    const ms = g.map((id) => byId.get(id));
+    if (ms.length !== 3 || ms.some((p) => !p || p.region !== 'march')) pr.push(`gap ${s} is not 3 march provinces`);
+  });
+  const gapDists = map.gaps.map((g, s) => g.map((id) => profile[s].d.get(id)).join(','));
+  if (new Set(gapDists).size !== 1) pr.push('march hop distances differ by gap');
+  check('Homelands, gaps and seeded bonus slots sit at the same hops from the capital in every realm', pr);
 }
 
 // ---------- report ----------
