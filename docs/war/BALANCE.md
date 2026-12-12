@@ -1,0 +1,89 @@
+# World Civilizations v3: bots and balance
+
+Package P4. Bots live in `src/war/bot/`, their numbers in `data/war/rules/bots.json`, and the simulation in `scripts/war-sim.ts`.
+
+Run it with `npm run war-sim -- [games] [players] [pace] [seed]`, for example `npm run war-sim -- 50 10 standard`. `VERBOSE=1` prints one line per game. Debug helpers: `npx tsx scripts/war-blockers.ts [games]` counts what holds bots back from each age, and `npx tsx scripts/war-trace.ts [seed] [player] [rounds]` follows one bot.
+
+## Results (2026-12-12, 10 Normal bots, Crown of Ten map)
+
+Standard pace, 50 games (seeds 1000 to 1049):
+
+| Target (spec 17) | Wanted | Result | Status |
+|---|---|---|---|
+| Median round Village / Town / Kingdom / Empire | 12 / 28 / 45 / 65 or earlier | 14 / 29 / 47 / 69 | Miss, 1 to 4 rounds late at every age |
+| Bots in the Empire age by round 75 | 70% or more | 58% | Miss |
+| A bot dies out before round 20 | under 5% of games | 0% | Met |
+| Starvation events | 1 or more per game | 6.1 | Met |
+| Peak military units per player, median / max | 12 to 35 / 60 or less | 20 / 33 | Met |
+| First player-vs-player battle, median round | 20 to 32 | 34 (all 50 games had one) | Miss by 2 rounds |
+| Games with a capital captured | 70% or more | 80% | Met |
+| Games ended by Throne or Domination before the last round | 30% to 70% | 48% (Throne 25, Reckoning 25) | Met |
+| Unfinished games | 0 | 0 | Met |
+| Run time per 10-bot game | under 3 s | 2.90 s | Met, barely (see notes) |
+| Invalid bot orders | 0 | 0 | Met |
+
+Standard pace, 200 games (seeds 5000 to 5199), for seat fairness:
+
+| Measure | Wanted | Result |
+|---|---|---|
+| Highest seat win share | 20% or less | 16% (seat 10) |
+| Seat win shares 1 to 10 | | 5, 4, 11, 13, 10, 7, 13, 11, 13, 16 % |
+| Median ages | | 14 / 29 / 49 / 70 |
+| First PvP battle median | | 33 |
+| Capital captured | | 79% |
+| Throne or Domination endings | | 32% |
+
+Seats 1 and 2 win less often (5% and 4%). With 200 games that gap is larger than noise. Nobody has checked the cause yet; it may be the realm layout or seat order effects in the bot.
+
+Quick pace (60 rounds), 20 games, after the cost change below: ages 9 / 22 / 39 / never (7% of bots reach Empire by the end), first battle 41.5, no capital captured, every game ends at the Reckoning. **Quick is not balanced**: games are too short for conquest. Before the cost change (cost scale 0.85) it was 16 / 26 / 45 / never.
+
+Epic pace (120 rounds), 20 games: ages 16 / 37 / 55.5 / 79.5, 70% of bots in Empire by round 75, first battle 35.5, capital captured 80%, Throne 17 and Reckoning 3. Epic games end by Throne more often (85%) than the 30% to 70% band.
+
+Results move a few rounds between runs of 10 games; use 50 or more for decisions.
+
+## Number changes (all in JSON)
+
+`data/war/rules/economy.json`
+
+- `resourceAge.rare` 5 to 4. Bug fix: Empire needed rare earths, but they could only be produced in the Empire age.
+- Village cost 40 food, 40 wood, 15 stone to 30 / 35 / 5.
+- Town needs 14 people to 12; cost 140 food, 120 wood, 80 stone, 40 metal, 20 gold to 110 / 100 / 60 / 30 and no gold (gold only starts flowing at Village).
+- Kingdom needs 26 people to 22; cost 220 / 160 / 150 / 120 / 100 to 150 food, 120 wood, 100 stone, 90 metal, 70 gold.
+- Empire needs 38 people to 32, 14 provinces to 13, dropped the "10 rare earths in stock" need; cost 200 food, 250 metal, 250 gold, 60 oil, 20 rare to 180 / 200 / 200 / 50 / 15.
+- Claims: base wood 10 to 8, free provinces 4 to 5, wood per extra 5 to 3, gold starts after 10 provinces (was 8), gold per extra 2 to 1.
+- Quick pace cost scale 0.85 to 0.7.
+- Capital yields stay at the spec values (food 3, wood 2, stone 1).
+
+`data/war/rules/buildings.json`
+
+- Town hall cost 80 wood to 60; income 2 gold to 3.
+- Barracks cost 60 wood, 20 stone to 45 / 15.
+- Market income 3 gold to 5.
+- Library cost 60 wood, 60 stone, 20 gold to 50 wood, 40 stone.
+- Workshop cost 80 wood, 40 stone, 20 metal to 60 / 30 / 15.
+
+`data/war/rules/war.json`
+
+- Camp tribes grow by 1 per era (was 2), so march camps stay beatable.
+- Crown gates start at 3 warriors (was 4), regrow every 6 rounds (was 4), cap 5 (was 8).
+- Throne starts at 6 (was 8), regrows every 5 rounds (was 3), cap 8 (was 14).
+
+`data/war/rules/bots.json` is new: three personalities (builder, warlord, merchant), three difficulties (easy, normal, hard), and the bot's economy, military and deal thresholds.
+
+## How the bot plays
+
+The bot sees only its own fog view (`viewFor`). It rebuilds a stand-in state from the view (`shim.ts`) and assumes enemy homelands it has not seen still belong to their realm owner.
+
+Each round, in order: answer offers, Rebel play if needed, keep a capital, diplomacy (war and peace), age-up, research, construction, training, market, labor, moves, Ready.
+
+- Economy: keeps food income ahead of upkeep and winter, holds back resources for the next age and for essential buildings, and puts spare workers where its goals are furthest behind.
+- Land: claims nearby wild land, preferring a mix of forest, plains and hills, then oil and rare land from the Town age.
+- Army: an early guard of 3, then a share of Command by personality; a garrison of a quarter (peace) or 40% (war) of the army at the capital; the rest clears dens and march camps, then the Crown gates and the Throne.
+- War: declares from round 16 (Normal) once its army beats the target's estimated power by its personality's ratio; attacks only with good odds; offers peace when losing or after a long war that is not being won. It never breaks a pact and never asks for alliances.
+
+## Not done
+
+- Bots do not use ships, air units or the isles.
+- Bots never offer pacts or alliances; they only answer them.
+- The 3 s budget is tight. About a quarter of each game's time is the engine copying the state in `submitOrders`.
+- No easy or hard difficulty runs yet; their numbers are first guesses.
