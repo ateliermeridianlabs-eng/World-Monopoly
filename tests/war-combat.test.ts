@@ -273,7 +273,7 @@ describe('tribes (spec 11)', () => {
     setRound(s, 8);
     growTribes(s, ctx);
     expect(s.tribes[camp].count).toBe(WAR.tribes.camp.count); // era 1 cap: max(3, 2)
-    s.era = 3;
+    s.era = Math.floor(WAR.tribes.camp.count / WAR.tribes.camp.maxPerEra) + 1; // first era whose cap passes the start count
     setRound(s, 16);
     growTribes(s, ctx);
     expect(s.tribes[camp].count).toBe(WAR.tribes.camp.count + 1);
