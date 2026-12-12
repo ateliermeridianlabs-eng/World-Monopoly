@@ -16,7 +16,8 @@
     "tiles": "node scripts/normalize-tiles.mjs",
     "war-map": "node scripts/generate-war-map.mjs",
     "war-map-check": "node scripts/check-war-map.mjs",
-    "war-sim": "tsx scripts/war-sim.ts"
+    "war-sim": "tsx scripts/war-sim.ts",
+    "war-novice": "tsx scripts/war-novice.ts"
   },
   "devDependencies": {
     "@types/node": "^22.9.0",
