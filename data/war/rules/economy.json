@@ -5,7 +5,7 @@
   "resourceAge": { "food": 1, "wood": 1, "stone": 1, "metal": 2, "gold": 2, "oil": 4, "rare": 5 },
   "start": {
     "population": 3,
-    "stock": { "food": 30, "wood": 20 },
+    "stock": { "food": 30, "wood": 40 },
     "buildings": ["campfire"],
     "units": ["chief"],
     "labor": { "food": 2, "wood": 1 },
@@ -55,7 +55,7 @@
     {
       "id": 2, "name": "Village", "era": "Bronze",
       "needs": { "population": 6, "provinces": 3 },
-      "cost": { "food": 60, "wood": 60, "stone": 20 },
+      "cost": { "food": 40, "wood": 40, "stone": 15 },
       "rounds": 2,
       "landmarks": {
         "A": { "id": "granaryMound", "name": "Granary Mound", "text": "Food storage +100, winter food penalty only -25 percent", "effects": { "storage": { "food": 100 }, "winterFood": -0.25 } },

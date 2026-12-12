@@ -231,7 +231,7 @@ export function upkeep(s: WarState, ctx: RoundContext) {
     if (unpaid) {
       p.unpaidRounds++;
       ctx.event(pid, { kind: 'unpaid', text: 'Upkeep unpaid: units with upkeep fight at -1 and cannot move.' });
-      if (p.unpaidRounds > UNIT_RULES.upkeep.disbandAfter) {
+      if (p.unpaidRounds >= UNIT_RULES.upkeep.disbandAfter) {
         const paid = s.units
           .filter((u) => u.owner === pid && Object.keys(UNITS[u.type].upkeep).length)
           .sort((a, b) => (UNITS[b.type].upkeep.gold ?? 0) - (UNITS[a.type].upkeep.gold ?? 0) || b.id - a.id)[0];
