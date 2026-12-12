@@ -191,3 +191,24 @@ svg.warmap.winter .prov { filter: saturate(0.55) brightness(1.08); }
 table.dip tr.acts-row td { border-bottom: 1px solid #2c3b49; padding-top: 0; }
 table.dip tr:has(+ tr.acts-row) td { border-bottom: none; }
 .card .lm { width: 44px; height: 44px; font-size: 32px; line-height: 44px; float: right; }
+
+/* Rules guide (src/war/ui/rules.ts) */
+.rules-btn { margin-top: 2px; align-self: flex-start; padding: 1px 8px; }
+.rules-modal { position: fixed; inset: 0; z-index: 60; background: rgba(5, 10, 16, 0.72); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.rules { background: #111a23; color: #e6edf3; border: 1px solid #2b3b4b; border-radius: 12px; width: min(1100px, 100%); height: min(820px, calc(100vh - 32px)); min-height: 0; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); }
+.rules-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; border-bottom: 1px solid #253442; }
+.rules-head h2 { margin: 0; font-size: 20px; }
+.rules-body { display: flex; min-height: 0; flex: 1; }
+.rules-nav { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-right: 1px solid #253442; min-width: 200px; overflow-y: auto; }
+.rules-nav button { text-align: left; }
+.rules-nav button.on { background: #f0c75e; color: #1b1405; border-color: #f0c75e; }
+.rules-text { padding: 6px 20px 20px; overflow-y: auto; flex: 1; line-height: 1.5; font-size: 15px; }
+.rules-text h3 { margin: 16px 0 6px; font-size: 16px; color: #f0c75e; }
+.rules-text ol, .rules-text ul { padding-left: 20px; }
+.rules-text li { margin: 4px 0; }
+.rules-text .steps li { margin: 8px 0; }
+.rt { border-collapse: collapse; width: 100%; margin: 6px 0; font-size: 14px; }
+.rt th, .rt td { border-bottom: 1px solid #22313f; padding: 5px 8px; text-align: left; vertical-align: top; }
+.rt th { color: #9fb3c8; font-weight: 600; }
+.rt.small { font-size: 13px; }
+@media (max-width: 700px) { .rules-body { flex-direction: column; } .rules-nav { flex-direction: row; flex-wrap: wrap; min-width: 0; border-right: 0; border-bottom: 1px solid #253442; } }

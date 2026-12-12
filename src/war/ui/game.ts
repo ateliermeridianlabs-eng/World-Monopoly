@@ -1,11 +1,12 @@
 // The game screen: map, HUD, tabs, Ready bar and overlays. Works with any GameController (local or online).
 import type { GameController } from '../controller';
-import { CROWN_MAP, ECONOMY, RESOURCES } from '../data';
+import { AGES, CROWN_MAP, ECONOMY, RESOURCES } from '../data';
 import crownRaw from '../../../data/war/map.json';
-import { legalDestinations, projectedStock, submitOrders } from '../engine';
+import { legalDestinations, projectedStock, shelterUsed, submitOrders } from '../engine';
 import { NEUTRAL } from '../types';
 import type { Order, PlayerView, Resource, WarState } from '../types';
 import { $, esc } from './dom';
+import { openRules } from './rules';
 import { describeOrder, lookOf, mergeOrder } from './helpers';
 import { hudHtml, landmarkNewsHtml, overHtml, passHtml, reportHtml, tickerHtml } from './hud';
 import { WarMap } from './map';
@@ -56,7 +57,7 @@ export class GameScreen {
       <div class="tipbar" id="tipbar" hidden></div>
       <div class="wg-main">
         <div class="mapwrap" id="mapwrap">
-          <div class="mapctl"><button data-act="zoomIn" title="Zoom in">＋</button><button data-act="zoomOut" title="Zoom out">－</button><button data-act="zoomHome" title="My capital">🏠</button><button data-act="zoomAll" title="Whole map">🗺</button></div>
+          <div class="mapctl"><button data-act="zoomIn" title="Zoom in">＋</button><button data-act="zoomOut" title="Zoom out">－</button><button data-act="zoomHome" title="My capital">🏠</button><button data-act="zoomAll" title="Whole map">🗺</button><button data-act="rules" title="How to play (rules)">📖</button></div>
           <div class="hint" id="maphint"></div>
         </div>
         <aside class="side">
@@ -225,11 +226,23 @@ export class GameScreen {
 
   private tipFor(v: PlayerView): string | null {
     if (v.tip) return v.tip;
-    if (v.round > 6) return null;
     const ownProvinces = Object.values(v.provinces).filter((p) => p.owner === v.me).length;
-    if (v.season !== 3 && v.round < 4) return 'Winter comes on round 4: food yields halve and fires burn wood. Stock up food and wood.';
-    if (ownProvinces < 3) return 'Claim nearby land: move your Chief or a scout into a wild province. More land means more work slots.';
-    return null;
+    if (v.round <= 6) {
+      if (v.season !== 3 && v.round < 4) return 'Winter comes on round 4: food yields halve and fires burn wood. Stock up food and wood.';
+      if (ownProvinces < 3) return 'Claim nearby land: Army tab, Select, tick a unit, then click a highlighted province. More land means more work slots.';
+    }
+    // After the first rounds: one line with the next age goal, so a new player always knows what to aim for.
+    const next = AGES[v.self.age];
+    if (!next?.needs || v.round > 45 || v.queues.landmark.length) return null;
+    const people = this.vs ? shelterUsed(this.vs, v.me) : v.self.population;
+    const lacks: string[] = [];
+    if ((next.needs.population ?? 0) > people) lacks.push(`${next.needs.population} people (you have ${people})`);
+    if ((next.needs.provinces ?? 0) > ownProvinces) lacks.push(`${next.needs.provinces} provinces (you have ${ownProvinces})`);
+    const have = new Set<string>(Object.values(v.provinces).filter((p) => p.owner === v.me).flatMap((p) => p.buildings ?? []));
+    for (const b of next.needs.buildings ?? []) if (!have.has(b)) lacks.push(`a ${b.replace(/([A-Z])/g, ' $1').toLowerCase()}`);
+    return lacks.length
+      ? `Next goal, the ${next.name} age: you still need ${lacks.join(', ')}. See the Age tab.`
+      : `You can start the ${next.name} age now: open the Age tab and pick a landmark.`;
   }
 
   private warConfirmHtml(): string {
@@ -323,6 +336,9 @@ export class GameScreen {
         this.tab = el.dataset.t as Tab;
         this.flash = null;
         if (this.tab !== 'army') this.army = null;
+        break;
+      case 'rules':
+        openRules(document.body, el.dataset.s ?? (this.v && this.v.round <= 10 ? 'start' : 'goal'));
         break;
       case 'tipsOff':
         this.tipsOff = true;

@@ -3,6 +3,7 @@ import { CROWN_MAP, DEFAULT_MAP_ID, PACES, hasMap, mapIndex } from '../data';
 import type { CreateOptions } from '../engine';
 import type { Difficulty, PaceId, PlayerSetup } from '../types';
 import { esc } from './dom';
+import { openRules } from './rules';
 import { realmLook } from './realms';
 
 export type SeatKind = 'human' | 'bot' | 'closed';
@@ -85,6 +86,7 @@ export function renderSetup(root: HTMLElement, h: SetupHandlers) {
             <li><b>War</b> (45 to 75): kingdoms fight for the Crown gates and the Throne.</li>
             <li><b>Reckoning</b> (75 to the end): the highest score wins if nobody won before.</li></ol>
             <p>Win by holding the Throne with 4 gates for 3 rounds, by holding 30 percent of the land, or by score at the end. Nobody is ever knocked out.</p>
+            <p><button data-act="rules">📖 Read the rules</button> <small class="muted">New here? Start with "First 10 rounds".</small></p>
           </div>
           ${error ? `<p class="err">${esc(error)}</p>` : ''}
           <p><button class="primary big" data-act="start">Start local game</button></p>
@@ -111,6 +113,9 @@ export function renderSetup(root: HTMLElement, h: SetupHandlers) {
     if (!el) return;
     const i = Number(el.dataset.i);
     switch (el.dataset.act) {
+      case 'rules':
+        openRules(document.body, 'start');
+        return;
       case 'kind':
         seats[i].kind = el.dataset.k as SeatKind;
         if (seats[i].kind === 'human' && /^Player \d+$|^You$/.test(seats[i].name) && seats.filter((s) => s.kind === 'human').length > 1) seats[i].name = `Player ${i + 1}`;

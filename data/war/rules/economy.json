@@ -129,9 +129,9 @@
     "epic": { "name": "Epic", "rounds": 120, "roundScale": 1.3333, "costScale": 1.15, "experimental": "Not balanced yet: most bot games end early by the Throne." }
   },
   "onboarding": {
-    "1": "Put 2 survivors on food and 1 on wood",
-    "2": "Build a hut before winter (round 4)",
-    "3": "Send your scout to claim the forest"
+    "1": "Your survivors already work (2 on food, 1 on wood). Train a scout in the Province tab, then press Ready. 📖 Rules explains everything.",
+    "2": "Build a hut (Province tab) so your people can grow before winter on round 4",
+    "3": "Claim land: Army tab, Select, tick your scout, click a highlighted province (no wolves)"
   },
   "news": { "keepRounds": 10 }
 }
