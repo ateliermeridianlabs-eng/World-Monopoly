@@ -2,7 +2,7 @@
   "_note": "Core economy numbers (spec sections 3 to 6). First guesses for bot tuning, not tested values. Change numbers here, never in code. Ages are numbered 1 (Camp) to 5 (Empire). Round numbers are Standard pace and are scaled by the pace's roundScale.",
   "resources": ["food", "wood", "stone", "metal", "gold", "oil", "rare"],
   "resourceNames": { "food": "Food", "wood": "Wood", "stone": "Stone", "metal": "Metal", "gold": "Gold", "oil": "Oil", "rare": "Rare earths" },
-  "resourceAge": { "food": 1, "wood": 1, "stone": 1, "metal": 2, "gold": 2, "oil": 4, "rare": 5 },
+  "resourceAge": { "food": 1, "wood": 1, "stone": 1, "metal": 2, "gold": 2, "oil": 4, "rare": 4 },
   "start": {
     "population": 3,
     "stock": { "food": 30, "wood": 40 },
@@ -65,7 +65,7 @@
     {
       "id": 3, "name": "Town", "era": "Iron",
       "needs": { "population": 14, "provinces": 6, "buildings": ["barracks", "mine"] },
-      "cost": { "food": 140, "wood": 120, "stone": 80, "metal": 40, "gold": 20 },
+      "cost": { "food": 140, "wood": 120, "stone": 80, "metal": 40, "gold": 10 },
       "rounds": 3,
       "landmarks": {
         "A": { "id": "greatForge", "name": "Great Forge", "text": "+1 metal per metal worker, units cost 10 percent less metal", "effects": { "workerBonus": { "metal": 1 }, "unitMetalDiscount": 0.1 } },
@@ -84,8 +84,8 @@
     },
     {
       "id": 5, "name": "Empire", "era": "Modern",
-      "needs": { "population": 38, "provinces": 14, "buildings": ["oilWell"], "stock": { "rare": 10 } },
-      "cost": { "food": 200, "metal": 250, "gold": 250, "oil": 60, "rare": 20 },
+      "needs": { "population": 38, "provinces": 14, "buildings": ["oilWell"] },
+      "cost": { "food": 200, "metal": 250, "gold": 250, "oil": 60, "rare": 15 },
       "rounds": 4,
       "landmarks": {
         "A": { "id": "grandParliament", "name": "Grand Parliament", "text": "+1 work slot in every province", "effects": { "slots": 1 } },
@@ -94,7 +94,7 @@
     }
   ],
   "eraClock": { "rounds": [12, 26, 42, 58], "behindDiscount": 0.25, "behindFaster": 1 },
-  "claims": { "baseWood": 10, "freeProvinces": 4, "woodPerExtra": 5, "goldFromAge": 2, "goldFreeProvinces": 8, "goldPerExtra": 2, "underdogCount": 3, "underdogFactor": 0.5 },
+  "claims": { "baseWood": 10, "freeProvinces": 4, "woodPerExtra": 4, "goldFromAge": 2, "goldFreeProvinces": 8, "goldPerExtra": 1, "underdogCount": 3, "underdogFactor": 0.5 },
   "overextension": { "freeProvinces": 20, "goldPerExtra": 1 },
   "research": {
     "costs": [6, 14, 26],

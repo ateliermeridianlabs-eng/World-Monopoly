@@ -1,0 +1,44 @@
+{
+  "_note": "Bot behaviour numbers (spec 17). Owned by the bots and balance package. Round numbers are Standard pace and scale with the pace.",
+  "personalities": {
+    "builder": { "armyShare": 0.7, "warRatio": 1.5, "landmarks": ["A", "A", "A", "A"], "tradeBias": 1, "maxWars": 1 },
+    "warlord": { "armyShare": 0.95, "warRatio": 1.2, "landmarks": ["B", "A", "B", "B"], "tradeBias": 1, "maxWars": 2 },
+    "merchant": { "armyShare": 0.8, "warRatio": 1.4, "landmarks": ["A", "B", "A", "A"], "tradeBias": 1.5, "maxWars": 1 }
+  },
+  "difficulties": {
+    "easy": { "attackOdds": 0.8, "warRatioFactor": 1.4, "warFrom": 30 },
+    "normal": { "attackOdds": 0.62, "warRatioFactor": 1, "warFrom": 20 },
+    "hard": { "attackOdds": 0.55, "warRatioFactor": 0.85, "warFrom": 20 }
+  },
+  "economy": {
+    "horizon": 4,
+    "foodReserveRounds": 2,
+    "foodReserveBase": 15,
+    "winterReserveRounds": 3,
+    "shelterHeadroom": 2,
+    "minWorkerShare": 0.6,
+    "storeAtShare": 0.8,
+    "sellAbove": 0.85,
+    "sellMaxPerRound": 12,
+    "buyMaxPerRound": 20,
+    "goldReserveRounds": 4,
+    "minWood": 40,
+    "minStone": 20,
+    "extraTownHallsPerAge": 1,
+    "barracksPerAge": 1
+  },
+  "military": {
+    "armyFromAge": 3,
+    "earlyGuard": 3,
+    "garrisonShare": 0.3,
+    "tribeMargin": 1.5,
+    "crownFromAge": 4,
+    "throneGates": 3,
+    "oddsSamples": 60,
+    "peaceAfterRounds": 14,
+    "peaceIfWeaker": 0.6,
+    "pactIfWeaker": 1.5,
+    "warReach": 5
+  },
+  "deals": { "margin": 0.1 }
+}
