@@ -1,0 +1,15 @@
+{
+  "_note": "The 10 fictional realms of the Crown of Ten map, in seat order around the ring (seat 0 at the top, then clockwise). root builds province names, wild names the march between this realm and the next, sea and isle name the outer sea zone and isle facing this realm. Colors and emblem letters are for the UI.",
+  "realms": [
+    { "id": "ashvale", "name": "Ashvale", "root": "Ash", "color": "#b5473a", "emblem": "A", "wild": "Thorn", "sea": "Ashen Sea", "isle": "Gullholm" },
+    { "id": "brightmoor", "name": "Brightmoor", "root": "Bright", "color": "#d9a21b", "emblem": "B", "wild": "Raven", "sea": "Bright Sound", "isle": "Saltspire" },
+    { "id": "cindral", "name": "Cindral", "root": "Cinder", "color": "#e07a2e", "emblem": "C", "wild": "Bramble", "sea": "Cinder Deep", "isle": "Mistholm" },
+    { "id": "duskmere", "name": "Duskmere", "root": "Dusk", "color": "#6b4fa0", "emblem": "D", "wild": "Gloam", "sea": "Dusk Sea", "isle": "Coral Key" },
+    { "id": "embersky", "name": "Embersky", "root": "Ember", "color": "#c2416e", "emblem": "E", "wild": "Wyrm", "sea": "Ember Bight", "isle": "Skerrywatch" },
+    { "id": "frosthold", "name": "Frosthold", "root": "Frost", "color": "#7fb3df", "emblem": "F", "wild": "Stag", "sea": "Frost Sea", "isle": "Pearl Isle" },
+    { "id": "greywater", "name": "Greywater", "root": "Grey", "color": "#2f6f8f", "emblem": "G", "wild": "Owl", "sea": "Grey Sound", "isle": "Stormrock" },
+    { "id": "hollowpine", "name": "Hollowpine", "root": "Hollow", "color": "#3f8a4a", "emblem": "H", "wild": "Briar", "sea": "Hollow Deep", "isle": "Sealholm" },
+    { "id": "ironreach", "name": "Ironreach", "root": "Iron", "color": "#62626e", "emblem": "I", "wild": "Moth", "sea": "Iron Bight", "isle": "Kelp Key" },
+    { "id": "jadecliff", "name": "Jadecliff", "root": "Jade", "color": "#24a38a", "emblem": "J", "wild": "Wolf", "sea": "Jade Sea", "isle": "Lantern Isle" }
+  ]
+}
