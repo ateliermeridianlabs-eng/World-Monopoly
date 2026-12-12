@@ -207,7 +207,7 @@ function applyAnswer(s: WarState, ctx: RoundContext, offer: Offer, accept: boole
   }
   switch (offer.kind) {
     case 'deal':
-      if (offer.pact && pactCheck(s, from, to) === null) addPact(s, from, to);
+      // settleDeal (core engine) also signs the attached pact, if any.
       settleDeal(s, ctx, offer);
       return;
     case 'peace':
@@ -248,9 +248,9 @@ export function resolveDiplomacy(s: WarState, ctx: RoundContext): void {
       if (o.type !== 'answer') continue;
       const offer = dip.offers.find((x) => x.id === o.offer && x.to === pid);
       if (!offer) continue;
+      const why = o.accept && offer.kind !== 'deal' ? validateDiplomacy(s, pid, o) : null;
       dip.offers = dip.offers.filter((x) => x !== offer);
       if (o.accept && offer.kind !== 'deal') {
-        const why = validateDiplomacy(s, pid, o);
         if (why) {
           ctx.event(pid, { kind: 'invalid', text: `Could not accept: ${why}` });
           ctx.event(offer.from, { kind: 'diplomacy', text: `Your ${offer.kind} offer to ${name(s, pid)} fell through: ${why}` });

@@ -234,7 +234,7 @@ describe('movement (spec 10)', () => {
     const [club] = put(s, 'p1', 'clubman', cap);
     const dest = legalDestinations(s, 'p1', [club.id]);
     expect(dest.length).toBeGreaterThan(0);
-    for (const d of dest) expect(validateMove(s, 'p1', { type: 'move', units: [club.id], to: d } as Order)).toBeNull();
+    for (const d of dest) expect(validateMove(s, 'p1', { type: 'move', units: [club.id], to: d })).toBeNull();
     const den = Object.keys(s.tribes).find((id) => s.tribes[id].kind === 'den' && id.startsWith('h0-'))!;
     const from = MAP_NEIGHBOUR(den, s);
     const one = put(s, 'p1', 'clubman', from, 1);
@@ -315,3 +315,40 @@ function MAP_NEIGHBOUR(id: string, s?: WarState): string {
   const links = MAP.provinces.find((p) => p.id === id)!.links.filter((n) => n.startsWith('h0-')).sort((a, b) => (a === 'h0-capital' ? -1 : b === 'h0-capital' ? 1 : a < b ? -1 : 1));
   return links.find((n) => !s?.tribes[n]) ?? links[0];
 }
+
+describe('random war smoke (mini-map)', () => {
+  it('random legal moves and wars for a whole game never break the state', async () => {
+    const { randomInt } = await import('../src/engine/rng');
+    const { submitOrders, resolveRound } = await import('../src/war/engine');
+    let s = game(4, 99);
+    const rng = { rng: 12345 };
+    let guard = 0;
+    while (!s.winner && guard++ < 200) {
+      for (const p of s.players) {
+        p.stock.food = Math.max(p.stock.food, 60);
+        p.stock.wood = Math.max(p.stock.wood, 60);
+        p.stock.gold = Math.max(p.stock.gold, 30);
+        const orders: Order[] = [];
+        if (s.round >= 20 && randomInt(rng, 5) === 0) {
+          const t = s.players[randomInt(rng, s.players.length)].id;
+          if (t !== p.id) orders.push({ type: 'declareWar', target: t });
+        }
+        if (s.round % 3 === 0 && p.capital && s.provinces[p.capital]?.owner === p.id && p.population > 2) {
+          orders.push({ type: 'train', province: p.capital, building: 'campfire', unit: 'clubman', count: 1 });
+        }
+        const groups = new Map<string, number[]>();
+        for (const u of s.units) if (u.owner === p.id && u.readyRound <= s.round) (groups.get(u.at) ?? groups.set(u.at, []).get(u.at)!).push(u.id);
+        for (const unitIds of groups.values()) {
+          const dest = legalDestinations(s, p.id, unitIds);
+          if (dest.length) orders.push({ type: 'move', units: unitIds, to: dest[randomInt(rng, dest.length)] });
+        }
+        s = submitOrders(s, p.id, orders).state;
+      }
+      s = resolveRound(s);
+      expect(JSON.parse(JSON.stringify(s))).toEqual(s);
+      for (const u of s.units) expect(s.provinces[u.at] || MAP.seas.some((z) => z.id === u.at)).toBeTruthy();
+    }
+    expect(s.winner).not.toBeNull();
+    expect(s.stats.battles).toBeGreaterThan(0);
+  });
+});
