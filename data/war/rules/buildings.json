@@ -20,7 +20,7 @@
     "library": { "name": "Library", "age": 3, "where": "settlement", "cost": { "wood": 50, "stone": 40 }, "rounds": 2, "max": 1, "research": 2 },
     "workshop": { "name": "Workshop", "age": 3, "where": "any", "cost": { "wood": 60, "stone": 30, "metal": 15 }, "rounds": 2, "max": 1, "trains": ["catapult"] },
     "stable": { "name": "Stable", "age": 3, "where": ["plains", "capital"], "cost": { "wood": 60, "metal": 20 }, "rounds": 2, "max": 1, "trains": ["cavalry"] },
-    "factory": { "name": "Factory", "age": 4, "where": "settlement", "cost": { "stone": 60, "metal": 40, "gold": 6 }, "rounds": 3, "max": 1, "gold": 4, "burns": { "oil": 1 }, "unpoweredGold": 1, "trains": ["artillery", "tank"] },
+    "factory": { "name": "Factory", "age": 4, "where": "settlement", "cost": { "stone": 60, "metal": 40, "gold": 40 }, "rounds": 3, "max": 1, "gold": 4, "burns": { "oil": 1 }, "unpoweredGold": 1, "trains": ["artillery", "tank"] },
     "oilWell": { "name": "Oil well", "age": 4, "where": ["oil"], "cost": { "metal": 20, "gold": 20 }, "rounds": 2, "max": 1, "improvement": "oil", "slots": 2 },
     "rareMine": { "name": "Rare mine", "age": 4, "where": ["rare", "isle"], "cost": { "metal": 30, "gold": 30 }, "rounds": 2, "max": 1, "improvement": "rare", "slots": 2 },
     "airbase": { "name": "Airbase", "age": 5, "where": "any", "cost": { "stone": 60, "metal": 40, "gold": 40 }, "rounds": 3, "max": 1, "trains": ["fighter", "bomber"] },
