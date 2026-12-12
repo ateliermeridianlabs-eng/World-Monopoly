@@ -27,7 +27,21 @@ if (params.get('map') === 'mini' || !CROWN_MAP) {
 const app = document.getElementById('app')!;
 let screen: GameScreen | null = null;
 
-function play(c: GameController) {
+// A page reload (browser refresh, or the dev server reloading after a file change) used to drop the player on the
+// setup screen mid-game, which looked like the game restarting. This tab-scoped flag remembers that a local game
+// was on screen, so a reload goes straight back into it from the save. A new tab still shows setup with Continue.
+const PLAYING_KEY = 'war-v3-playing';
+const tabStore = (): Storage | null => {
+  try {
+    return sessionStorage;
+  } catch {
+    return null;
+  }
+};
+
+function play(c: GameController, local = false) {
+  if (local) tabStore()?.setItem(PLAYING_KEY, '1');
+  else tabStore()?.removeItem(PLAYING_KEY);
   screen?.destroy();
   app.onclick = null;
   app.onchange = null;
@@ -39,13 +53,14 @@ function play(c: GameController) {
 }
 
 function showSetup() {
+  tabStore()?.removeItem(PLAYING_KEY);
   screen?.destroy();
   screen = null;
   const save = loadLocalSave();
   renderSetup(app, {
     mapId,
-    start: ({ setup, seed, options }) => play(LocalController.create(setup, seed, options)),
-    resume: save ? () => play(new LocalController(save.state)) : null,
+    start: ({ setup, seed, options }) => play(LocalController.create(setup, seed, options), true),
+    resume: save ? () => play(new LocalController(save.state), true) : null,
     resumeInfo: save ? `round ${save.state.round}, ${save.state.players.filter((p) => p.kind === 'human').map((p) => p.name).join(', ')}, saved ${new Date(save.savedAt).toLocaleString()}` : null,
     online: loadOnline ? (mode, code) => void openOnline(mode, code) : null,
   });
@@ -66,6 +81,10 @@ async function boot() {
     if (room) return openOnline('join', room);
     const pending = (await loadOnline()).pendingOnline?.();
     if (pending) return openOnline(pending.mode, pending.code);
+  }
+  if (tabStore()?.getItem(PLAYING_KEY) === '1') {
+    const save = loadLocalSave();
+    if (save && !save.state.winner) return play(new LocalController(save.state), true);
   }
   showSetup();
 }
