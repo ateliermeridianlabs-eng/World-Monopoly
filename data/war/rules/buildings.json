@@ -1,0 +1,29 @@
+{
+  "_note": "Buildings (spec section 7). where: capital, settlement (province with a town hall or the capital hearth), coastal (touches a sea zone), any, or a list of terrains. max = per province. improvement = the resource it improves (+slots and +bonus per worker). Costs are scaled by the pace costScale.",
+  "crews": { "base": 1, "perAge": 1 },
+  "cancelRefund": 0.5,
+  "buildings": {
+    "campfire": { "name": "Campfire", "age": 1, "where": "any", "cost": { "wood": 20 }, "rounds": 1, "max": 1, "hearth": true, "shelter": 4, "trains": ["scout", "clubman"], "onlyWithoutHearth": true },
+    "hut": { "name": "Hut", "age": 1, "where": "any", "cost": { "wood": 15 }, "rounds": 1, "max": 2, "shelter": 4 },
+    "farm": { "name": "Farm", "age": 1, "where": ["plains", "coast", "capital"], "cost": { "wood": 25 }, "rounds": 1, "max": 1, "improvement": "food", "slots": 2 },
+    "lumberCamp": { "name": "Lumber camp", "age": 1, "where": ["forest"], "cost": { "wood": 20, "stone": 5 }, "rounds": 1, "max": 1, "improvement": "wood", "slots": 2 },
+    "quarry": { "name": "Quarry", "age": 1, "where": ["hills", "mountain"], "cost": { "wood": 25 }, "rounds": 1, "max": 1, "improvement": "stone", "slots": 2, "exclusive": ["mine"] },
+    "storehouse": { "name": "Storehouse", "age": 1, "where": "any", "cost": { "wood": 30, "stone": 10 }, "rounds": 1, "max": 1, "storage": 150 },
+    "dock": { "name": "Dock", "age": 1, "where": "coastal", "cost": { "wood": 40 }, "rounds": 2, "max": 1, "trains": ["raft", "galley", "frigate", "transport", "destroyer", "submarine", "carrier"] },
+    "palisade": { "name": "Palisade", "age": 1, "where": "any", "cost": { "wood": 30 }, "rounds": 1, "max": 1, "defense": 1 },
+    "house": { "name": "House", "age": 2, "where": "any", "cost": { "wood": 25, "stone": 10 }, "rounds": 1, "max": 3, "shelter": 6 },
+    "townHall": { "name": "Town hall", "age": 2, "where": ["capital", "plains", "coast"], "cost": { "wood": 60, "stone": 40 }, "rounds": 3, "max": 1, "hearth": true, "shelter": 10, "gold": 3, "slots": 1, "replaces": "campfire", "trains": ["scout", "clubman"] },
+    "barracks": { "name": "Barracks", "age": 2, "where": "any", "cost": { "wood": 45, "stone": 15 }, "rounds": 2, "max": 1, "command": 2, "trains": ["clubman", "spearman", "archer", "swordsman", "infantry"] },
+    "mine": { "name": "Mine", "age": 2, "where": ["hills", "mountain"], "cost": { "wood": 40, "stone": 20 }, "rounds": 2, "max": 1, "improvement": "metal", "slots": 2, "exclusive": ["quarry"] },
+    "market": { "name": "Market", "age": 2, "where": "settlement", "cost": { "wood": 60, "stone": 30 }, "rounds": 2, "max": 1, "gold": 5, "opensMarket": true },
+    "walls": { "name": "Stone walls", "age": 3, "where": "any", "cost": { "stone": 60 }, "rounds": 2, "max": 1, "defense": 2, "absorbsFirstHit": true, "replaces": "palisade" },
+    "library": { "name": "Library", "age": 3, "where": "settlement", "cost": { "wood": 50, "stone": 40 }, "rounds": 2, "max": 1, "research": 2 },
+    "workshop": { "name": "Workshop", "age": 3, "where": "any", "cost": { "wood": 60, "stone": 30, "metal": 15 }, "rounds": 2, "max": 1, "trains": ["catapult"] },
+    "stable": { "name": "Stable", "age": 3, "where": ["plains", "capital"], "cost": { "wood": 60, "metal": 20 }, "rounds": 2, "max": 1, "trains": ["cavalry"] },
+    "factory": { "name": "Factory", "age": 4, "where": "settlement", "cost": { "stone": 60, "metal": 40, "gold": 40 }, "rounds": 3, "max": 1, "gold": 4, "burns": { "oil": 1 }, "unpoweredGold": 1, "trains": ["artillery", "tank"] },
+    "oilWell": { "name": "Oil well", "age": 4, "where": ["oil"], "cost": { "metal": 20, "gold": 20 }, "rounds": 2, "max": 1, "improvement": "oil", "slots": 2 },
+    "rareMine": { "name": "Rare mine", "age": 4, "where": ["rare", "isle"], "cost": { "metal": 30, "gold": 30 }, "rounds": 2, "max": 1, "improvement": "rare", "slots": 2 },
+    "airbase": { "name": "Airbase", "age": 5, "where": "any", "cost": { "stone": 30, "metal": 60, "gold": 40 }, "rounds": 3, "max": 1, "trains": ["fighter", "bomber"] },
+    "lab": { "name": "Lab", "age": 5, "where": "settlement", "cost": { "metal": 30, "gold": 60, "rare": 2 }, "rounds": 3, "max": 1, "research": 4 }
+  }
+}

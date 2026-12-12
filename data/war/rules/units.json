@@ -1,0 +1,29 @@
+{
+  "_note": "Units (spec section 8). people = uses 1 population (land soldiers). command = Command used (scouts and the Chief use 0). hits = hits needed to destroy. carries = boat space for land units. Unit costs are not scaled by pace.",
+  "batch": { "size": 3, "largeSize": 5, "largeFromAge": 4 },
+  "command": { "base": 6, "perAge": 3, "perBarracks": 2, "maxBarracks": 4 },
+  "upkeep": { "unpaidPenalty": 1, "disbandAfter": 2, "overCapFactor": 2 },
+  "chief": { "respawnRounds": 3, "defenseAura": 1 },
+  "units": {
+    "chief": { "name": "Chief", "domain": "land", "age": 1, "builtAt": [], "cost": {}, "rounds": 0, "attack": 3, "defense": 3, "move": 1, "sight": 1, "upkeep": {}, "command": 0, "people": false, "eats": false, "claims": true },
+    "scout": { "name": "Scout", "domain": "land", "age": 1, "builtAt": ["campfire", "townHall"], "cost": { "food": 8 }, "rounds": 1, "attack": 0, "defense": 1, "move": 2, "sight": 2, "upkeep": {}, "command": 0, "people": true, "claims": true, "noAttack": true },
+    "clubman": { "name": "Clubman", "domain": "land", "age": 1, "builtAt": ["campfire", "townHall", "barracks"], "cost": { "food": 12, "wood": 6 }, "rounds": 1, "attack": 2, "defense": 2, "move": 1, "sight": 1, "upkeep": {}, "command": 1, "people": true, "claims": true },
+    "raft": { "name": "Raft", "domain": "sea", "age": 1, "builtAt": ["dock"], "cost": { "wood": 20 }, "rounds": 1, "attack": 0, "defense": 0, "move": 1, "sight": 1, "upkeep": {}, "command": 1, "people": false, "carries": 2 },
+    "spearman": { "name": "Spearman", "domain": "land", "age": 2, "builtAt": ["barracks"], "cost": { "food": 15, "wood": 10, "metal": 3 }, "rounds": 1, "attack": 3, "defense": 4, "move": 1, "sight": 1, "upkeep": {}, "command": 1, "people": true, "claims": true },
+    "archer": { "name": "Archer", "domain": "land", "age": 2, "builtAt": ["barracks"], "cost": { "food": 15, "wood": 15 }, "rounds": 1, "attack": 4, "defense": 2, "move": 1, "sight": 1, "upkeep": {}, "command": 1, "people": true, "claims": true },
+    "galley": { "name": "Galley", "domain": "sea", "age": 2, "builtAt": ["dock"], "cost": { "wood": 40, "metal": 5 }, "rounds": 2, "attack": 3, "defense": 3, "move": 2, "sight": 1, "upkeep": {}, "command": 1, "people": false, "carries": 3 },
+    "swordsman": { "name": "Swordsman", "domain": "land", "age": 3, "builtAt": ["barracks"], "cost": { "food": 20, "metal": 8 }, "rounds": 2, "attack": 5, "defense": 4, "move": 1, "sight": 1, "upkeep": { "gold": 1 }, "command": 1, "people": true, "claims": true },
+    "cavalry": { "name": "Cavalry", "domain": "land", "age": 3, "builtAt": ["stable"], "cost": { "food": 25, "metal": 6, "gold": 5 }, "rounds": 2, "attack": 5, "defense": 3, "move": 2, "sight": 1, "upkeep": { "gold": 1 }, "command": 1, "people": true, "claims": true },
+    "catapult": { "name": "Catapult", "domain": "land", "age": 3, "builtAt": ["workshop"], "cost": { "wood": 40, "stone": 10, "metal": 6 }, "rounds": 2, "attack": 6, "defense": 1, "move": 1, "sight": 1, "upkeep": { "gold": 1 }, "command": 1, "people": false, "siege": true },
+    "frigate": { "name": "Frigate", "domain": "sea", "age": 3, "builtAt": ["dock"], "cost": { "wood": 60, "metal": 15, "gold": 10 }, "rounds": 2, "attack": 5, "defense": 5, "move": 2, "sight": 1, "upkeep": { "gold": 1 }, "command": 1, "people": false, "carries": 2, "bombard": 3 },
+    "infantry": { "name": "Infantry", "domain": "land", "age": 4, "builtAt": ["barracks"], "cost": { "food": 20, "metal": 6, "gold": 8 }, "rounds": 1, "attack": 6, "defense": 6, "move": 1, "sight": 1, "upkeep": { "gold": 1 }, "command": 1, "people": true, "claims": true },
+    "artillery": { "name": "Artillery", "domain": "land", "age": 4, "builtAt": ["factory"], "cost": { "metal": 15, "gold": 15 }, "rounds": 2, "attack": 7, "defense": 4, "move": 1, "sight": 1, "upkeep": { "gold": 1 }, "command": 1, "people": false, "siege": true },
+    "transport": { "name": "Transport", "domain": "sea", "age": 4, "builtAt": ["dock"], "cost": { "metal": 15, "gold": 15 }, "rounds": 2, "attack": 0, "defense": 1, "move": 2, "sight": 1, "upkeep": { "gold": 1, "oil": 1 }, "command": 1, "people": false, "carries": 6 },
+    "destroyer": { "name": "Destroyer", "domain": "sea", "age": 4, "builtAt": ["dock"], "cost": { "metal": 20, "gold": 20 }, "rounds": 2, "attack": 7, "defense": 7, "move": 2, "sight": 1, "upkeep": { "gold": 2, "oil": 1 }, "command": 1, "people": false, "bombard": 4 },
+    "tank": { "name": "Tank", "domain": "land", "age": 5, "builtAt": ["factory"], "cost": { "metal": 20, "gold": 25, "oil": 2 }, "rounds": 2, "attack": 8, "defense": 7, "move": 2, "sight": 1, "upkeep": { "gold": 2, "oil": 1 }, "command": 2, "people": false, "claims": true },
+    "submarine": { "name": "Submarine", "domain": "sea", "age": 5, "builtAt": ["dock"], "cost": { "metal": 20, "gold": 25, "rare": 1 }, "rounds": 2, "attack": 8, "defense": 4, "move": 2, "sight": 1, "upkeep": { "gold": 2, "oil": 1 }, "command": 1, "people": false, "shipsOnly": true },
+    "carrier": { "name": "Carrier", "domain": "sea", "age": 5, "builtAt": ["dock"], "cost": { "metal": 40, "gold": 50, "rare": 2 }, "rounds": 3, "attack": 2, "defense": 6, "move": 2, "sight": 1, "upkeep": { "gold": 4, "oil": 2 }, "command": 2, "people": false, "hits": 2, "airRange": 2 },
+    "fighter": { "name": "Fighter", "domain": "air", "age": 5, "builtAt": ["airbase"], "cost": { "metal": 15, "gold": 30, "rare": 1 }, "rounds": 2, "attack": 7, "defense": 8, "range": 3, "sight": 1, "upkeep": { "gold": 2, "oil": 1 }, "command": 1, "people": false },
+    "bomber": { "name": "Bomber", "domain": "air", "age": 5, "builtAt": ["airbase"], "cost": { "metal": 20, "gold": 40, "rare": 1 }, "rounds": 2, "attack": 9, "defense": 2, "range": 5, "sight": 1, "upkeep": { "gold": 3, "oil": 1 }, "command": 2, "people": false }
+  }
+}

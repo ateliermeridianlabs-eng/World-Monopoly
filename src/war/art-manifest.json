@@ -1,0 +1,49 @@
+{
+  "units": [
+    "artillery",
+    "bomber",
+    "carrier",
+    "destroyer",
+    "fighter",
+    "infantry",
+    "submarine",
+    "tank",
+    "transport"
+  ],
+  "buildings": [
+    "airbase",
+    "factory",
+    "gas-field",
+    "lab",
+    "mine",
+    "oil-well",
+    "rare-earth-mine",
+    "shipyard"
+  ],
+  "landmarks": [],
+  "resources": [
+    "gas",
+    "metals",
+    "money",
+    "oil",
+    "rare-earths",
+    "research"
+  ],
+  "emblems": [
+    "africa",
+    "australia",
+    "china",
+    "germany",
+    "japan",
+    "russia",
+    "south-america",
+    "uk",
+    "usa"
+  ],
+  "screens": [
+    "defeat",
+    "ocean",
+    "title",
+    "victory"
+  ]
+}

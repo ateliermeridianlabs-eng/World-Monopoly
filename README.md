@@ -1,6 +1,40 @@
 # World Monopoly
 
-A 2D economy-heavy Monopoly variant played on real world cities. Web version first (TypeScript + Vite); the Roblox (Luau) engine port is done, its client is not.
+**Direction change (December 2026): the main game is now World Civilizations**, a survival-to-empire-to-war strategy game for up to 10 players on a fictional map, "The Crown of Ten". You start as a lone Chief with three survivors and a campfire, get through the first winter, raise a village, a town, a kingdom and an empire, then fight for the Crown and the Throne against bots or other people. Rules summary: [`docs/war/DESIGN.md`](docs/war/DESIGN.md). Art prompts for Nano Banana: [`docs/war/art-prompts.md`](docs/war/art-prompts.md). Full spec and build plan: `design/game-spec.md` and `design/build-plan.md` in the project files.
+
+- `index.html` is the war game (`src/war/`, data in `data/war/`).
+- `monopoly.html` is the original Monopoly variant, unchanged. Everything below the war section describes it.
+
+## War game
+
+### Play locally
+
+1. `npm install`, then `npm run dev`, and open the page.
+2. In setup, give each of the 10 seats a role (Human, Bot with a difficulty, or Closed), pick a realm, the pace (Quick 60, Standard 90, Epic 120 rounds) and a round timer (45, 75, 120 seconds or none). The "Open lands" option leaves empty homelands as wild land instead of bots.
+3. Everyone plans at once each round; with several humans on one screen the game shows a "Pass the device" screen between them. Press Ready when done (zero orders is fine).
+4. Round 1 shows three one-line goals. First priorities: put survivors on food, build a hut before winter (round 4), send the scout to claim the forest.
+
+Useful commands: `npm test`, `npm run build`, `npm run war-map` (rebuilds `data/war/map.json`, which CI checks), `npm run war-sim` (bot simulation).
+
+### Play online
+
+1. One player chooses "Host online game" in setup and shares the 12-character room code or link.
+2. Everyone else chooses "Join" and enters the code. Up to 10 seats; open seats become bots at the start.
+3. The host's browser runs the rules and sends each player only what they can see (fog of war). If a player drops they are played by a bot after 2 missed rounds and can take the seat back by rejoining in the same browser. If the host drops, another player can take over from the last state.
+
+Known limits (full list in [`docs/war/DESIGN.md`](docs/war/DESIGN.md)):
+
+- Not tested over the internet with 10 real people; the automated test uses 10 simulated clients on an in-memory network.
+- No server: the host's tab must stay open.
+- Strict networks (school, office) can block peer connections, and no TURN server is configured.
+- No accounts or anti-cheat; the host is the authority and could cheat.
+- No multi-day asynchronous play.
+
+### Status and next steps
+
+All numbers are first guesses that live in `data/war/rules/*.json` and are tuned by `npm run war-sim` (results in `docs/war/BALANCE.md`). Art is Nano Banana prompts only: until an image exists the UI shows an emoji. Not built: Roblox (Luau) port of the war game, a dedicated server, accounts, chat, sound.
+
+The Monopoly sections below are kept for the classic mode.
 
 ## Goal
 

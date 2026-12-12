@@ -13,7 +13,10 @@
     "layout": "npm run board",
     "simulate": "tsx scripts/simulate.ts",
     "e2e": "node scripts/e2e.mjs",
-    "tiles": "node scripts/normalize-tiles.mjs"
+    "tiles": "node scripts/normalize-tiles.mjs",
+    "war-map": "node scripts/generate-war-map.mjs",
+    "war-map-check": "node scripts/check-war-map.mjs",
+    "war-sim": "tsx scripts/war-sim.ts"
   },
   "devDependencies": {
     "@types/node": "^22.9.0",

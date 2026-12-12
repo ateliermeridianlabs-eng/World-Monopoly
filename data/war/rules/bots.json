@@ -1,0 +1,51 @@
+{
+  "_note": "Bot behaviour numbers (spec 17). Owned by the bots and balance package. Round numbers are Standard pace and scale with the pace.",
+  "personalities": {
+    "builder": { "armyShare": 0.7, "warRatio": 1.5, "landmarks": ["A", "A", "A", "A"], "tradeBias": 1, "maxWars": 1, "warFromAge": 3, "villageArmy": 0.4, "armyFirst": false },
+    "warlord": { "armyShare": 0.95, "warRatio": 1.2, "landmarks": ["B", "A", "B", "B"], "tradeBias": 1, "maxWars": 2, "warFromAge": 2, "villageArmy": 0.7, "armyFirst": true },
+    "merchant": { "armyShare": 0.8, "warRatio": 1.4, "landmarks": ["A", "B", "A", "A"], "tradeBias": 1.5, "maxWars": 1, "warFromAge": 2, "villageArmy": 0.5, "armyFirst": false }
+  },
+  "difficulties": {
+    "easy": { "attackOdds": 0.8, "warRatioFactor": 1.4, "warFrom": 30 },
+    "normal": { "attackOdds": 0.55, "warRatioFactor": 1, "warFrom": 16 },
+    "hard": { "attackOdds": 0.55, "warRatioFactor": 0.85, "warFrom": 20 }
+  },
+  "economy": {
+    "horizon": 4,
+    "foodReserveRounds": 2,
+    "foodReserveBase": 15,
+    "winterReserveRounds": 3,
+    "shelterHeadroom": 2,
+    "minWorkerShare": 0.6,
+    "storeAtShare": 0.8,
+    "sellAbove": 0.85,
+    "sellMaxPerRound": 12,
+    "buyMaxPerRound": 20,
+    "goldReserveRounds": 4,
+    "minWood": 40,
+    "minStone": 20,
+    "extraTownHallsPerAge": 1,
+    "barracksPerAge": 1
+  },
+  "military": {
+    "armyFromAge": 3,
+    "earlyGuard": 3,
+    "garrisonShare": 0.3, "garrisonPeaceShare": 0.25, "garrisonWarShare": 0.4, "objectiveMargin": 1.6,
+    "tribeMargin": 1.5,
+    "crownFromAge": 4,
+    "throneGates": 2,
+    "oddsSamples": 60,
+    "peaceAfterRounds": 10,
+    "keepWarIfStronger": 1.5,
+    "capitalFromAge": 3,
+    "capitalPrio": 30,
+    "peaceIfWeaker": 0.6,
+    "pactIfWeaker": 1.5,
+    "warReach": 5,
+    "minWarUnits": 3
+  },
+  "deals": { "margin": 0.1 },
+  "navy": { "fromAge": 4, "landingParty": 8, "isleMargin": 1.2, "maxShips": 2, "spareField": 2, "spareFieldAtWar": 8 },
+  "air": { "fromAge": 5, "maxPlanes": 4, "strikeOdds": 0.5 },
+  "pacts": { "flankWhenAtWar": true, "maxOffersPerRound": 1, "offerEvery": 10, "flankIfTheirPower": 0.6, "allianceFromRound": 60, "allianceVsLeader": true, "allianceVsTopScorer": true }
+}

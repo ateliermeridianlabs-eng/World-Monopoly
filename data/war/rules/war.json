@@ -1,0 +1,42 @@
+{
+  "_note": "War layer numbers (spec sections 9 to 12 and 14). Owned by the war layer package; tuned by the bots and balance package. Absolute round numbers (protection, Reckoning, regrowth intervals) are Standard pace and scale with the pace roundScale; durations (pacts, marks, respawn) do not.",
+  "combat": {
+    "die": 10,
+    "maxRounds": 3,
+    "maxDefenseBonus": 3,
+    "terrainDefense": { "hills": 1, "mountain": 1 },
+    "chiefDefense": 1,
+    "outOfSupplyPenalty": 1,
+    "starvingPenalty": 1,
+    "unpaidPenalty": 1,
+    "casualtyPrice": { "food": 1, "wood": 1, "stone": 2, "metal": 4, "gold": 1, "oil": 6, "rare": 10 }
+  },
+  "tech": {
+    "combatTracks": { "land": ["land"], "naval": ["sea"], "air": ["air"] },
+    "bonus": [{ "attack": 0, "defense": 0 }, { "attack": 1, "defense": 0 }, { "attack": 1, "defense": 1 }, { "attack": 2, "defense": 1 }]
+  },
+  "movement": { "landingUsesAllMoves": true, "airReturnsAfterStrike": true },
+  "supply": { "attrition": 1, "winterAttrition": 2, "summerAttrition": 0 },
+  "protection": { "noWarBefore": 20, "capitalSafeBefore": 30 },
+  "diplomacy": { "pactRounds": 10, "allianceCap": 3, "peaceCooldown": 5, "traitorRounds": 5, "traitorDefense": 1, "noPactRounds": 10, "allianceShareAge": 5, "offerExpireRounds": 2 },
+  "tribes": {
+    "den": { "count": 2, "attack": 2, "defense": 2, "regrowEvery": 0, "reward": { "food": 25, "wood": 10 } },
+    "camp": { "count": 3, "attack": 2, "defense": 3, "regrowEvery": 8, "maxPerEra": 1, "reward": { "random": 40 }, "randomFrom": ["food", "wood", "stone", "metal"] },
+    "gate": { "count": 3, "eraStrength": true, "regrowEvery": 6, "max": 5, "reward": { "gold": 60 } },
+    "isle": { "count": 3, "eraStrength": true, "regrowEvery": 6, "max": 4, "reward": { "gold": 40, "rare": 5 } },
+    "throne": { "count": 6, "eraStrength": true, "regrowEvery": 5, "max": 8, "stopsInReckoning": true, "reward": { "gold": 150 } },
+    "eraStrengthBase": 2,
+    "terrainBonus": true,
+    "densPerHomeland": 3,
+    "campsPerGap": 2
+  },
+  "capitalLoss": { "lootShare": 0.25, "goldLossShare": 0.25, "halfProductionRounds": 2, "newCapitalCost": { "wood": 40, "stone": 40 }, "autoMoveToSettlement": true },
+  "rebels": { "bandUnits": 4, "attackBonus": 1, "respawnRounds": 5, "bandSupplies": { "food": 20, "wood": 40 } },
+  "leader": { "minLandShare": 0.2, "attackBonus": 1 },
+  "reckoning": { "fromRound": 75, "upkeepFactor": 1.25 },
+  "victory": {
+    "throne": { "gates": 4, "rounds": 3, "reckoningRounds": 2 },
+    "domination": { "share": 0.3, "allianceShare": 0.45, "rounds": 3 }
+  },
+  "score": { "perProvince": 2, "perPerson": 1, "perAgeAboveCamp": 15, "perLandmark": 10, "perTechLevel": 4, "perEnemyCapital": 5, "throne": 20, "militaryDivisor": 25 }
+}
