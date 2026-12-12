@@ -1,31 +1,38 @@
 # World Monopoly
 
-**Direction change (December 2026): the main game is now World Civilizations**, a turn-based survival-to-war strategy game on the same world map. Every nation starts with nothing but four villagers and a town center, gathers food, wood, stone and metal, builds houses, tools and barracks, climbs five ages from the Stone Age to the Modern Age, and fights with armies, navies and air forces, against bots or other people. Design: [`docs/war/DESIGN.md`](docs/war/DESIGN.md). Art prompts for Nano Banana: [`docs/war/art-prompts.md`](docs/war/art-prompts.md).
+**Direction change (December 2026): the main game is now World Civilizations**, a survival-to-empire-to-war strategy game for up to 10 players on a fictional map, "The Crown of Ten". You start as a lone Chief with three survivors and a campfire, get through the first winter, raise a village, a town, a kingdom and an empire, then fight for the Crown and the Throne against bots or other people. Rules summary: [`docs/war/DESIGN.md`](docs/war/DESIGN.md). Art prompts for Nano Banana: [`docs/war/art-prompts.md`](docs/war/art-prompts.md). Full spec and build plan: `design/game-spec.md` and `design/build-plan.md` in the project files.
 
-- `index.html` is the war game (`src/war/`, data in `data/war/`). `npm run dev`, then open the page.
+- `index.html` is the war game (`src/war/`, data in `data/war/`).
 - `monopoly.html` is the original Monopoly variant, unchanged. Everything below the war section describes it.
 
-## War game status
+## War game
 
-Done:
+### Play locally
 
-- [x] Design doc (survival rework, 2026-12-07): start from nothing, gathering by terrain, food and population, five ages, buildings, units per age, win conditions.
-- [x] Map: 126 provinces and 14 sea zones built from the board map (`npm run war-map`, checked in CI). Wild land and neutral tribes outside the capitals.
-- [x] Rules engine (`src/war/engine.ts`): villager jobs, gathering, food upkeep and starvation, population cap, ages, buildings, research (Tools, Land, Naval, Air), world market, blockades, deals, land, sea and air movement, landings, bombardment, dice combat, three win conditions.
-- [x] Bot player and a bot simulation (`npm run war-sim`).
-- [x] Browser UI: setup (person, bot or neutral per nation), map, province panel with jobs, build and train, ages and research, market, diplomacy, log, autosave. Hot-seat only.
-- [x] Tests (`tests/war.test.ts`).
-- [x] Modern art (36 Nano Banana images in `assets/war/`).
+1. `npm install`, then `npm run dev`, and open the page.
+2. In setup, give each of the 10 seats a role (Human, Bot with a difficulty, or Closed), pick a realm, the pace (Quick 60, Standard 90, Epic 120 rounds) and a round timer (45, 75, 120 seconds or none). The "Open lands" option leaves empty homelands as wild land instead of bots.
+3. Everyone plans at once each round; with several humans on one screen the game shows a "Pass the device" screen between them. Press Ready when done (zero orders is fine).
+4. Round 1 shows three one-line goals. First priorities: put survivors on food, build a hut before winter (round 4), send the scout to claim the forest.
 
-To do, in order:
+Useful commands: `npm test`, `npm run build`, `npm run war-map` (rebuilds `data/war/map.json`, which CI checks), `npm run war-sim` (bot simulation).
 
-1. **Balance** (`data/war/rules.json`, then `npm run war-sim`). Bots average the Iron Age after 120 rounds, so modern units are rare, and no game ends by conquest yet.
-2. **Early-age art:** 24 prompts (29 to 52) in `docs/war/art-prompts.md`. Save into `~/Downloads/war-art/` and run `node scripts/import-war-art.mjs ~/Downloads/war-art`; emoji until then.
-3. **Training and build times**, auto-jobs for people's villagers.
-4. **Diplomacy:** peace, alliances, tribute.
-5. **Fog of war, supply lines, player-chosen retreats.**
-6. **Online play** by reusing `src/net/`.
-7. **Roblox (Luau) port** of the war engine with a parity check.
+### Play online
+
+1. One player chooses "Host online game" in setup and shares the 12-character room code or link.
+2. Everyone else chooses "Join" and enters the code. Up to 10 seats; open seats become bots at the start.
+3. The host's browser runs the rules and sends each player only what they can see (fog of war). If a player drops they are played by a bot after 2 missed rounds and can take the seat back by rejoining in the same browser. If the host drops, another player can take over from the last state.
+
+Known limits (full list in [`docs/war/DESIGN.md`](docs/war/DESIGN.md)):
+
+- Not tested over the internet with 10 real people; the automated test uses 10 simulated clients on an in-memory network.
+- No server: the host's tab must stay open.
+- Strict networks (school, office) can block peer connections, and no TURN server is configured.
+- No accounts or anti-cheat; the host is the authority and could cheat.
+- No multi-day asynchronous play.
+
+### Status and next steps
+
+All numbers are first guesses that live in `data/war/rules/*.json` and are tuned by `npm run war-sim` (results in `docs/war/BALANCE.md`). Art is Nano Banana prompts only: until an image exists the UI shows an emoji. Not built: Roblox (Luau) port of the war game, a dedicated server, accounts, chat, sound.
 
 The Monopoly sections below are kept for the classic mode.
 

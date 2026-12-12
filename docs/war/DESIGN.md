@@ -1,176 +1,248 @@
-# World Civilizations (design)
+# World Civilizations (rules summary, v3)
 
-Status: survival rework of the war slice (2026-12-07). Every number is a placeholder in `data/war/rules.json`; nothing is balanced yet.
+Status: rebuild of 2026-12-12. This is the player-facing summary of `/design/game-spec.md` (the full spec, kept in the project files). Every number here is a first guess that lives in `data/war/**/*.json`; numbers marked "tuned in BALANCE.md" will change once the bot simulation has run. If this page and the JSON disagree, the JSON is right.
 
 ## Pitch
 
-Every nation starts with nothing: a town center, four villagers and a little food and wood. Villagers gather food, wood and stone, then metal. You build houses to grow, tools to gather faster, barracks to train soldiers and docks to put boats on the water. You climb five ages from the Stone Age to the Modern Age, and at every step you can turn what you have into an army or a fleet and attack. Play against bots or other people on one screen (online later).
+You wake up in an unknown valley with a Chief, three survivors and a campfire. Feed them through the first winter, claim the forest and the hills, raise a village, then a town. By the time the Crown wakes up, your neighbors have kingdoms too, and the war for the Throne decides the age. Ten players (people, or bots in empty seats) each get a homeland of 14 provinces on a fictional map, so everyone has room to grow before anyone has to fight.
 
-## What we keep from the war slice
+## Acts of a game (Standard pace, 90 rounds)
 
-- The world map: 126 provinces (9 nations x 14) and 14 sea zones, from the board polygons.
-- Combat (ten-sided die), sea control and landings, air range, the world market with moving prices, blockades, deals, research tracks.
-- All 36 Nano Banana images. Modern units, factories, mines, oil wells, gas fields and labs now appear in the later ages.
-- The rule that all numbers live in JSON and the engine has no DOM, plus the seeded RNG.
+| Act | Rounds | Feel | What makes it so |
+|---|---|---|---|
+| 1. Survival | 1 to 20 | Solo. Food, shelter, first winter, wolves, claim your valley | No attacks and no deals between players, dens, winter |
+| 2. Empire | 20 to 45 | Contact. Marches fill, trade, pacts, first raids | Protection ends at round 20, capitals safe until round 30 |
+| 3. War | 45 to 75 | Kingdoms and empires fight for the Crown | Crown gates hold oil and rare earths, Throne win, alliances, sieges, navies |
+| 4. Reckoning | 75 to 90 | Final push | Throne hold time drops, upkeep +25 percent, score decides at the end |
 
-## Map
+Quick pace is 60 rounds and Epic is 120; costs and the era clock scale with the pace (tuned in BALANCE.md).
 
-- 9 nations (Japan, China, Russia, Germany, United Kingdom, United States, South America, Africa, Australia), 14 provinces each: 8 cities and 6 rural provinces.
-- Rural provinces carry a deposit: oil, natural gas, metals, rare earths, or farmland (more money, no resource). Picks are in `data/war/nations.json`.
-- Land borders come from the board map. China and Russia share a land border; every other nation is reached by sea.
-- 14 sea zones (North Atlantic, Mediterranean, South China Sea and so on) with hand-made links, including a Pacific wrap-around. Coastal provinces touch one or two zones.
-- `npm run war-map` builds `data/war/map.json`. CI checks it is up to date.
+## The round
 
-At the start only the capitals are settled. Every other province is either **wild land** (in nations someone plays) or held by a **tribe**: neutral clubmen (3 in a tribe capital, 1 in each tribe city) in nations nobody picked. Tribes never act.
+Everyone plans at once, then the round resolves.
+
+1. **Planning (timed, hidden).** Queue labor, construction, training, research, your age-up, market trades, diplomacy and moves. The UI checks each order against your stock and reserves its cost. Timer options: 45, 75 or 120 seconds, or none (online default 75, local default none). If time runs out you keep standing orders (labor, repeating queues) and submit nothing new. Pressing Ready with zero orders is fine.
+2. **Resolution (automatic).**
+   1. Diplomacy: answers apply, war declared last round takes effect, pacts and alliances form.
+   2. Economy orders per player: start building, training, research, labor, market trades.
+   3. Movement and combat in initiative order. Initiative starts at seat (round mod players) and goes round the table, so no seat always moves first. Rebels act last.
+   4. Upkeep: production (with season), eating, storage caps, starvation, growth, construction, training and research progress, tribe regrowth, supply, ages and landmarks.
+   5. Checks: victory, capital loss, Rebel spawns, era clock.
+   6. Report: a digest of your battles, finished work and world news.
+
+Hot-seat play shows a "Pass the device to NAME" screen between humans; bots plan instantly.
 
 ## Start
 
 | You get | Amount |
 |---|---|
-| Town center in your capital | gives 5 population room |
-| Villagers | 4 |
-| Food, wood, stone | 50, 50, 10 |
+| Chief | 1 unit, in your capital |
+| Survivors (population) | 3 |
+| Campfire | shelter 4, a hearth |
+| Food, wood | 30, 20 |
+| Revealed map | your capital and neighbors, plus the Crown silhouette |
 
-Nothing else. No money, no metal, no army.
+**The Chief** attacks 3, defends 3, moves 1, can claim land and fight, never eats or works, and gives +1 defense to your units in its province. If the Chief dies it returns at your capital after 3 rounds.
 
-## Gathering
+**Food and shelter.** Every person (survivors and soldiers) eats 1 food a round. Machines and ships eat nothing. People cannot exceed shelter (campfire 4, hut 4, house 6, town hall 10).
 
-Each villager has a job: food, wood, stone, metals, oil, gas or rare earths. Every turn it gathers what its province offers for that job:
+**Growth.** Each hearth adds 1 person per round if there is shelter room, you hold at least 10 food and your food income was positive. A new person costs 5 food. You can switch growth off.
 
-| Province terrain | Food | Wood | Stone | Other |
-|---|---|---|---|---|
-| City (plains) | 3 | 2 | 1 | |
-| Farmland | 4 | 2 | | |
-| Metal deposit | | 1 | 2 | 2 metals |
-| Rare earth deposit | | 1 | 2 | 1 metals, 1 rare earths |
-| Oil field | 1 | 1 | | 2 oil |
-| Gas field | | 2 | 1 | 2 gas |
+**Starvation.** Missing food kills 1 person per 3 missing food (rounded up): soldiers first, cheapest first, then survivors. Starving soldiers fight at -1. You never drop below 1 survivor, and the Chief never starves.
 
-- A farm, lumber camp, quarry, mine or extractor in the province adds +2 per villager on that job.
-- The Tools research adds +1, +1, +2 per villager across its three levels.
-- Metals unlock in the Bronze Age; oil, gas and rare earths in the Industrial Age. Money comes from town centers, markets and factories from the Bronze Age on.
-- Villagers can walk to other provinces (one step a turn) to reach resources the capital does not have. Moving into wild land claims it.
+**Wolves.** 3 of the 13 non-capital provinces in each homeland hold a den (2 wolves, 2/2). Clearing one pays 25 food and 10 wood. Dens never regrow.
 
-## Food and population
+**Scouts** (8 food, 1 round, moves 2, sight 2) reveal and claim land but cannot attack.
 
-- Every person eats 1 food a turn; ships and machines (catapult, artillery, tank, aircraft) eat nothing but some need money or oil.
-- Out of food: the shortfall starves that many people, soldiers first and cheapest first, then villagers. Starving armies fight at -1.
-- Population cap: 5 per town center and 5 per house (3 houses per province). You cannot train past the cap.
+The first three rounds show one-line goals; a toggle hides them.
 
-## Ages
+## Workers and resources
 
-| Age | Cost | Needs |
+Population is a number, not a crowd of units. Each province has work slots: 3 base, +2 with its improvement, +1 with a town hall, 5 in the capital. You set how many workers go on food, wood, stone, metal, oil and rare earths (presets: Balanced, Food first, Build, War economy). At upkeep the game fills the best slots first. Workers with no slot are idle and shown in red. Soldiers do not work.
+
+| Resource | Opens | Main sources |
 |---|---|---|
-| Stone | start | |
-| Bronze | 50 food, 50 wood, 20 stone | 2 houses |
-| Iron | 100 food, 80 wood, 50 stone, 30 metals | barracks, mine |
-| Industrial | 200 food, 150 wood, 100 stone, 100 metals, 80 money | library, workshop |
-| Modern | 250 food, 200 metals, 200 money, 30 oil | 2 factories |
+| Food | Camp | Plains, coast, river capital, farms (winter halves it) |
+| Wood | Camp | Forests, lumber camps, firewood in winter |
+| Stone | Camp | Hills, mountains, quarries |
+| Metal | Village | Hills with ore, mines |
+| Gold | Village | Town halls, markets, coast workers, factories, the Throne, isles |
+| Oil | Kingdom | One oil field per homeland, richer fields at Crown gates |
+| Rare earths | Empire | Only marches, Crown gates and isles |
+
+Yields per worker by terrain are in `data/war/rules/economy.json` (for example plains 3 food, forest 3 wood, hills 2 stone and 2 metal). Improvements add +1 per worker; the Tools research adds +1, +1, +2. Each homeland has one river plains (+1 food), one game forest (+1 food) and one rich-ore hill (+1 metal); only their position varies by seed.
+
+**Flat income.** Town hall +2 gold, market +3, factory +4 (burns 1 oil), Throne +6, each isle +3. Research: 1 a round, library +2, lab +4, Royal Academy +3.
+
+**Storage.** Every resource except gold is capped at 150, +150 per storehouse (one per province), +100 per age reached. Anything over the cap is lost and shown as "wasted".
+
+**Claiming land.** Move the Chief, a scout or a land soldier into wild land that touches your land (or is reachable by sea). At resolution you pay 10 wood plus 5 wood per province beyond your 4th, plus from Village 2 gold per province beyond your 8th. If you cannot pay, the unit waits and the province stays wild. Tribe camps and dens must be cleared first. Provinces beyond 20 cost +1 gold upkeep each.
+
+**Market** (needs a market, from Village): buy or sell food, wood, stone, metal, oil and rare earths for gold. Prices move 2 percent per unit and drift back 15 percent a round; selling pays 80 percent. **Deals** between players open at round 20 (swaps, optionally with a pact). **Blockade:** enemy warships on every sea zone of your coast and none of yours shuts you out of the market.
+
+## Seasons
+
+A year is 4 rounds: Spring, Summer, Autumn, Winter. Round 1 is spring and the first winter is round 4. The HUD shows "Winter in N rounds".
+
+| Season | Effect |
+|---|---|
+| Spring | +1 growth per hearth if food is 20 or more |
+| Summer | No supply attrition |
+| Autumn | Food yield +25 percent |
+| Winter | Food yield -50 percent. Firewood: 1 wood per 4 people (rounded up), each missing wood costs 1 extra food. Land units outside supply lose 1 per stack. No growth |
+
+Storehouses, the Granary Mound and Tools research are the answers to winter. There are no random disasters.
+
+## Ages and landmarks
+
+Five ages double as settlement titles: Camp (Stone), Village (Bronze), Town (Iron), Kingdom (Industrial), Empire (Modern). Starting an age-up reserves its cost and begins a landmark in your capital; you choose one of two landmarks when you start. The age begins when the landmark finishes, and everyone sees "NAME is building the Great Forge (2 rounds left)".
+
+| Age | Needs | Cost | Rounds | Landmark A | Landmark B |
+|---|---|---|---|---|---|
+| Village | 6 pop, 3 provinces | 60 food, 60 wood, 20 stone | 2 | Granary Mound: +100 food storage, winter food penalty -25 percent | War Totem: +1 attack for Camp and Village units, +2 Command |
+| Town | 14 pop, 6 provinces, barracks, mine | 140 food, 120 wood, 80 stone, 40 metal, 20 gold | 3 | Great Forge: +1 metal per metal worker, units cost 10 percent less metal | Merchant Hall: +4 gold, market sells at 90 percent |
+| Kingdom | 26 pop, 10 provinces, library, workshop | 220 food, 160 wood, 150 stone, 120 metal, 100 gold | 3 | Royal Academy: +3 research | Arsenal: training time -1 round (minimum 1), +4 Command |
+| Empire | 38 pop, 14 provinces, oil well, 10 rare earths | 200 food, 250 metal, 250 gold, 60 oil, 20 rare | 4 | Grand Parliament: +1 work slot in every province | Strategic Command: +1 air range, +1 defense in your provinces |
+
+**World era clock.** The world era rises to 2 at round 12, 3 at 26, 4 at 42 and 5 at 58 (Standard). A player whose age is below the world era pays 25 percent less for age-ups and builds the landmark 1 round faster. The era also sets how strong tribes are.
 
 ## Buildings
 
-A villager must stand in the province to build there. One of each per province (houses up to 3).
+You have crews equal to 1 plus your age number (Camp 2 up to Empire 6); each building in progress uses one crew. You can build in any province you own, with no unit present. Cost is paid at the start and the building finishes at upkeep. Cancelling refunds 50 percent. Costs and times are in `data/war/rules/buildings.json`.
 
-| Building | Age | Where | Effect |
-|---|---|---|---|
-| Town center | Stone | City | +5 pop room, +2 money from Bronze on, trains villagers. Lets you settle a second city |
-| House | Stone | Any | +5 pop room |
-| Farm, Lumber camp | Stone | Any | +2 food or wood per villager on that job |
-| Quarry | Stone | Stone terrain | +2 stone per villager |
-| Dock | Stone | Coast | Builds boats and ships into the next sea zone |
-| Barracks | Bronze | Any | Trains soldiers |
-| Mine | Bronze | Metal or rare earth deposit | +2 metals and rare earths per villager |
-| Market | Bronze | City | +3 money, opens the world market |
-| Library | Iron | City | +2 research |
-| Workshop | Iron | Any | Builds catapults |
-| Factory | Industrial | City | +4 money, burns 1 gas; builds artillery and tanks |
-| Oil well, Gas field | Industrial | Fuel deposit | +2 oil or gas per villager |
-| Airbase | Modern | Any | Builds aircraft |
-| Research lab | Modern | City | +4 research |
+| Building | Age | Effect |
+|---|---|---|
+| Hut | Camp | Shelter 4 (2 per province) |
+| Farm, Lumber camp, Quarry | Camp | Improvement: +2 slots, +1 per worker on its resource |
+| Storehouse | Camp | Storage +150 |
+| Dock | Camp | Builds boats into the adjacent sea zone |
+| Palisade | Camp | +1 defense |
+| House | Village | Shelter 6 (3 per province) |
+| Town hall | Village | Hearth, shelter 10, +2 gold, +1 slot. A second one founds a new settlement |
+| Barracks | Village | Trains infantry types; +2 Command |
+| Mine | Village | Improvement for metal |
+| Market | Village | +3 gold, opens the world market |
+| Stone walls | Town | +2 defense, absorb the first hit of a battle |
+| Library, Workshop, Stable | Town | +2 research; siege units; cavalry |
+| Factory | Kingdom | +4 gold (burns 1 oil), artillery and tanks |
+| Oil well, Rare mine | Kingdom | Improvements for oil and rare earths |
+| Airbase, Lab | Empire | Aircraft; +4 research |
+
+A captured province keeps its buildings. Landmarks in a captured capital stop working for both sides until the owner retakes it.
 
 ## Units
 
-| Unit | Age | Attack / defense | Notes |
+Each producing building trains one batch at a time, up to 3 units of one type (5 from Kingdom). Land soldiers take 1 population; ships and machines do not. New units cannot move on the round they appear. Attack / defense, cost and time are in `data/war/rules/units.json`.
+
+| Age | Units |
+|---|---|
+| Camp | Scout, Clubman 2/2, Raft (carries 2) |
+| Village | Spearman 3/4, Archer 4/2, Galley 3/3 (carries 3) |
+| Town | Swordsman 5/4, Cavalry 5/3 (moves 2), Catapult 6/1 (siege), Frigate 5/5 (bombards) |
+| Kingdom | Infantry 6/6, Artillery 7/4 (siege), Transport (carries 6), Destroyer 7/7 |
+| Empire | Tank 8/7 (moves 2), Submarine 8/4, Carrier 2/6, Fighter 7/8, Bomber 9/2 |
+
+**Command (army size cap).** Command = 6 + 3 per age number + 2 per barracks (up to 4) + landmark bonuses. Every military unit uses 1 Command (carriers, bombers and tanks use 2; scouts and the Chief use none). You cannot train past it. If you lose provinces or barracks and fall under your army size, upkeep doubles for the units over the cap. Expect about 12 at Village, 17 at Town, 22 at Kingdom and 27 at Empire.
+
+**Upkeep.** Later units cost gold and some cost oil. Unpaid units fight at -1 and cannot move; after 2 unpaid rounds in a row, one unit disbands per round.
+
+## Moving and fighting
+
+- **Land.** Move to a bordering province; move-2 units may go two steps if the first is friendly or wild. Entering a province of a player you are at war with, or a tribe or den, is an attack.
+- **Sea.** Ships move zone to zone; entering a zone with enemy ships is a naval battle. **Landings:** a land unit on your coast may land in a coastal province of the same sea zone if you control the zone and have boat space (raft 2, galley 3, frigate 2, transport 6). It uses all its moves.
+- **Air.** One strike or rebase per round within range; aircraft never capture.
+- **Battle.** Ten-sided die. Each battle round, every attacker hits on a roll below its attack and every defender on a roll below its defense. Both sides remove losses at once, cheapest first. Up to 3 rounds; if both sides remain, the attacker falls back. Defender bonuses of +1 each, stacking to +3: hills or pass, palisade (walls give +2 and absorb the first hit), the Chief present. Siege units ignore walls. A province is captured when the attackers win with at least one non-siege land unit left.
+- **Supply.** Your provinces, allied provinces and any province next to them are in supply. Land units outside supply lose 1 per stack per round (2 in winter, none in summer) and fight at -1.
+- **Bombard.** Frigates and destroyers next to a hostile coast may fire one bombard round before a landing.
+- **Capital assault.** A capital cannot be attacked before round 30.
+
+## Tribes and the Crown garrison
+
+Tribes are neutral and only defend. Strength scales with the world era: a tribal warrior attacks and defends at 2 plus the era.
+
+| Place | Garrison | Regrowth | Reward |
 |---|---|---|---|
-| Villager | Stone | 1 / 1 | Gathers, builds, claims wild land |
-| Clubman | Stone | 2 / 2 | First soldier, from the town center |
-| Raft | Stone | 0 / 0 | Carries 2 across one sea zone |
-| Spearman, Archer | Bronze | 3 / 4, 4 / 2 | Barracks |
-| Galley | Bronze | 3 / 3 | Warship, carries 3 |
-| Swordsman, Cavalry | Iron | 5 / 4, 5 / 3 | Cavalry moves 2 |
-| Catapult | Iron | 6 / 1 | Workshop, siege |
-| Frigate | Iron | 5 / 5 | Bombards coasts, carries 2 |
-| Infantry, Artillery | Industrial | 6 / 6, 7 / 4 | Artillery from a factory |
-| Transport, Destroyer | Industrial | 0 / 1, 7 / 7 | Transport carries 6 |
-| Tank | Modern | 8 / 7 | Moves 2, burns oil |
-| Submarine, Carrier | Modern | 8 / 4, 2 / 6 | Carrier extends air range |
-| Fighter, Bomber | Modern | 7 / 8, 9 / 2 | Airbase |
+| Homeland den (3 per homeland) | 2 wolves | none | 25 food, 10 wood |
+| March camp (20 in the world) | 3 tribesmen (2/3) | +1 per 8 rounds | 40 of a random basic resource |
+| Crown gate (10) | 4 warriors | +1 per 4 rounds while unowned | 60 gold |
+| Isle (10) | 3 warriors | +1 per 6 rounds while unowned | 40 gold, 5 rare earths |
+| Throne | 8 guards | +1 per 3 rounds while unowned | 150 gold |
 
-New units cannot move on the turn they are built.
+## Diplomacy
 
-## Turn loop
+- **Stances.** Everyone starts at Peace: no attacks and no entering each other's provinces. To attack, declare war in planning. It takes effect at the start of the next resolution, with a warning in the world news. Peace can be offered back at any time, and after peace the same two players cannot redeclare for 5 rounds.
+- **Before round 20** no war, no deals and no gifts.
+- **Non-aggression pact.** Lasts 10 rounds; war cannot be declared unless the pact is broken.
+- **Alliance.** Up to 3 members. Allies share vision, supply and passage, and share a Throne or Domination win if the alliance is at least 5 rounds old. Leaving takes effect next round.
+- **Betrayal.** Breaking a pact or attacking from an alliance makes you a Traitor for 5 rounds: -1 defense everywhere, no new pacts or alliances for 10 rounds. Shown by a mark next to your name.
+- **Leader mark.** The top-scoring player or alliance holding at least 20 percent of the land is marked Leader. Anyone at war with the Leader gets +1 attack against it.
+- **Underdog.** The 3 lowest-scoring players pay half the claim cost.
+- **Reckoning.** From round 75 all gold upkeep is +25 percent.
 
-1. **Start of turn (automatic):** villagers gather, buildings pay money and research, everyone eats, starvation and desertion are applied, moves refresh, the domination streak is checked.
-2. **Act, in any order:** assign jobs, build, train, research, advance an age, trade, offer deals, move and attack.
-3. **End turn.** Bots then play their turns automatically.
+Every modifier appears in a tooltip with its reason.
 
-## Movement
+## Losing, and not being out
 
-- **Land:** to a bordering province (cavalry and tanks twice). Entering a hostile province attacks it.
-- **By sea (landings):** a land unit on a coast can go to any coastal province on the same sea zone if you control that zone (your ships there, no enemy ships) and have boat space left there this turn (raft 2, galley 3, frigate 2, transport 6). It uses all its moves.
-- **Sea:** ships move zone to zone. Entering a zone with enemy ships attacks them. Frigates and destroyers can bombard a hostile coastal province.
-- **Air:** one action per turn: rebase to a friendly province in range, or strike a hostile province or sea zone in range (hops on the map), then stay at base. Aircraft never capture ground.
-- **Wild land:** a province nobody owns is claimed by moving any unit in, villagers included. Tribe provinces must be fought for.
+- **Losing your capital.** The captor loots 25 percent of your stock (gold loses 25 percent with no transfer). Your production is halved for 2 rounds, and you pick a new capital among your settlements for free (or any province for 40 wood and 40 stone). Landmarks stop working until you retake the old capital.
+- **Rebels.** A player with no provinces becomes a Rebel and keeps playing. At the next upkeep they get a band: the Chief plus 4 of their best land units, placed in a former province of theirs (or the nearest wild one). Rebels pay no upkeep, ignore supply, get +1 attack against whoever took their last province, and can only build a campfire, which makes them a normal player again. A wiped-out band respawns after 5 rounds. Rebels keep their score.
+- **Disconnects (online).** A human who misses 2 rounds is played by a bot until they return.
 
-## Combat
+## Winning
 
-Ten-sided die. Each round, every attacker hits on a roll below its attack, every defender on a roll below its defense. Both sides lose units at once, cheapest first. Up to 4 rounds; if defenders remain, the attackers stay where they were. Tech adds attack and defense; starving or unpaid armies and out-of-fuel units lose 1. Land units that win move in and capture the province (buildings included).
+1. **Throne.** Hold the Throne plus at least 4 of the 10 Crown gates (alone or as an alliance) at the end of 3 rounds in a row (2 in the Reckoning). Every alliance member wins.
+2. **Domination.** Hold 30 percent of all land provinces alone (58 of 191) or 45 percent as an alliance (86) at the end of 3 rounds in a row.
+3. **The Reckoning.** At the end of the last round the highest score wins; places 2 and 3 are shown.
+
+Each path has a visible progress bar. There is no "survive until round N" win.
+
+**Score** = 2 per province, 1 per person, 15 per age above Camp, 10 per landmark, 4 per tech level, 5 per enemy capital held, 20 for the Throne, plus military value / 25.
 
 ## Research
 
-Four tracks, 3 levels at 6, 14 and 26 research points. Research comes from 1 base point a turn plus libraries and labs.
+Four tracks (Tools, Land, Naval, Air), 3 levels each at 6, 14 and 26 research points. Tools open at Camp, Land and Naval at Village, Air at Empire. Tools add gathering; the others add attack, then defense, then attack for that domain.
 
-- **Tools** (from the Stone Age): +1, +1, +2 gathering per villager.
-- **Land, Naval** (from the Bronze Age) and **Air** (Modern Age): +1 attack, then +1 defense, then +1 attack for that domain. Each level also needs one age more than the last.
+## The map: The Crown of Ten
 
-## Trade
+A fictional map, not Earth: 191 land provinces.
 
-- **World market** (needs a Market): buy or sell food, wood, stone, metals, oil, gas and rare earths for money. Buying pushes the price up 2% per unit, selling pushes it down; prices drift 15% back each round. Selling gets 80%.
-- **Blockade:** if every sea zone on your coast holds enemy warships and none of yours, you cannot use the market.
-- **Deals:** offer any nation a swap of goods. Bots accept a deal worth at least 10% more to them at market prices.
+- **10 homelands** in a ring, each with the same 14 provinces: the capital (5 slots), 3 plains, 3 forests, 2 hills, 1 oil field, 2 mountain passes (one toward each neighbor), 2 coast provinces. Every homeland has the same terrain at the same distances, so no seat is better placed.
+- **30 marches** between neighbors: 3 wild provinces per gap (forest, ore hills, rare vein), 2 of 3 with a tribe camp.
+- **10 Crown gates** around **the Throne** in the center, alternating oil-rich and rare-vein.
+- **10 isles** in the outer sea, one per sea zone, reached only by ship.
+- Per match, a seed decides which plains is the river plains, which forest has game, which hills is rich ore and where the dens are, with identical distances for every seat.
 
-## Win conditions
-
-1. **Conquest:** hold every rival player's capital while holding your own, or be the last nation standing.
-2. **Domination:** own 40% of all provinces at the start of 3 of your turns in a row.
-3. **Round limit** (120 by default, 0 for none): highest score wins. Score = 3 per province, 1 per person, 20 per age, 5 per tech level, plus military value / 20.
+Fewer than 10 players: empty homelands become bots by default, or tribal wild land with the "Open lands" option. Realm names and colors are in `data/war/realms.json`; the fairness checks run in CI.
 
 ## Bots
 
-A bot plays through the same actions as a person: advance an age when it can, research, split villagers across jobs by what the next age needs (more on food when food runs short), build houses near the cap and the buildings the next age needs, sell surplus and buy shortfalls, train villagers then soldiers, claim wild land next door, attack when its force is 1.6 times the defense, send villagers toward provinces with resources it lacks, and march soldiers to the front.
+Bots use the same orders as people and only see what their fog shows. They set labor by age, build improvements and shelter ahead of need, expand by scouting and claiming, clear dens and camps when stronger, keep a home garrison, and declare war on the weakest neighbor or the Leader when clearly stronger. They accept pacts and fair deals, and never ally or betray. Personalities: Builder, Warlord, Merchant. Difficulty: Easy (yields -20 percent), Normal, Hard (yields +15 percent).
 
-Simulation, 2026-12-07 (`npm run war-sim`, 20 games, 4 bots, 120 rounds): 14 games ended by domination and 6 on score; none by conquest. Average age reached 2.4 (Iron Age); bots rarely reach the Industrial Age, so modern units are almost never built. Main balance problems: metals are scarce, and armies grow into the hundreds.
+## Playing together
 
-## Not built yet (next steps, in order)
+- **Local (hot-seat).** One device, up to 10 humans plus bots, with a pass screen. Works offline.
+- **Online (peer to peer).** One player hosts and shares a 12-character room code or link; up to 10 seats, empty seats become bots. The host's browser runs the rules and sends each player only the part of the map they can see. Players who drop are played by a bot and get their seat back on rejoin.
 
-1. Balance with `npm run war-sim`: faster Iron to Industrial climb, fewer units, a reachable conquest win.
-2. Art for the early ages (24 prompts in `docs/war/art-prompts.md`); the UI uses emoji until each file arrives.
-3. Unit training queue and building time (now everything is instant), and villager auto-jobs for people.
-4. Diplomacy: peace, alliances, tribute to tribes.
-5. Fog of war, supply lines, retreats chosen by the player.
-6. Online multiplayer through `src/net/`.
-7. Roblox (Luau) port of the war engine with a parity check.
+Known limits of online play:
+
+- It has not been tested over the internet with 10 people; only an in-memory network test with 10 simulated clients.
+- No dedicated server: the host's browser tab must stay open. A guest can take over from the last state if the host drops.
+- Some school or office networks block peer connections; no TURN server is configured.
+- No accounts, matchmaking or anti-cheat beyond "the host is the authority", so a host could cheat.
+- No multi-day asynchronous play.
+
+## Not in this version
+
+Roblox port of the war game, dedicated server, accounts, chat, mobile-specific layout, sound and replays.
 
 ## Code map
 
 | Path | What |
 |---|---|
-| `data/war/rules.json` | All numbers: ages, terrain yields, units, buildings, tech, market, victory |
-| `data/war/nations.json` | Nations, capitals, deposits, sea zones |
-| `data/war/map.json` | Generated map (do not edit) |
-| `src/war/engine.ts` | Rules engine, `createWar` and `apply(state, action)` |
-| `src/war/bot.ts` | Bot player |
-| `src/war/ui.ts`, `src/war/war.css` | Browser UI |
-| `tests/war.test.ts` | Engine and bot tests |
-| `scripts/import-war-art.mjs`, `src/war/art-manifest.json` | Art importer and the list of art files the UI uses (emoji for the rest) |
-| `scripts/generate-war-map.mjs`, `scripts/war-sim.ts` | Map builder, bot simulation |
+| `data/war/rules/{economy,units,buildings,war}.json` | All numbers |
+| `data/war/realms.json`, `map-template.json`, `map.json` | Realms, hand-built homeland template, generated map (do not edit `map.json`) |
+| `src/war/types.ts`, `controller.ts`, `engine/` | State types, controller interface, rules engine |
+| `src/war/bot/`, `scripts/war-sim.ts` | Bots and simulation |
+| `src/war/ui/`, `src/war/war.css` | Browser UI |
+| `src/war/net/` | Online play |
+| `docs/war/BALANCE.md` | Simulation results and tuned numbers |
+| `docs/war/art-prompts.md` | Nano Banana prompts |
