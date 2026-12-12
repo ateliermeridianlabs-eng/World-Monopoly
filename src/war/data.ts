@@ -46,6 +46,7 @@ export interface MapIndex {
 }
 
 const registry = new Map<string, MapIndex>();
+const hopCache = new Map<string, Map<string, Map<string, number>>>();
 
 /** Accepts the generated map.json (map package format). Returns null for the old v2 world map. */
 export function normalizeMap(raw: unknown, fallbackId = 'crown'): MapDef | null {
@@ -99,7 +100,6 @@ export const hasMap = (mapId: string) => registry.has(mapId);
 
 // ---------- graph helpers ----------
 
-const hopCache = new Map<string, Map<string, Map<string, number>>>();
 
 /** Hop distances from a place over the chosen graph ('land' = land links only, 'all' = land, coasts and sea). */
 export function hopsFrom(mapId: string, from: string, graph: 'land' | 'all' = 'all'): Map<string, number> {
