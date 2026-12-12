@@ -4,7 +4,51 @@ Package P4. Bots live in `src/war/bot/`, their numbers in `data/war/rules/bots.j
 
 Run it with `npm run war-sim -- [games] [players] [pace] [seed]`, for example `npm run war-sim -- 50 10 standard`. `VERBOSE=1` prints one line per game. Debug helpers: `npx tsx scripts/war-blockers.ts [games]` counts what holds bots back from each age, and `npx tsx scripts/war-trace.ts [seed] [player] [rounds]` follows one bot.
 
-## Results (2026-12-12, 10 Normal bots, Crown of Ten map)
+`JOBS=4 npm run war-sim -- 200` runs the games in 4 processes (same seeds, same results). `npx tsx scripts/war-seat-diag.ts [games] [seed]` prints per-seat wars, captures and growth.
+
+## Current results (integration, 2026-12-12)
+
+10 Normal bots, Crown of Ten map. These replace the P4 tables further down, which are kept as history.
+
+Standard pace, 200 games (seeds 5000 to 5199):
+
+| Target (spec 17) | Wanted | Result | Status |
+|---|---|---|---|
+| Median round Village / Town / Kingdom / Empire | 12 / 28 / 45 / 65 or earlier | 13 / 29 / 46 / 69 | Miss, 1 to 4 rounds late |
+| Bots in the Empire age by round 75 | 70% or more | 58% | Miss |
+| A bot dies out before round 20 | under 5% | 0% | Met |
+| Starvation events | 1 or more per game | 2.7 | Met |
+| Peak military units per player, median / max | 12 to 35 / 60 or less | 23 / 35 | Met |
+| First player-vs-player battle, median round | 20 to 32 | 35 | Miss by 3 rounds |
+| Games with a capital captured | 70% or more | 57% | Miss (was 68% on these seeds before bots used navies, aircraft and alliances) |
+| Games ended by Throne or Domination before the last round | 30% to 70% | 47% | Met |
+| Unfinished games | 0 | 0 | Met |
+| Highest seat win share | 20% or less | 11% (every seat 9 to 11%) | Met |
+| Run time per 10-bot game | under 3 s | 2.9 s (one process) | Met, barely |
+| Invalid bot orders | 0 | 0 | Met |
+| Pacts signed / alliance line-ups, per game | used | 1.7 / 5.5 | Used |
+| Isles held at the end, per game | used | 1.0 | Used |
+| Peak ships / aircraft on the map, median | used | 11 / 14 | Used |
+
+Standard pace, 50 games (seeds 1000 to 1049): ages 13 / 29 / 44 / 66, Empire by round 75 62%, first battle 36.5, capital captured 44%, Throne endings 48%, highest seat 16%.
+
+Quick pace, 20 games: ages 9 / 23 / 36 / 60, capital captured 5%, every game ends at the Reckoning. Epic pace, 20 games: ages 15 / 37 / 55 / 77, capital captured 55%, 85% end by the Throne. **Both are marked experimental** in the setup screen (`experimental` in `economy.json` paces).
+
+### What changed at integration and why
+
+- **Seat fairness (the bug).** Seats 1 and 2 won 4 to 5% of games. Cause: a bot choosing whom to declare war on broke exact ties by player id. Two neighbours usually tie (same distance, same estimated power when their armies are out of sight), so the lower seat lost every tie: over 60 games seat 1 drew 287 war declarations against 148 to 210 for the others. Ties now use a hash of the round, the bot and the target (`tieBreak` in `planner.ts`), and targets the army walks to use a per-game salt (`options.botSalt`, a hash of the seed). Result: every seat 9 to 11% over 200 games (was 4 to 16%).
+- **Library wait.** Bots waited about 6 rounds in the Town age for a library, which needs a settlement (a town hall), and the capital town hall came late. The town hall is now queued first.
+- **Numbers kept** (each tried on 100 games, kept only if it helped): Normal bots attack at 55% odds (was 62%); Empire costs 170 metal and 160 gold (was 200 / 200); 10 starting stone; isle tribes cap at 4 (was 6) so a landing party of 8 can take one; airbase costs 30 stone and 60 metal (was 60 / 40) because Empire bots had metal but no stone.
+- **Tried and dropped:** weighted paths through tribe camps (first battle moved to round 48), camp-first war objectives, fewer Empire needs, a bigger era discount, no stone in the Village cost, lower war ratios, a higher capital priority.
+- **New bot behaviour** (numbers in `bots.json` under `navy`, `air`, `pacts`): pacts with a dangerous flank while at war; alliances against the Leader mark, or against the top scorer from round 60; a dock, 1 or 2 boats and a landing on the bot's own isle from the Kingdom age when no war is going badly; an airbase and up to 4 fighters striking the largest enemy stack in range. These cost about 10 points of "capital captured": alliances end games sooner by a shared Throne, and boats and landing parties take Command and soldiers away from the front.
+
+### Still weak
+
+- Capital captured 57% against 70%, Empire by round 75 58% against 70%, first battle at round 35 against 20 to 32. Bots declare war around round 24 but march 7 or more provinces through their own land and the marches before the first battle.
+- Results move by about 5 points between 100-game samples; use 200 for decisions.
+- The 3 s budget per game is tight.
+
+## P4 results (history)
 
 Standard pace, 50 games (seeds 1000 to 1049):
 
@@ -79,11 +123,9 @@ Each round, in order: answer offers, Rebel play if needed, keep a capital, diplo
 - Economy: keeps food income ahead of upkeep and winter, holds back resources for the next age and for essential buildings, and puts spare workers where its goals are furthest behind.
 - Land: claims nearby wild land, preferring a mix of forest, plains and hills, then oil and rare land from the Town age.
 - Army: an early guard of 3, then a share of Command by personality; a garrison of a quarter (peace) or 40% (war) of the army at the capital; the rest clears dens and march camps, then the Crown gates and the Throne.
-- War: declares from round 16 (Normal) once its army beats the target's estimated power by its personality's ratio; attacks only with good odds; offers peace when losing or after a long war that is not being won. It never breaks a pact and never asks for alliances.
+- War: declares from round 16 (Normal) once its army beats the target's estimated power by its personality's ratio; attacks only with good odds; offers peace when losing or after a long war that is not being won. It never breaks a pact. (Since integration it also offers pacts and coalition alliances, see above.)
 
-## Not done
+## Not done (at P4; ships, aircraft, isles, pacts and alliances were added at integration)
 
-- Bots do not use ships, air units or the isles.
-- Bots never offer pacts or alliances; they only answer them.
 - The 3 s budget is tight. About a quarter of each game's time is the engine copying the state in `submitOrders`.
 - No easy or hard difficulty runs yet; their numbers are first guesses.

@@ -75,7 +75,7 @@ export function renderSetup(root: HTMLElement, h: SetupHandlers) {
         </div>
         <div>
           <h2>Game</h2>
-          <label>Length<select data-act="pace">${(Object.keys(PACES) as PaceId[]).map((p) => `<option value="${p}"${p === pace ? ' selected' : ''}>${esc(PACES[p].name)}: ${PACES[p].rounds} rounds</option>`).join('')}</select></label>
+          <label>Length<select data-act="pace">${(Object.keys(PACES) as PaceId[]).map((p) => `<option value="${p}"${p === pace ? ' selected' : ''}>${esc(PACES[p].name)}: ${PACES[p].rounds} rounds${PACES[p].experimental ? ' (experimental)' : ''}</option>`).join('')}</select></label>${PACES[pace].experimental ? `<small class="muted" data-pace-note>${esc(PACES[pace].experimental!)}</small>` : ''}
           <label>Planning timer<select data-act="timer">${[null, 45, 75, 120].map((t) => `<option value="${t ?? ''}"${t === timer ? ' selected' : ''}>${t ? `${t} seconds per player` : 'No timer'}</option>`).join('')}</select></label>
           <label class="check"><input type="checkbox" data-act="tips"${tips ? ' checked' : ''}> Show tips in the first rounds</label>
           <div class="how">

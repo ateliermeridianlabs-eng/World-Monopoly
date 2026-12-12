@@ -123,7 +123,7 @@ export function summarize(games: GameStats[], seats: number, roundLimit: number)
     'Max seat win share': pct(Math.max(...wins), games.length),
     'Run time per game': `${(games.reduce((n, g) => n + g.ms, 0) / games.length / 1000).toFixed(2)} s`,
     'Invalid bot orders': String(games.reduce((n, g) => n + g.invalid, 0)),
-    'Pacts / alliances formed per game': `${(games.reduce((n, g) => n + g.pacts, 0) / games.length).toFixed(1)} / ${(games.reduce((n, g) => n + g.alliances, 0) / games.length).toFixed(1)}`,
+    'Pacts signed / alliance line-ups formed, per game': `${(games.reduce((n, g) => n + g.pacts, 0) / games.length).toFixed(1)} / ${(games.reduce((n, g) => n + g.alliances, 0) / games.length).toFixed(1)}`,
     'Isles held at the end, per game': (games.reduce((n, g) => n + g.islesTaken, 0) / games.length).toFixed(1),
     'Peak ships / aircraft on the map, median': `${median(games.map((g) => g.peakShips))} / ${median(games.map((g) => g.peakPlanes))}`,
   };

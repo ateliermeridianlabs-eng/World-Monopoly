@@ -15,7 +15,7 @@ You wake up in an unknown valley with a Chief, three survivors and a campfire. F
 | 3. War | 45 to 75 | Kingdoms and empires fight for the Crown | Crown gates hold oil and rare earths, Throne win, alliances, sieges, navies |
 | 4. Reckoning | 75 to 90 | Final push | Throne hold time drops, upkeep +25 percent, score decides at the end |
 
-Quick pace is 60 rounds and Epic is 120; costs and the era clock scale with the pace (tuned in BALANCE.md).
+Quick pace is 60 rounds and Epic is 120; costs and the era clock scale with the pace. Both are marked experimental in the setup screen: in bot games Quick rarely reaches a conquest and Epic usually ends early by the Throne (see BALANCE.md).
 
 ## The round
 
@@ -39,7 +39,7 @@ Hot-seat play shows a "Pass the device to NAME" screen between humans; bots plan
 | Chief | 1 unit, in your capital |
 | Survivors (population) | 3 |
 | Campfire | shelter 4, a hearth |
-| Food, wood | 30, 40 |
+| Food, wood, stone | 30, 40, 10 |
 | Revealed map | your capital and neighbors, plus the Crown silhouette |
 
 **The Chief** attacks 3, defends 3, moves 1, can claim land and fight, never eats or works, and gives +1 defense to your units in its province. If the Chief dies it returns at your capital after 3 rounds.
@@ -102,7 +102,7 @@ Five ages double as settlement titles: Camp (Stone), Village (Bronze), Town (Iro
 | Village | 6 pop, 3 provinces | 30 food, 35 wood, 5 stone | 2 | Granary Mound: +100 food storage, winter food penalty -25 percent | War Totem: +1 attack for Camp and Village units, +2 Command |
 | Town | 12 pop, 6 provinces, barracks, mine | 110 food, 100 wood, 60 stone, 30 metal | 3 | Great Forge: +1 metal per metal worker, units cost 10 percent less metal | Merchant Hall: +4 gold, market sells at 90 percent |
 | Kingdom | 22 pop, 10 provinces, library, workshop | 150 food, 120 wood, 100 stone, 90 metal, 70 gold | 3 | Royal Academy: +3 research | Arsenal: training time -1 round (minimum 1), +4 Command |
-| Empire | 32 pop, 13 provinces, oil well | 180 food, 200 metal, 200 gold, 50 oil, 15 rare | 4 | Grand Parliament: +1 work slot in every province | Strategic Command: +1 air range, +1 defense in your provinces |
+| Empire | 32 pop, 13 provinces, oil well | 180 food, 170 metal, 160 gold, 50 oil, 15 rare | 4 | Grand Parliament: +1 work slot in every province | Strategic Command: +1 air range, +1 defense in your provinces |
 
 **World era clock.** The world era rises to 2 at round 12, 3 at 26, 4 at 42 and 5 at 58 (Standard). A player whose age is below the world era pays 25 percent less for age-ups and builds the landmark 1 round faster. The era also sets how strong tribes are.
 
@@ -165,7 +165,7 @@ Tribes are neutral and only defend. Strength scales with the world era: a tribal
 | Homeland den (3 per homeland) | 2 wolves | none | 25 food, 10 wood |
 | March camp (20 in the world) | 3 tribesmen (2/3) | +1 per 8 rounds, up to 1 more per world era | 40 of a random basic resource |
 | Crown gate (10) | 3 warriors | +1 per 6 rounds while unowned, up to 5 | 60 gold |
-| Isle (10) | 3 warriors | +1 per 6 rounds while unowned, up to 6 | 40 gold, 5 rare earths |
+| Isle (10) | 3 warriors | +1 per 6 rounds while unowned, up to 4 | 40 gold, 5 rare earths |
 | Throne | 6 guards | +1 per 5 rounds while unowned, up to 8 | 150 gold |
 
 ## Diplomacy
@@ -215,7 +215,7 @@ Fewer than 10 players: empty homelands become bots by default, or tribal wild la
 
 ## Bots
 
-Bots use the same orders as people and only see what their fog shows. They set labor by age, build improvements and shelter ahead of need, expand by scouting and claiming, clear dens and camps when stronger, keep a home garrison, and declare war on the weakest neighbor or the Leader when clearly stronger. They accept pacts and fair deals, and never ally or betray. Personalities: Builder, Warlord, Merchant. Difficulty: Easy (yields -20 percent), Normal, Hard (yields +15 percent).
+Bots use the same orders as people and only see what their fog shows. They set labor by age, build improvements and shelter ahead of need, expand by scouting and claiming, clear dens and camps when stronger, keep a home garrison, and declare war on the weakest neighbor or the Leader when clearly stronger. At war they offer a pact to a dangerous neighbor on the other flank; from round 60 (or against the Leader at any time) they ally with another enemy of the top player. From the Kingdom age they ship a landing party to their own isle when no war is going badly, and in the Empire age they build an airbase and use fighters for strikes. They accept pacts and fair deals and never betray. Personalities: Builder, Warlord, Merchant. Difficulty: Easy (yields -20 percent), Normal, Hard (yields +15 percent).
 
 ## Playing together
 

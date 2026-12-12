@@ -26,7 +26,7 @@ export const UNIT_TYPES = Object.keys(UNITS) as UnitType[];
 export const BUILDINGS = buildingsJson.buildings as unknown as Record<BuildingType, BuildingDef>;
 export const BUILDING_TYPES = Object.keys(BUILDINGS) as BuildingType[];
 export const TECH_TRACKS = Object.keys(economyJson.research.tracks) as TechTrack[];
-export const PACES = economyJson.paces as Record<PaceId, { name: string; rounds: number; roundScale: number; costScale: number }>;
+export const PACES = economyJson.paces as Record<PaceId, { name: string; rounds: number; roundScale: number; costScale: number; experimental?: string }>;
 export const TERRAINS = economyJson.terrains as Terrain[];
 
 export const emptyStock = (): Record<Resource, number> => ({ food: 0, wood: 0, stone: 0, metal: 0, gold: 0, oil: 0, rare: 0 });

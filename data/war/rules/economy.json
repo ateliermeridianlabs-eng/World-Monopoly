@@ -124,9 +124,9 @@
     "war": { "food": 4, "wood": 1, "stone": 1, "metal": 3, "gold": 2, "oil": 2, "rare": 1 }
   },
   "paces": {
-    "quick": { "name": "Quick", "rounds": 60, "roundScale": 0.6667, "costScale": 0.7 },
+    "quick": { "name": "Quick", "rounds": 60, "roundScale": 0.6667, "costScale": 0.7, "experimental": "Not balanced yet: bot games rarely reach a conquest and the score decides." },
     "standard": { "name": "Standard", "rounds": 90, "roundScale": 1, "costScale": 1 },
-    "epic": { "name": "Epic", "rounds": 120, "roundScale": 1.3333, "costScale": 1.15 }
+    "epic": { "name": "Epic", "rounds": 120, "roundScale": 1.3333, "costScale": 1.15, "experimental": "Not balanced yet: most bot games end early by the Throne." }
   },
   "onboarding": {
     "1": "Put 2 survivors on food and 1 on wood",
