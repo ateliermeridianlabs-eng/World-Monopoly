@@ -1,6 +1,6 @@
 // Side panels: province, army, labor, age and research, diplomacy, market, orders. Each returns HTML with
 // data-act attributes; game.ts handles every click in one delegated listener.
-import { AGES, BUILDINGS, BUILDING_TYPES, ECONOMY, GOODS, RESOURCES, TECH_TRACKS, UNITS, WAR, mapIndex } from '../data';
+import { AGES, BUILDINGS, BUILDING_TYPES, ECONOMY, GOODS, REALM_EDGES, RESOURCES, TECH_TRACKS, UNITS, WAR, mapIndex } from '../data';
 import {
   ageCost, allocateLabor, battleOdds, batchSize, claimCost, command, commandUsed, crews, crewsBusy, landmarkRounds, marketCheck,
   quote, researchCost, slotsIn, trainingRounds, unitCost, unitStrength, yieldPer,
@@ -12,6 +12,7 @@ import { BUILDING_EMOJI, buildingIcon, landmarkIcon, resIcon, tribeIcon, unitIco
 import { esc, plural, signed } from './dom';
 import { ageName, ageTitle, chip, costHtml, describeOrder, placeName, playerName, resName, unlockedResources } from './helpers';
 import { TERRAIN_NAME } from './map';
+import { edgeBadge, realmLook } from './realms';
 
 export interface PanelCtx {
   v: PlayerView;
@@ -277,6 +278,11 @@ export function agePanel(c: PanelCtx): string {
   const next = AGES[age];
   const out: string[] = [];
   out.push(`<h2>${esc(ageTitle(age))}</h2>`);
+  const edge = REALM_EDGES[v.self.realm];
+  if (edge) {
+    const land = realmLook(v.self.realm, 0).landscape;
+    out.push(`<div class="box edge-box"><b>Your realm's edge: ${esc(`${edge.icon ?? '★'} ${edge.name}`)}</b><br>${esc(edge.text)}${land ? `<br><small class="muted">Your land: ${esc(land)}. Every homeland has different land and a different edge; the totals are balanced.</small>` : ''}</div>`);
+  }
   const job = v.queues.landmark[0];
   if (job) {
     const lm = AGES[job.age - 1]?.landmarks?.[job.choice];
@@ -372,7 +378,7 @@ export function diplomacyPanel(c: PanelCtx): string {
     if (pending && !me) status += ' <span class="neg">war next round</span>';
     const marks = `${p.leader ? ' <span class="mark leader" title="Leader: top score with 20 percent of the land. Enemies get +1 attack against them.">★ Leader</span>' : ''}${p.traitor ? ' <span class="mark traitor" title="Broke a pact or attacked an ally">⚠ Traitor</span>' : ''}${p.rebel ? ' <span class="mark">Rebel</span>' : ''}`;
     const kind = p.kind === 'bot' ? ` <small class="muted">bot, ${p.difficulty}</small>` : p.botControlled ? ' <small class="muted">away (bot)</small>' : '';
-    out.push(`<tr class="${me ? 'me' : ''}"><td>${chip(v, p.id)}${marks}${kind}</td><td>${esc(ageName(p.age))}</td><td>${p.provinces}</td><td>${p.score}</td><td>${status}</td></tr>`);
+    out.push(`<tr class="${me ? 'me' : ''}"><td>${chip(v, p.id)} ${edgeBadge(p.realm, false)}${marks}${kind}</td><td>${esc(ageName(p.age))}</td><td>${p.provinces}</td><td>${p.score}</td><td>${status}</td></tr>`);
     if (me || early) continue;
     const a: string[] = [];
     const war: Order = { type: 'declareWar', target: p.id };

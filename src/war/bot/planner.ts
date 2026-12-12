@@ -13,7 +13,7 @@ import {
   willBeAtWar, yieldPer, slotsIn, capitalsOpenRound, upkeepPreview, hearths, batchSize, quote, areAllied, boatSpace,
 } from '../engine';
 import { applyEconomyOrder, ECONOMY_ORDERS, MARKET_ORDERS } from '../engine/orders';
-import { ownedBuildings, peopleCount, soldierPeople } from '../engine/economy';
+import { ownedBuildings, peopleCount, soldierPeople, winterFoodFactor } from '../engine/economy';
 import { seasonOf, WINTER, AUTUMN, SPRING } from '../engine/season';
 import { stateFromView } from './shim';
 import { BOTS, difficultyRules, personalityRules } from './personality';
@@ -773,7 +773,7 @@ class Planner {
     };
     let left = workers;
     // Food first.
-    const mult = season === AUTUMN ? 1 + ECONOMY.seasons.autumnFood : season === WINTER ? 1 + (this.p.landmarks.includes('granaryMound') ? -0.25 : ECONOMY.seasons.winterFood) : 1;
+    const mult = season === AUTUMN ? 1 + ECONOMY.seasons.autumnFood : season === WINTER ? 1 + winterFoodFactor(this.s, this.p) : 1;
     const eat = this.eaters();
     const roomToGrow = this.shelterRoom() > 0 && this.p.growth && season !== WINTER;
     const births = roomToGrow ? hearths(s, this.me) * (1 + (season === SPRING ? 1 : 0)) : 0;

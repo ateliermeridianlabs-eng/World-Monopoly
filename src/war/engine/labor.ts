@@ -3,6 +3,7 @@ import { BUILDINGS, ECONOMY, RESOURCES, RESOURCE_AGE, mapIndex } from '../data';
 import type { Cost, PlayerState, Resource, Terrain, WarState } from '../types';
 import { landmarkCostEffect, landmarkEffect } from './ages';
 import { ownedProvinces, playerById } from './state';
+import { edgeTerrainBonus } from './realm';
 
 const YIELDS = ECONOMY.yields as Record<Terrain, Cost>;
 const VARIANTS = ECONOMY.variants as Record<string, { bonus: Cost }>;
@@ -26,7 +27,8 @@ export function yieldPer(s: WarState, p: PlayerState, provinceId: string, res: R
   if (p.age < RESOURCE_AGE[res]) return 0;
   const def = mapIndex(s.mapId).province.get(provinceId);
   if (!def) return 0;
-  const base = YIELDS[def.terrain]?.[res] ?? 0;
+  // A realm edge can add output on a terrain, even a resource the terrain does not give by itself.
+  const base = (YIELDS[def.terrain]?.[res] ?? 0) + edgeTerrainBonus(p, def.terrain, res);
   if (base <= 0) return 0;
   let y = base;
   if (def.region === 'gate') y += (ECONOMY.gateBonus as Cost)[res] ?? 0;

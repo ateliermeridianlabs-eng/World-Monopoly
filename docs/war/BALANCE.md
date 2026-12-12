@@ -6,6 +6,34 @@ Run it with `npm run war-sim -- [games] [players] [pace] [seed]`, for example `n
 
 `JOBS=4 npm run war-sim -- 200` runs the games in 4 processes (same seeds, same results). `npx tsx scripts/war-seat-diag.ts [games] [seed]` prints per-seat wars, captures and growth.
 
+## Different homelands (2026-12-12, after the integration results below)
+
+Homelands are no longer identical: each realm has its own land and its own edge (see `DESIGN.md`, "The map"). Fairness is now "same total, different parts": `npm run war-map-check` sums each seat's land value plus edge value (`valueModel` in `data/war/rules/realms.json`) and fails beyond 5 percent from the mean; distances stay identical. The value model is a rough first filter. The simulation decides; the realm numbers were tuned over 6 rounds of 120 to 200 games.
+
+`war-sim` now also prints each seat's end-of-game score and provinces against the table mean, and each seat's median Town and Kingdom round. Seat i plays realm i, so per seat is per realm. These are steadier than win shares: with 200 games a seat's win share has a noise of about 2 points.
+
+Standard pace, 200 games each, old identical map (seed 5) vs new map (seeds 5 and 6):
+
+| Metric | Old map, seed 5 | New map, seed 5 | New map, seed 6 |
+|---|---|---|---|
+| Seat (realm) win share | 9 to 11% | 8 to 12% | 8 to 12% |
+| Seat score vs mean | -4 to +4% | -4 to +4% | -2 to +5% |
+| Seat provinces vs mean | -5 to +7% | -11 to +6% | -6 to +7% |
+| Median Kingdom round by seat | 44 to 51 | 44 to 54 | 44 to 51 |
+| Ages Village / Town / Kingdom / Empire | 13 / 29 / 46 / 69 | 13 / 29 / 46 / 68 | 13 / 29 / 45 / 67 |
+| Empire by round 75 | 58% | 58% | 59% |
+| Starvation events per game | 2.7 | 3.2 | 3.8 |
+| First player battle, median round | 35 | 34 | 34 |
+| Capital captured | 57% | 60% | 62% |
+| Ended by Throne or Domination | 47% | 53% | 55% |
+| Invalid orders / unfinished games | 0 / 0 | 0 / 0 | 0 / 0 |
+
+Per realm (new map, seed 5 then seed 6, win share and score vs mean): Ashvale 10% / 10%, -4 / -2; Brightmoor 8% / 8%, -1 / -2; Cindral 12% / 11%, +1 / +3; Duskmere 11% / 10%, 0 / -1; Embersky 9% / 12%, -3 / +3; Frosthold 10% / 10%, 0 / -2; Greywater 9% / 10%, 0 / -2; Hollowpine 11% / 8%, +4 / 0; Ironreach 11% / 9%, +1 / -1; Jadecliff 10% / 12%, +2 / +5.
+
+Weak spots: Ashvale holds fewer provinces (-11 and -6 percent) and reaches the Kingdom later (median round 54 and 51 vs 44 to 50) but still wins its share; Brightmoor won 8% in both runs (fair share 10%); Jadecliff leads slightly on score. Starvation rose from 2.7 to 3.2 to 3.8 per game (still inside the 1 or more target). Only 10-bot Standard games were run; 2 and 3 player games always seat realms 1 to 3 and were not checked per realm.
+
+What tuning taught: wood is worth far more than the first value model said. The first draft (Hollowpine with 5 forests, Brightmoor with 1) ran from -28 to +23 percent score by realm. Every realm now keeps at least 3 forests or an edge that makes up for it, and the model weighs wood 2, food 1.25, metal 1.25, stone 1, oil 0.75.
+
 ## Current results (integration, 2026-12-12)
 
 10 Normal bots, Crown of Ten map. These replace the P4 tables further down, which are kept as history.

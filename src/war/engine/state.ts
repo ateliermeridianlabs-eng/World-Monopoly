@@ -145,18 +145,19 @@ export function createGame(setup: PlayerSetup[], seed: number, options: CreateOp
   return s;
 }
 
-/** Seeded variation (spec 15.1): the same template slot k is chosen for every homeland. */
+/**
+ * Seeded variation (spec 15.1): one draw per bonus kind, used as slot k mod n in every homeland, where n is that
+ * realm's number of candidates (homelands have different terrain, so the lists differ in length).
+ */
 function placeVariation(s: WarState) {
   const idx = mapIndex(s.mapId);
   const kinds: VariantKind[] = ['riverPlains', 'gameForest', 'richOre'];
-  const anyRealm = idx.map.homelands[0];
-  const sample = idx.map.variantSlots[anyRealm];
   for (const kind of kinds) {
-    const n = sample?.[kind]?.length ?? 0;
-    if (!n) continue;
-    const k = randomInt(s, n);
+    const draw = randomInt(s, 60);
     for (const realm of idx.map.homelands) {
-      const id = idx.map.variantSlots[realm]?.[kind]?.[k];
+      const list = idx.map.variantSlots[realm]?.[kind] ?? [];
+      if (!list.length) continue;
+      const id = list[draw % list.length];
       if (id && s.provinces[id]) s.provinces[id].variant = kind;
     }
   }

@@ -1,3 +1,4 @@
+import { REALM_EDGES } from '../data';
 // Realm names, colors and emblem letters. The map package writes data/war/realms.json; until it exists (or for
 // the test fixture map) the UI falls back to a built-in palette so every seat still has a distinct look.
 const files = import.meta.glob('../../../data/war/realms.json', { eager: true, import: 'default' }) as Record<string, unknown>;
@@ -7,6 +8,8 @@ export interface RealmLook {
   name: string;
   color: string;
   emblem: string;
+  /** Name of the realm's land (Ember Hills ...), empty on test maps. */
+  landscape?: string;
 }
 
 // Ten colors picked to stay distinct for common color-vision types; emblem letters carry the identity too.
@@ -25,6 +28,7 @@ function fromFile(): RealmLook[] {
       name: r.name ?? NAMES[i % NAMES.length],
       color: r.color ?? PALETTE[i % PALETTE.length],
       emblem: (r.emblem ?? r.emblemLetter ?? r.letter ?? r.name ?? NAMES[i % NAMES.length]).slice(0, 1).toUpperCase(),
+      landscape: (r as { landscape?: string }).landscape ?? '',
     }));
 }
 
@@ -39,3 +43,17 @@ export function realmLook(id: string, ringIndex: number): RealmLook {
 }
 
 export const NEUTRAL_COLOR = '#6b7280';
+
+/** Short text of a realm's edge for the UI ("⚒️ Forgeborn: +1 metal ..."), or '' when the realm has none. */
+export function edgeLine(realmId: string): string {
+  const e = REALM_EDGES[realmId];
+  return e ? `${e.icon ?? '★'} ${e.name}: ${e.text}` : '';
+}
+
+/** HTML badge for a realm's edge: icon and name, the full text on hover. */
+export function edgeBadge(realmId: string, withName = true): string {
+  const e = REALM_EDGES[realmId];
+  if (!e) return '';
+  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+  return `<span class="edge" title="${esc(`${e.name}: ${e.text}`)}">${e.icon ?? '★'}${withName ? ` ${esc(e.name)}` : ''}</span>`;
+}

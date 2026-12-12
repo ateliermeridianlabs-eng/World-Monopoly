@@ -4,9 +4,10 @@ import economyJson from '../../data/war/rules/economy.json';
 import unitsJson from '../../data/war/rules/units.json';
 import buildingsJson from '../../data/war/rules/buildings.json';
 import warJson from '../../data/war/rules/war.json';
+import realmRulesJson from '../../data/war/rules/realms.json';
 import crownMapJson from '../../data/war/map.json';
 import type {
-  AgeDef, BuildingDef, BuildingType, Good, MapDef, PaceId, ProvinceDef, Resource, SeaDef, TechTrack, Terrain, UnitDef, UnitType,
+  AgeDef, BuildingDef, RealmEdge, BuildingType, Good, MapDef, PaceId, ProvinceDef, Resource, SeaDef, TechTrack, Terrain, UnitDef, UnitType,
 } from './types';
 
 export { NEUTRAL } from './types';
@@ -28,6 +29,8 @@ export const BUILDING_TYPES = Object.keys(BUILDINGS) as BuildingType[];
 export const TECH_TRACKS = Object.keys(economyJson.research.tracks) as TechTrack[];
 export const PACES = economyJson.paces as Record<PaceId, { name: string; rounds: number; roundScale: number; costScale: number; experimental?: string }>;
 export const TERRAINS = economyJson.terrains as Terrain[];
+/** Realm edges by realm id (data/war/rules/realms.json). */
+export const REALM_EDGES = realmRulesJson.edges as unknown as Record<string, RealmEdge>;
 
 export const emptyStock = (): Record<Resource, number> => ({ food: 0, wood: 0, stone: 0, metal: 0, gold: 0, oil: 0, rare: 0 });
 

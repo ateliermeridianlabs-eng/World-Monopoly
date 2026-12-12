@@ -205,11 +205,26 @@ Four tracks (Tools, Land, Naval, Air), 3 levels each at 6, 14 and 26 research po
 
 A fictional map, not Earth: 191 land provinces.
 
-- **10 homelands** in a ring, each with the same 14 provinces: the capital (5 slots), 3 plains, 3 forests, 2 hills, 1 oil field, 2 mountain passes (one toward each neighbor), 2 coast provinces. Every homeland has the same terrain at the same distances, so no seat is better placed.
+- **10 homelands** in a ring, each with 14 provinces in the same layout (capital with 5 slots in the middle, 2 border passes toward the neighbors, 2 provinces on the sea, the gate road). Distances are the same for every seat, but **the land is not**: each realm has its own landscape (for example Golden Plains with an open pass, Frozen Peaks, Mire and Fen, Cinder Wastes with two oil fields) and its own **edge**, an always-on ability (for example Forgeborn: +1 metal in hills and mountains; Seafarers: +1 food and gold on the coast and stronger ships). Seen as a whole, every seat is worth about the same: the map check scores each seat's land plus edge and fails if one is more than 5 percent from the mean, and the bot simulation checks win shares per realm.
+
+| Realm | Land | Edge |
+|---|---|---|
+| Ashvale | Ember Hills: 3 hills | Forgeborn: +1 metal per worker in hills and mountains, units 15 percent less metal, +2 Command |
+| Brightmoor | Golden Plains: 5 plains, one pass is open plains (no defense bonus) | Open Roads: claims 30 percent cheaper, +2 Command |
+| Cindral | Cinder Wastes: 2 oil fields | Black Gold: oil fields give 2 stone from the start, +1 oil per oil worker, units 10 percent less metal |
+| Duskmere | Mire and Fen: 4 forests, 3 coasts | Fenfolk: +1 food per worker in forests |
+| Embersky | High Steppe: 5 plains | Horse Lords: cavalry and tanks +1 attack and defense, claims 20 percent cheaper |
+| Frosthold | Frozen Peaks: 3 hills, 3 mountains | Mountain Folk: +1 defense in your own provinces, winter food -25 instead of -50 percent |
+| Greywater | Grey Shores: 3 coasts | Seafarers: +1 food and +1 gold per coast worker, ships +1 attack and defense |
+| Hollowpine | Deepwood: 4 forests | Longbows: archers +1 attack, wood storage +100 |
+| Ironreach | Quarry Ridge: 3 mountains, sea cliffs | Stonewrights: +1 stone per worker in hills and mountains |
+| Jadecliff | Jade Cliffs: a rare-earth seam at home, 4 plains | Jade Traders: +2 gold per round from Village, market sales at 90 percent |
+
+Land lives in `data/war/realms.json` (`land` overrides the terrain of template provinces), edges and the value model in `data/war/rules/realms.json`. The game shows your edge in the top bar and the Age tab, and every realm's edge in the setup screen and the diplomacy table.
 - **30 marches** between neighbors: 3 wild provinces per gap (forest, ore hills, rare vein), 2 of 3 with a tribe camp.
 - **10 Crown gates** around **the Throne** in the center, alternating oil-rich and rare-vein.
 - **10 isles** in the outer sea, one per sea zone, reached only by ship.
-- Per match, a seed decides which plains is the river plains, which forest has game, which hills is rich ore and where the dens are, with identical distances for every seat.
+- Per match, a seed decides which plains is the river plains, which forest has game and which hills is rich ore (picked among each realm's own plains, forests and hills), and where the dens are (same slots, same distances for every seat).
 
 Fewer than 10 players: empty homelands become bots by default, or tribal wild land with the "Open lands" option. Realm names and colors are in `data/war/realms.json`; the fairness checks run in CI.
 

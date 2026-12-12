@@ -1,9 +1,9 @@
 // Setup screen: 10 seats (Human, Bot with difficulty, Closed), pace, timer, tips, local or online.
-import { CROWN_MAP, DEFAULT_MAP_ID, PACES, hasMap, mapIndex } from '../data';
+import { CROWN_MAP, DEFAULT_MAP_ID, PACES, REALM_EDGES, hasMap, mapIndex } from '../data';
 import type { CreateOptions } from '../engine';
 import type { Difficulty, PaceId, PlayerSetup } from '../types';
 import { esc } from './dom';
-import { realmLook } from './realms';
+import { edgeBadge, realmLook } from './realms';
 
 export type SeatKind = 'human' | 'bot' | 'closed';
 export interface SeatPlan {
@@ -58,7 +58,7 @@ export function renderSetup(root: HTMLElement, h: SetupHandlers) {
       const s = seats[i];
       const capital = idx.province.get(idx.capitals.get(realm) ?? '')?.name ?? '';
       return `<tr class="seat ${s.kind}">
-        <td><span class="chip" style="--c:${look.color}"><b>${esc(look.emblem)}</b>${esc(look.name)}</span><br><small class="muted">capital ${esc(capital)}</small></td>
+        <td><span class="chip" style="--c:${look.color}"><b>${esc(look.emblem)}</b>${esc(look.name)}</span><br><small class="muted">capital ${esc(capital)}${look.landscape ? ` · ${esc(look.landscape)}` : ''}</small>${edgeBadge(realm) ? `<br><small class="edge-line">${edgeBadge(realm)} <span class="muted">${esc(REALM_EDGES[realm]?.text ?? '')}</span></small>` : ''}</td>
         <td><div class="seg">${(['human', 'bot', 'closed'] as SeatKind[]).map((k) => `<button class="small${s.kind === k ? ' on' : ''}" data-act="kind" data-i="${i}" data-k="${k}">${{ human: '🧑 Human', bot: '🤖 Bot', closed: '🌲 Wild' }[k]}</button>`).join('')}</div></td>
         <td>${s.kind === 'human' ? `<input data-act="name" data-i="${i}" value="${esc(s.name)}" maxlength="18" aria-label="Name for seat ${i + 1}">` : s.kind === 'bot' ? `<select data-act="diff" data-i="${i}" aria-label="Bot difficulty">${(['easy', 'normal', 'hard'] as Difficulty[]).map((d) => `<option value="${d}"${s.difficulty === d ? ' selected' : ''}>${d[0].toUpperCase() + d.slice(1)}</option>`).join('')}</select>` : '<small class="muted">Wild tribal land</small>'}</td>
       </tr>`;
