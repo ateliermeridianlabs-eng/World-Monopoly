@@ -65,7 +65,7 @@
     {
       "id": 3, "name": "Town", "era": "Iron",
       "needs": { "population": 12, "provinces": 6, "buildings": ["barracks", "mine"] },
-      "cost": { "food": 110, "wood": 100, "stone": 60, "metal": 30, "gold": 10 },
+      "cost": { "food": 110, "wood": 100, "stone": 60, "metal": 30 },
       "rounds": 3,
       "landmarks": {
         "A": { "id": "greatForge", "name": "Great Forge", "text": "+1 metal per metal worker, units cost 10 percent less metal", "effects": { "workerBonus": { "metal": 1 }, "unitMetalDiscount": 0.1 } },
@@ -94,7 +94,7 @@
     }
   ],
   "eraClock": { "rounds": [12, 26, 42, 58], "behindDiscount": 0.25, "behindFaster": 1 },
-  "claims": { "baseWood": 10, "freeProvinces": 4, "woodPerExtra": 4, "goldFromAge": 2, "goldFreeProvinces": 8, "goldPerExtra": 1, "underdogCount": 3, "underdogFactor": 0.5 },
+  "claims": { "baseWood": 8, "freeProvinces": 5, "woodPerExtra": 4, "goldFromAge": 2, "goldFreeProvinces": 8, "goldPerExtra": 1, "underdogCount": 3, "underdogFactor": 0.5 },
   "overextension": { "freeProvinces": 20, "goldPerExtra": 1 },
   "research": {
     "costs": [6, 14, 26],

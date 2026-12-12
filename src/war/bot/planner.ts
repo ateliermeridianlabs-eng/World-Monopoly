@@ -393,7 +393,7 @@ class Planner {
     for (const r of GOODS) {
       if (this.stock[r] >= this.cap(r) * E.storeAtShare) { wants.push(['storehouse', () => this.bestSite('storehouse'), true]); break; }
     }
-    if (age >= 2) wants.push(['market', () => this.bestSite('market', (id) => (id === cap ? 1 : 0)), false]);
+    if (age >= 2) wants.push(['market', () => this.bestSite('market', (id) => (id === cap ? 1 : 0)), this.has('townHall')]);
     if (age >= 2) wants.push(['barracks', () => (this.count('barracks') < Math.max(1, (age - 1) * E.barracksPerAge) ? this.bestSite('barracks', (id) => (id === cap ? 2 : this.def(id)?.terrain === 'mountain' ? 1 : 0)) : null), false]);
     if (age >= 3) {
       const towns = this.count('townHall');

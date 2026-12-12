@@ -17,7 +17,7 @@
     "mine": { "name": "Mine", "age": 2, "where": ["hills", "mountain"], "cost": { "wood": 40, "stone": 20 }, "rounds": 2, "max": 1, "improvement": "metal", "slots": 2, "exclusive": ["quarry"] },
     "market": { "name": "Market", "age": 2, "where": "settlement", "cost": { "wood": 60, "stone": 30 }, "rounds": 2, "max": 1, "gold": 5, "opensMarket": true },
     "walls": { "name": "Stone walls", "age": 3, "where": "any", "cost": { "stone": 60 }, "rounds": 2, "max": 1, "defense": 2, "absorbsFirstHit": true, "replaces": "palisade" },
-    "library": { "name": "Library", "age": 3, "where": "settlement", "cost": { "wood": 50, "stone": 40, "gold": 15 }, "rounds": 2, "max": 1, "research": 2 },
+    "library": { "name": "Library", "age": 3, "where": "settlement", "cost": { "wood": 50, "stone": 40 }, "rounds": 2, "max": 1, "research": 2 },
     "workshop": { "name": "Workshop", "age": 3, "where": "any", "cost": { "wood": 60, "stone": 30, "metal": 15 }, "rounds": 2, "max": 1, "trains": ["catapult"] },
     "stable": { "name": "Stable", "age": 3, "where": ["plains", "capital"], "cost": { "wood": 60, "metal": 20 }, "rounds": 2, "max": 1, "trains": ["cavalry"] },
     "factory": { "name": "Factory", "age": 4, "where": "settlement", "cost": { "stone": 60, "metal": 40, "gold": 6 }, "rounds": 3, "max": 1, "gold": 4, "burns": { "oil": 1 }, "unpoweredGold": 1, "trains": ["artillery", "tank"] },
