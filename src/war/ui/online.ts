@@ -205,7 +205,8 @@ export async function mountOnline(root: HTMLElement, opts: MountOptions): Promis
   const tabsOnly = typeof location !== 'undefined' && new URLSearchParams(location.search).get('net') === 'tabs';
   const makeTransport = opts.transport ??
     (tabsOnly ? (await import('../net/tabs-transport')).createTabsTransport : (await import('../../net/transport')).createTrysteroTransport);
-  const planner = opts.mode === 'join' ? idleBot : await loadBotPlanner();
+  // Guests load the bots too: a guest that takes over as host must keep the bot seats playing.
+  const planner = await loadBotPlanner();
   const base: WarSessionOptions = { transport: makeTransport(code), roomCode: code, name, planner, settings: { timer: DEFAULT_ONLINE_TIMER }, ...opts.session };
   // Tabs of one browser share localStorage, so each tab keeps its own identity in sessionStorage.
   if (tabsOnly && base.storage === undefined) base.storage = sessionStorage;

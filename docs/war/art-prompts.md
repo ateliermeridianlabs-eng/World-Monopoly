@@ -175,18 +175,18 @@ Replace the nine real-nation emblems. These realm names come from the map spec; 
 
 Prompt: "A simple heraldic shield emblem for a fictional strategy game realm called NAME, main color COLOR, with SYMBOL as the central abstract symbol, flat vector, thick dark outline, no text, no letters, no real flag, no real coat of arms, transparent background, 512x512." Save to `emblems/NAME-lowercase.png`.
 
-84. **Ashvale** `#8d99ae`, SYMBOL: a rising ash cloud over a green valley [`emblems/ashvale.png`]
-85. **Brightmoor** `#f2b134`, SYMBOL: a low sun over a heath [`emblems/brightmoor.png`]
-86. **Cindral** `#e8590c`, SYMBOL: a flame above a coal ring [`emblems/cindral.png`]
-87. **Duskmere** `#7048e8`, SYMBOL: a crescent moon over still water [`emblems/duskmere.png`]
-88. **Embersky** `#d6455d`, SYMBOL: sparks rising into a red sky [`emblems/embersky.png`]
-89. **Frosthold** `#4dabf7`, SYMBOL: a snowflake over a stone tower [`emblems/frosthold.png`]
-90. **Greywater** `#495057`, SYMBOL: three wave lines under a rain cloud [`emblems/greywater.png`]
-91. **Hollowpine** `#2f9e5b`, SYMBOL: a hollow pine tree trunk [`emblems/hollowpine.png`]
-92. **Ironreach** `#868e96`, SYMBOL: an iron fist gripping a hammer [`emblems/ironreach.png`]
-93. **Jadecliff** `#20c997`, SYMBOL: a jade stone atop a cliff edge [`emblems/jadecliff.png`]
+84. **Ashvale** `#b5473a`, SYMBOL: a rising ash cloud over a green valley [`emblems/ashvale.png`]
+85. **Brightmoor** `#d9a21b`, SYMBOL: a low sun over a heath [`emblems/brightmoor.png`]
+86. **Cindral** `#e07a2e`, SYMBOL: a flame above a coal ring [`emblems/cindral.png`]
+87. **Duskmere** `#6b4fa0`, SYMBOL: a crescent moon over still water [`emblems/duskmere.png`]
+88. **Embersky** `#c2416e`, SYMBOL: sparks rising into a red sky [`emblems/embersky.png`]
+89. **Frosthold** `#7fb3df`, SYMBOL: a snowflake over a stone tower [`emblems/frosthold.png`]
+90. **Greywater** `#2f6f8f`, SYMBOL: three wave lines under a rain cloud [`emblems/greywater.png`]
+91. **Hollowpine** `#3f8a4a`, SYMBOL: a hollow pine tree trunk [`emblems/hollowpine.png`]
+92. **Ironreach** `#62626e`, SYMBOL: an iron fist gripping a hammer [`emblems/ironreach.png`]
+93. **Jadecliff** `#24a38a`, SYMBOL: a jade stone atop a cliff edge [`emblems/jadecliff.png`]
 
-The colors are suggestions, picked to stay readable on the map and apart from each other. Check them against `realms.json` and the map before generating.
+These colors are copied from `data/war/realms.json` (the map and UI use the same ones). If that file changes, use its colors.
 
 ### Map and overlays (no style suffix; use as written)
 

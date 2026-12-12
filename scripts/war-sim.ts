@@ -1,7 +1,7 @@
 // Bot simulation and balance report: npm run war-sim -- [games] [players] [pace] [seed]
 // Plays full games with Normal bots on the Crown of Ten and prints the balance metrics from the build plan.
 import { readFileSync } from 'node:fs';
-import { CROWN_MAP, normalizeMap } from '../src/war/data';
+import { CROWN_MAP, ECONOMY, normalizeMap } from '../src/war/data';
 import { createGame, resolveRound, submitOrders } from '../src/war/engine';
 import { planOrders } from '../src/war/bot';
 import type { Difficulty, PaceId, WarState } from '../src/war/types';
@@ -120,8 +120,14 @@ if (isMain) {
       for (const e of st.invalidSamples) console.log('  invalid', e);
     }
   }
-  const limit = pace === 'quick' ? 60 : pace === 'epic' ? 120 : 90;
+  const limit = ECONOMY.paces[pace].rounds;
   const sum = summarize(out, Math.min(players, 10), limit);
   console.log(`\n${games} games, ${players} Normal bots, ${pace} pace`);
   for (const [k, v] of Object.entries(sum)) console.log(`${k.padEnd(60)} ${v}`);
+  // CI smoke run: fail on any invalid bot order or unfinished game.
+  const invalid = out.reduce((n, g) => n + g.invalid, 0), unfinished = out.filter((g) => g.reason === 'unfinished').length;
+  if (invalid || unfinished) {
+    console.error(`FAIL: ${invalid} invalid bot orders, ${unfinished} unfinished games`);
+    process.exit(1);
+  }
 }

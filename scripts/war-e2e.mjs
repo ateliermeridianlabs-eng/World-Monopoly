@@ -139,6 +139,8 @@ try {
 
   // Saved game shows on the setup screen.
   await page.goto(BASE);
+  // boot() awaits the online module before drawing setup, so wait for the setup screen first.
+  await page.waitForSelector('[data-act="start"]');
   check((await page.locator('[data-act="resume"]').count()) === 1, 'saved game can be continued');
 } catch (err) {
   check(false, `unexpected: ${err.message}`);

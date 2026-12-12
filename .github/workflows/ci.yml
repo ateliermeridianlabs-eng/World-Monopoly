@@ -15,12 +15,17 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Board data is up to date
+      - name: Board data is up to date (Monopoly)
         run: npm run board && git diff --exit-code data/board.json
       - name: War map data is up to date
         run: npm run war-map && git diff --exit-code data/war/map.json
+      - name: War map fairness check
+        run: npm run war-map-check
+      - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: War bot sim smoke run (5 games, fails on invalid orders or unfinished games)
+        run: npm run war-sim -- 5 10 standard
 
   # The Luau engine in roblox/ must play the same games as the TS engine (README, roblox/README.md).
   parity:

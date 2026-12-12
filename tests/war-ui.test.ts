@@ -5,6 +5,9 @@ import { normalizeMap } from '../src/war/data';
 import { allocateLabor, command, createGame, productionPreview, storageCap, viewFor } from '../src/war/engine';
 import type { MapDef, Order } from '../src/war/types';
 import { stateFromView } from '../src/war/ui/viewstate';
+import { mapIndex } from '../src/war/data';
+import type { WarState } from '../src/war/types';
+const mapIndexFor = (s: WarState) => mapIndex(s.mapId);
 import { mergeOrder } from '../src/war/ui/helpers';
 import { scalePreset } from '../src/war/ui/game';
 import { LocalController, placeholderBot } from '../src/war/ui/local';
@@ -84,5 +87,42 @@ describe('LocalController', () => {
     c.resolveDelay = 0;
     for (let r = 0; r < 6; r++) c.ready();
     expect(c.view()!.round).toBe(7);
+  });
+});
+
+describe('army panel odds', () => {
+  it('use the real combat on the view the player sees, not a placeholder 50 percent', async () => {
+    const { battleOdds } = await import('../src/war/engine');
+    const { put, ids, game } = await import('./war-helpers');
+    const s = game(2);
+    const den = Object.keys(s.tribes).find((id) => s.tribes[id].kind === 'den' && id.startsWith('h0-'))!;
+    const from = mapIndexFor(s).land.get(den)!.find((n) => !s.tribes[n])!;
+    const weak = put(s, 'p1', 'clubman', from, 1);
+    const strong = put(s, 'p1', 'swordsman', from, 8);
+    const vs = stateFromView(viewFor(s, 'p1'));
+    const lo = battleOdds(vs, 'p1', ids(weak), den);
+    const hi = battleOdds(vs, 'p1', ids(strong), den);
+    // The view has no RNG seed (it would let players predict battles), so samples differ slightly.
+    expect(Math.abs(lo - battleOdds(s, 'p1', ids(weak), den))).toBeLessThan(0.1);
+    expect(Math.abs(hi - battleOdds(s, 'p1', ids(strong), den))).toBeLessThan(0.1);
+    expect(lo).toBeLessThan(0.5);
+    expect(hi).toBeGreaterThan(0.9);
+  });
+});
+
+describe('bot wiring', () => {
+  it('local play uses the real bot package', async () => {
+    const { usesRealBot } = await import('../src/war/ui/local');
+    expect(usesRealBot).toBe(true);
+  });
+  it('online hosting loads the real bot planner and it plans from the fog view', async () => {
+    const { loadBotPlanner } = await import('../src/war/ui/online');
+    const { idleBot } = await import('../src/war/net/authority');
+    const planner = await loadBotPlanner();
+    expect(planner).not.toBe(idleBot);
+    const s = createGame(setup, 7, { map });
+    const orders = planner(viewFor(s, 'p3'), s);
+    expect(orders.at(-1)).toEqual({ type: 'ready' });
+    expect(orders.length).toBeGreaterThan(1);
   });
 });

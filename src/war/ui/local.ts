@@ -14,6 +14,8 @@ const botModules = import.meta.glob('../bot/index.ts', { eager: true }) as Recor
 type BotPlan = (state: WarState, playerId: string) => Order[];
 const botApi = Object.values(botModules)[0];
 const realBot = (botApi?.planOrders ?? botApi?.planBot ?? botApi?.planTurn) as BotPlan | undefined;
+/** True when the real bot package is wired in (tests check this). */
+export const usesRealBot = !!realBot;
 
 /** Placeholder bot until the bot package lands: keeps its survivors fed, builds shelter and a farm, then Ready. */
 export function placeholderBot(s: WarState, playerId: string): Order[] {

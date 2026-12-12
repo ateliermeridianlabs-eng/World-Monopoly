@@ -1,6 +1,6 @@
 # World Civilizations (rules summary, v3)
 
-Status: rebuild of 2026-12-12. This is the player-facing summary of `/design/game-spec.md` (the full spec, kept in the project files). Every number here is a first guess that lives in `data/war/**/*.json`; numbers marked "tuned in BALANCE.md" will change once the bot simulation has run. If this page and the JSON disagree, the JSON is right.
+Status: rebuild of 2026-12-12. This is the player-facing summary of `/design/game-spec.md` (the full spec, kept in the project files). Every number here lives in `data/war/**/*.json` and was synced with the tuned values in BALANCE.md on 2026-12-12. If this page and the JSON disagree, the JSON is right.
 
 ## Pitch
 
@@ -39,7 +39,7 @@ Hot-seat play shows a "Pass the device to NAME" screen between humans; bots plan
 | Chief | 1 unit, in your capital |
 | Survivors (population) | 3 |
 | Campfire | shelter 4, a hearth |
-| Food, wood | 30, 20 |
+| Food, wood | 30, 40 |
 | Revealed map | your capital and neighbors, plus the Crown silhouette |
 
 **The Chief** attacks 3, defends 3, moves 1, can claim land and fight, never eats or works, and gives +1 defense to your units in its province. If the Chief dies it returns at your capital after 3 rounds.
@@ -72,11 +72,11 @@ Population is a number, not a crowd of units. Each province has work slots: 3 ba
 
 Yields per worker by terrain are in `data/war/rules/economy.json` (for example plains 3 food, forest 3 wood, hills 2 stone and 2 metal). Improvements add +1 per worker; the Tools research adds +1, +1, +2. Each homeland has one river plains (+1 food), one game forest (+1 food) and one rich-ore hill (+1 metal); only their position varies by seed.
 
-**Flat income.** Town hall +2 gold, market +3, factory +4 (burns 1 oil), Throne +6, each isle +3. Research: 1 a round, library +2, lab +4, Royal Academy +3.
+**Flat income.** Town hall +3 gold, market +5, factory +4 (burns 1 oil), Throne +6, each isle +3. Research: 1 a round, library +2, lab +4, Royal Academy +3.
 
 **Storage.** Every resource except gold is capped at 150, +150 per storehouse (one per province), +100 per age reached. Anything over the cap is lost and shown as "wasted".
 
-**Claiming land.** Move the Chief, a scout or a land soldier into wild land that touches your land (or is reachable by sea). At resolution you pay 10 wood plus 5 wood per province beyond your 4th, plus from Village 2 gold per province beyond your 8th. If you cannot pay, the unit waits and the province stays wild. Tribe camps and dens must be cleared first. Provinces beyond 20 cost +1 gold upkeep each.
+**Claiming land.** Move the Chief, a scout or a land soldier into wild land that touches your land (or is reachable by sea). At resolution you pay 8 wood plus 3 wood per province beyond your 5th, plus from Village 1 gold per province beyond your 10th. If you cannot pay, the unit waits and the province stays wild. Tribe camps and dens must be cleared first. Provinces beyond 20 cost +1 gold upkeep each.
 
 **Market** (needs a market, from Village): buy or sell food, wood, stone, metal, oil and rare earths for gold. Prices move 2 percent per unit and drift back 15 percent a round; selling pays 80 percent. **Deals** between players open at round 20 (swaps, optionally with a pact). **Blockade:** enemy warships on every sea zone of your coast and none of yours shuts you out of the market.
 
@@ -99,10 +99,10 @@ Five ages double as settlement titles: Camp (Stone), Village (Bronze), Town (Iro
 
 | Age | Needs | Cost | Rounds | Landmark A | Landmark B |
 |---|---|---|---|---|---|
-| Village | 6 pop, 3 provinces | 60 food, 60 wood, 20 stone | 2 | Granary Mound: +100 food storage, winter food penalty -25 percent | War Totem: +1 attack for Camp and Village units, +2 Command |
-| Town | 14 pop, 6 provinces, barracks, mine | 140 food, 120 wood, 80 stone, 40 metal, 20 gold | 3 | Great Forge: +1 metal per metal worker, units cost 10 percent less metal | Merchant Hall: +4 gold, market sells at 90 percent |
-| Kingdom | 26 pop, 10 provinces, library, workshop | 220 food, 160 wood, 150 stone, 120 metal, 100 gold | 3 | Royal Academy: +3 research | Arsenal: training time -1 round (minimum 1), +4 Command |
-| Empire | 38 pop, 14 provinces, oil well, 10 rare earths | 200 food, 250 metal, 250 gold, 60 oil, 20 rare | 4 | Grand Parliament: +1 work slot in every province | Strategic Command: +1 air range, +1 defense in your provinces |
+| Village | 6 pop, 3 provinces | 30 food, 35 wood, 5 stone | 2 | Granary Mound: +100 food storage, winter food penalty -25 percent | War Totem: +1 attack for Camp and Village units, +2 Command |
+| Town | 12 pop, 6 provinces, barracks, mine | 110 food, 100 wood, 60 stone, 30 metal | 3 | Great Forge: +1 metal per metal worker, units cost 10 percent less metal | Merchant Hall: +4 gold, market sells at 90 percent |
+| Kingdom | 22 pop, 10 provinces, library, workshop | 150 food, 120 wood, 100 stone, 90 metal, 70 gold | 3 | Royal Academy: +3 research | Arsenal: training time -1 round (minimum 1), +4 Command |
+| Empire | 32 pop, 13 provinces, oil well | 180 food, 200 metal, 200 gold, 50 oil, 15 rare | 4 | Grand Parliament: +1 work slot in every province | Strategic Command: +1 air range, +1 defense in your provinces |
 
 **World era clock.** The world era rises to 2 at round 12, 3 at 26, 4 at 42 and 5 at 58 (Standard). A player whose age is below the world era pays 25 percent less for age-ups and builds the landmark 1 round faster. The era also sets how strong tribes are.
 
@@ -118,10 +118,10 @@ You have crews equal to 1 plus your age number (Camp 2 up to Empire 6); each bui
 | Dock | Camp | Builds boats into the adjacent sea zone |
 | Palisade | Camp | +1 defense |
 | House | Village | Shelter 6 (3 per province) |
-| Town hall | Village | Hearth, shelter 10, +2 gold, +1 slot. A second one founds a new settlement |
+| Town hall | Village | Hearth, shelter 10, +3 gold, +1 slot. A second one founds a new settlement |
 | Barracks | Village | Trains infantry types; +2 Command |
 | Mine | Village | Improvement for metal |
-| Market | Village | +3 gold, opens the world market |
+| Market | Village | +5 gold, opens the world market |
 | Stone walls | Town | +2 defense, absorb the first hit of a battle |
 | Library, Workshop, Stable | Town | +2 research; siege units; cavalry |
 | Factory | Kingdom | +4 gold (burns 1 oil), artillery and tanks |
@@ -163,10 +163,10 @@ Tribes are neutral and only defend. Strength scales with the world era: a tribal
 | Place | Garrison | Regrowth | Reward |
 |---|---|---|---|
 | Homeland den (3 per homeland) | 2 wolves | none | 25 food, 10 wood |
-| March camp (20 in the world) | 3 tribesmen (2/3) | +1 per 8 rounds | 40 of a random basic resource |
-| Crown gate (10) | 4 warriors | +1 per 4 rounds while unowned | 60 gold |
-| Isle (10) | 3 warriors | +1 per 6 rounds while unowned | 40 gold, 5 rare earths |
-| Throne | 8 guards | +1 per 3 rounds while unowned | 150 gold |
+| March camp (20 in the world) | 3 tribesmen (2/3) | +1 per 8 rounds, up to 1 more per world era | 40 of a random basic resource |
+| Crown gate (10) | 3 warriors | +1 per 6 rounds while unowned, up to 5 | 60 gold |
+| Isle (10) | 3 warriors | +1 per 6 rounds while unowned, up to 6 | 40 gold, 5 rare earths |
+| Throne | 6 guards | +1 per 5 rounds while unowned, up to 8 | 150 gold |
 
 ## Diplomacy
 
