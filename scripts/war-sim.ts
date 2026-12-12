@@ -1,5 +1,6 @@
 // Bot simulation and balance report: npm run war-sim -- [games] [players] [pace] [seed]
 // Plays full games with Normal bots on the Crown of Ten and prints the balance metrics from the build plan.
+// JOBS=4 npm run war-sim -- 200 runs the games in 4 processes.
 import { readFileSync } from 'node:fs';
 import { CROWN_MAP, ECONOMY, normalizeMap } from '../src/war/data';
 import { createGame, resolveRound, submitOrders } from '../src/war/engine';
@@ -111,14 +112,30 @@ const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].split
 if (isMain) {
   const [gamesArg = '10', playersArg = '10', paceArg = 'standard', seedArg = '1'] = process.argv.slice(2);
   const games = Number(gamesArg), players = Number(playersArg), pace = paceArg as PaceId, seed0 = Number(seedArg);
+  // JOBS=4 splits the games over 4 processes (same seeds, same results, faster). SHARD=i/n is set for the children.
+  const jobs = Number(process.env.JOBS ?? 1);
+  const [shard, shards] = (process.env.SHARD ?? '0/1').split('/').map(Number);
   const out: GameStats[] = [];
-  for (let g = 0; g < games; g++) {
+  if (jobs > 1 && !process.env.SHARD) {
+    const { spawn } = await import('node:child_process');
+    const runs = Array.from({ length: jobs }, (_, i) => new Promise<GameStats[]>((res, rej) => {
+      const c = spawn(process.execPath, [...process.execArgv, process.argv[1], ...process.argv.slice(2)], { env: { ...process.env, SHARD: `${i}/${jobs}`, VERBOSE: '' }, stdio: ['ignore', 'pipe', 'inherit'] });
+      let buf = '';
+      c.stdout.on('data', (d) => (buf += d));
+      c.on('exit', (code) => (code === 0 || code === 1 ? res(JSON.parse(buf.slice(buf.indexOf('@@JSON@@') + 8))) : rej(new Error(`shard ${i} failed`))));
+    }));
+    for (const r of await Promise.all(runs)) out.push(...r);
+  } else for (let g = shard; g < games; g += shards) {
     const st = playGame(seed0 * 1000 + g, players, pace);
     out.push(st);
     if (process.env.VERBOSE) {
       console.log(`game ${g + 1}: ${st.reason} r${st.rounds} winner ${st.winner.join(',')} pvp ${st.firstPvp} caps ${st.captures} ages ${st.ageRound.map((r) => r.map((x) => (x < 0 ? '-' : x)).join('/')).join(' ')} army ${st.peakArmy.join(',')} ${st.ms}ms`);
       for (const e of st.invalidSamples) console.log('  invalid', e);
     }
+  }
+  if (process.env.SHARD) {
+    process.stdout.write('@@JSON@@' + JSON.stringify(out));
+    process.exit(0);
   }
   const limit = ECONOMY.paces[pace].rounds;
   const sum = summarize(out, Math.min(players, 10), limit);

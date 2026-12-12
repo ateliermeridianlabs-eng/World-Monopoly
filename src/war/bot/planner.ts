@@ -23,6 +23,19 @@ const E = BOTS.economy;
 const M = BOTS.military;
 
 type Bag = Record<Resource, number>;
+/**
+ * Seat-neutral tie-break in [0, 1): a hash of the round, the bot and the candidate. Sorting ties by id favored
+ * low seats and the realms early in the alphabet (seats 1 and 2 drew far more wars), so ties use this instead.
+ */
+export function tieBreak(round: number, me: string, key: string): number {
+  let h = 2166136261 ^ round;
+  for (const ch of `${me}|${key}`) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+  h ^= h >>> 13;
+  h = Math.imul(h, 0x5bd1e995);
+  h ^= h >>> 15;
+  return (h >>> 0) / 4294967296;
+}
+
 const zero = (): Bag => ({ food: 0, wood: 0, stone: 0, metal: 0, gold: 0, oil: 0, rare: 0 });
 const addTo = (a: Bag, c: Cost, k = 1) => { for (const [r, v] of Object.entries(c) as [Resource, number][]) a[r] += v * k; };
 
@@ -160,6 +173,10 @@ class Planner {
     return this.myUnits().some((u) => links.includes(u.at) && UNITS[u.type].command > 0);
   }
 
+  tie(key: string): number {
+    return tieBreak(this.s.round, this.me, key);
+  }
+
   losingTo(other: string): boolean {
     const mine = this.power(this.myUnits());
     const theirs = this.power(this.s.units.filter((u) => u.owner === other));
@@ -201,7 +218,7 @@ class Planner {
       let score = myPower / Math.max(1, est) + (s.diplomacy.leader === o.id ? 2 : 0) + (o.rebel ? -5 : 0) - reach * 0.2;
       // Crown gates they hold are worth a war from the Kingdom age.
       if (this.p.age >= M.crownFromAge && theirs.some((t) => this.def(t)?.region === 'gate')) score += 1;
-      if (!best || score > best.score) best = { id: o.id, score };
+      if (!best || score > best.score || (score === best.score && this.tie(o.id) > this.tie(best.id))) best = { id: o.id, score };
     }
     if (best) this.try({ type: 'declareWar', target: best.id });
   }
@@ -372,7 +389,9 @@ class Planner {
       const home = age >= 2 ? 'house' : 'hut';
       wants.push([home, () => this.bestSite(home, (id) => (id === cap ? 1 : 0)), true]);
     }
-    // Age requirements.
+    // Age requirements. Buildings that need a settlement (library) need a town hall first.
+    const capHall = s.provinces[cap].buildings.includes('townHall') || s.queues.construction.some((j) => j.player === this.me && j.province === cap && j.building === 'townHall');
+    if (age >= 2 && !capHall && (next?.needs?.buildings ?? []).some((b) => !this.has(b) && BUILDINGS[b].where === 'settlement')) wants.push(['townHall', () => cap, true]);
     for (const b of next?.needs?.buildings ?? []) {
       if (!this.has(b)) {
         const r = BUILDINGS[b].improvement;
@@ -422,7 +441,8 @@ class Planner {
       if (!at || tried.has(`${b}@${at}`)) continue;
       tried.add(`${b}@${at}`);
       const cost = BUILDINGS[b].cost as Cost;
-      const vital = b === 'campfire' || b === 'hut' || b === 'house';
+      // Buildings the next age needs are part of the age-up, so the age-up savings do not hold them back.
+      const vital = b === 'campfire' || b === 'hut' || b === 'house' || !!next?.needs?.buildings?.includes(b) || (b === 'townHall' && at === cap);
       const ok = (Object.entries(cost) as [Resource, number][]).every(([r, v]) => this.stock[r] - held[r] - (essential && (!this.ageLock || vital) ? 0 : this.reserve[r]) >= v);
       if (ok && this.build(at, b, true)) continue;
       if (essential) addTo(held, cost);
@@ -792,7 +812,7 @@ class Planner {
         if (gates >= M.throneGates) add(id, 90);
       }
     }
-    out.sort((a, b) => b.prio - a.prio);
+    out.sort((a, b) => b.prio - a.prio || this.tie(b.at) - this.tie(a.at));
     return out;
   }
 
@@ -921,7 +941,7 @@ class Planner {
       if (s.provinces[id].owner !== NEUTRAL || s.tribes[id] || !this.visible.has(id) || taken.has(id)) return false;
       if (s.units.some((u) => u.at === id && u.owner !== this.me)) return false;
       return def.links.some((n) => mine.has(n));
-    }).sort((a, b) => value(b) - value(a) || (a < b ? -1 : 1));
+    }).sort((a, b) => value(b) - value(a) || this.tie(b) - this.tie(a));
     // Claim when land is short: the next age needs provinces, workers run out of slots, or the place is special.
     const slots = this.owned().reduce((n, id) => n + slotsIn(s, id), 0);
     const landShort = mine.size < needProv || slots - this.p.population < Math.max(3, this.p.population * 0.25) || this.p.age >= 4 || this.slotShort.size > 0;
