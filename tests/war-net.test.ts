@@ -179,7 +179,7 @@ describe('war online play with 10 clients', () => {
     expect(new Set(all.map((c) => c.selfPlayer)).size).toBe(10);
 
     for (let r = 0; r < 5; r++) {
-      await playRound(host, all, (c) => [{ type: 'setLabor', labor: { food: 2, wood: 1 } }, { type: 'setGrowth', on: true }]);
+      await playRound(host, all, () => [{ type: 'setLabor', labor: { food: 2, wood: 1 } }, { type: 'setGrowth', on: true }]);
       const state = host.hostRoom!.game!;
       for (const g of guests) {
         const pid = g.s.selfPlayer!;

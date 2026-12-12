@@ -189,7 +189,7 @@ export async function mountOnline(root: HTMLElement, opts: MountOptions): Promis
   injectStyle();
   const name = opts.name?.trim() || savedName();
   let code: string | null;
-  let resume = undefined as ReturnType<typeof loadWarHostSave>;
+  let resume: ReturnType<typeof loadWarHostSave> = null;
   if (opts.mode === 'host') code = newRoomCode();
   else if (opts.mode === 'resume') {
     resume = loadWarHostSave();
@@ -202,10 +202,14 @@ export async function mountOnline(root: HTMLElement, opts: MountOptions): Promis
     return null;
   }
   root.replaceChildren(h('div', { class: 'wo-lobby' }, h('h1', {}, 'Online game'), h('p', { class: 'muted' }, 'Connecting...')));
-  const makeTransport = opts.transport ?? (await import('../../net/transport')).createTrysteroTransport;
+  const tabsOnly = typeof location !== 'undefined' && new URLSearchParams(location.search).get('net') === 'tabs';
+  const makeTransport = opts.transport ??
+    (tabsOnly ? (await import('../net/tabs-transport')).createTabsTransport : (await import('../../net/transport')).createTrysteroTransport);
   const planner = opts.mode === 'join' ? idleBot : await loadBotPlanner();
   const base: WarSessionOptions = { transport: makeTransport(code), roomCode: code, name, planner, settings: { timer: DEFAULT_ONLINE_TIMER }, ...opts.session };
-  const session = opts.mode === 'join' ? joinWarSession(base) : hostWarSession({ ...base, resume: resume?.room });
+  // Tabs of one browser share localStorage, so each tab keeps its own identity in sessionStorage.
+  if (tabsOnly && base.storage === undefined) base.storage = sessionStorage;
+  const session = opts.mode === 'join' ? joinWarSession(base) : hostWarSession({ ...base, resume: resume?.room ?? undefined });
   setRoomInUrl(code);
   const controller = new OnlineController(session);
   let started = false;
