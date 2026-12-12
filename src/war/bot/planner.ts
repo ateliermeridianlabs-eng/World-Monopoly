@@ -2,7 +2,7 @@
 // Steps: answer offers, diplomacy, age-up, research, construction, training, market, labor, moves, Ready.
 // Every order is checked against a state rebuilt from the view (shim.ts) and applied to it in turn, so the plan
 // never overspends and the real engine accepts it.
-import { AGES, BUILDINGS, ECONOMY, GOODS, RESOURCES, UNITS, UNIT_TYPES, WAR, hopDistance, mapIndex } from '../data';
+import { AGES, BUILDINGS, ECONOMY, GOODS, RESOURCES, UNITS, UNIT_TYPES, WAR, hopDistance, hopsFrom, mapIndex } from '../data';
 import { NEUTRAL } from '../types';
 import type {
   BuildingType, Cost, Good, Order, PlayerState, PlayerView, Resource, TechTrack, Unit, UnitType, WarState,
@@ -128,7 +128,7 @@ class Planner {
       const them = this.s.players.find((x) => x.id === o.from)!;
       if (o.kind === 'peace') {
         const warRounds = this.warLength(o.from);
-        accept = warRounds >= M.peaceAfterRounds || this.losingTo(o.from);
+        accept = (warRounds >= M.peaceAfterRounds - 2 && !this.atCapitalOf(o.from)) || this.losingTo(o.from);
       } else if (o.kind === 'pact') {
         const mine = this.power(this.myUnits());
         const theirs = this.power(this.s.units.filter((u) => u.owner === o.from));
@@ -150,6 +150,14 @@ class Planner {
     return this.s.round - Math.min(...news.map((n) => n.round));
   }
 
+  /** My field units stand next to this player's capital. */
+  atCapitalOf(other: string): boolean {
+    const cap = this.s.players.find((x) => x.id === other)?.capital;
+    if (!cap) return false;
+    const links = this.def(cap)?.links ?? [];
+    return this.myUnits().some((u) => links.includes(u.at) && UNITS[u.type].command > 0);
+  }
+
   losingTo(other: string): boolean {
     const mine = this.power(this.myUnits());
     const theirs = this.power(this.s.units.filter((u) => u.owner === other));
@@ -163,21 +171,25 @@ class Planner {
     const wars = this.atWarWith();
     // Peace when a war goes badly.
     for (const w of wars) {
-      if (this.losingTo(w) && this.warLength(w) >= 4) this.try({ type: 'offerPeace', target: w });
+      // War weariness: news is kept 10 rounds, so a war with no news is at least that old.
+      const len = this.warLength(w);
+      const theirs = this.power(s.units.filter((u) => u.owner === w));
+      const winning = this.power(this.myUnits()) >= theirs * M.keepWarIfStronger && this.atCapitalOf(w);
+      if ((this.losingTo(w) && len >= 4) || (len >= M.peaceAfterRounds && !winning)) this.try({ type: 'offerPeace', target: w });
     }
     if (s.round < Math.max(warOpensRound(s), paceRound(s, this.dif.warFrom))) return;
-    if (this.p.age < M.armyFromAge) return;
+    if (this.p.age < this.per.warFromAge) return;
     if (wars.length >= this.per.maxWars) return;
     const field = this.fieldUnits();
     const myPower = this.power(field);
-    if (commandUsed(s, this.me) < this.cmd() * this.per.armyShare * 0.6) return;
+    if (field.length < M.minWarUnits) return;
     const mine = new Set(this.owned());
     let best: { id: string; score: number } | null = null;
     for (const o of s.players) {
       if (o.id === this.me || wars.includes(o.id) || hasPact(s, this.me, o.id) || areAllied(s, this.me, o.id)) continue;
       if (validateOrder(s, this.me, { type: 'declareWar', target: o.id })) continue;
-      // Reach: their known provinces near mine.
-      const theirs = Object.keys(s.provinces).filter((id) => s.provinces[id].owner === o.id);
+      // Reach: their known provinces near mine (their homeland counts: the map layout is public).
+      const theirs = this.enemyLand(o.id);
       let reach = Infinity;
       for (const t of theirs) for (const m of mine) reach = Math.min(reach, hopDistance(s.mapId, m, t, 'land'));
       if (reach > M.warReach) continue;
@@ -190,6 +202,37 @@ class Planner {
       if (!best || score > best.score) best = { id: o.id, score };
     }
     if (best) this.try({ type: 'declareWar', target: best.id });
+  }
+
+  /** Where the army waits in peace: my province nearest to the closest neighbour's land (or the capital). */
+  frontProvince(): string | null {
+    const s = this.s;
+    const mine = this.owned();
+    if (!mine.length) return null;
+    let best: string | null = null, bd = Infinity;
+    const myCap = this.p.capital ?? mine[0];
+    for (const o of s.players) {
+      if (o.id === this.me || hasPact(s, this.me, o.id) || o.rebel) continue;
+      const cap = o.capital ?? this.map.capitals.get(o.realm);
+      if (!cap || hopDistance(s.mapId, myCap, cap, 'land') > 10) continue;
+      const from = hopsFrom(s.mapId, cap, 'land');
+      for (const m of mine) {
+        const d = from.get(m) ?? Infinity;
+        if (d < bd || (d === bd && best && m < best)) { bd = d; best = m; }
+      }
+    }
+    return best ?? myCap;
+  }
+
+  /** Provinces of a player as far as the bot knows: seen ones, plus unseen land of their homeland. */
+  enemyLand(pid: string): string[] {
+    const s = this.s;
+    const realm = s.players.find((x) => x.id === pid)?.realm;
+    return Object.keys(s.provinces).filter((id) => {
+      if (s.provinces[id].owner === pid) return true;
+      if (this.visible.has(id) || this.v.provinces[id]?.owner !== undefined) return false;
+      return this.def(id)?.realm === realm;
+    });
   }
 
   fixCapital() {
@@ -399,9 +442,14 @@ class Planner {
   // ---------- training ----------
 
   bestUnit(building: BuildingType): UnitType | null {
+    return this.unitChoices(building)[0] ?? null;
+  }
+
+  /** Land units this building can train, best first (current and previous age only). */
+  unitChoices(building: BuildingType): UnitType[] {
     const opts = (BUILDINGS[building].trains ?? []).filter((t) => UNITS[t].age <= this.p.age && UNITS[t].age >= this.p.age - 1 && UNITS[t].domain === 'land' && !UNITS[t].noAttack && !UNITS[t].siege);
     opts.sort((a, b) => UNITS[b].age - UNITS[a].age || UNITS[b].attack + UNITS[b].defense - (UNITS[a].attack + UNITS[a].defense));
-    return opts[0] ?? null;
+    return opts;
   }
 
   trainAt(building: BuildingType, unit: UnitType, want: number, essential = false): number {
@@ -412,7 +460,9 @@ class Planner {
       let n = Math.min(batchSize(this.s, this.me), want - made);
       while (n > 0) {
         const o = { type: 'train' as const, province: at, building, unit, count: n };
-        if (!trainCheck(this.s, this.me, o) && (essential || this.free(unitCost(this.s, this.me, unit, n)))) {
+        const cost = unitCost(this.s, this.me, unit, n);
+        const ok = essential ? (Object.entries(cost) as [Resource, number][]).every(([r, v]) => this.stock[r] - this.held[r] >= v) : this.free(cost);
+        if (!trainCheck(this.s, this.me, o) && ok) {
           if (this.try(o)) { made += n; break; }
         }
         n--;
@@ -438,7 +488,7 @@ class Planner {
     const hearth: BuildingType = this.has('townHall') ? 'townHall' : 'campfire';
     // Scout once the camp can spare a worker.
     const scouts = this.myUnits().filter((u) => u.type === 'scout').length + s.queues.training.filter((j) => j.player === this.me && j.unit === 'scout').length;
-    if (scouts === 0 && this.p.population >= 5 && s.round <= paceRound(s, 30)) this.trainAt(hearth, 'scout', 1);
+    if (scouts === 0 && this.p.population >= 5) this.trainAt(hearth, 'scout', 1);
     // Early guard: clubmen to clear dens and claim (Camp and Village).
     const dens = Object.entries(s.tribes).filter(([id, t]) => t.kind === 'den' && this.v.provinces[id]?.visible).length;
     const early = age < M.armyFromAge ? (dens > 0 || s.round >= paceRound(s, 14) ? M.earlyGuard : 0) : 0;
@@ -446,7 +496,7 @@ class Planner {
     const atWar = this.atWarWith().length > 0;
     if (age >= M.armyFromAge || atWar) target = Math.floor(cmd * this.per.armyShare);
     // Before Town, march camps need a few more soldiers.
-    if (age === 2 && this.has('barracks')) target = Math.max(target, M.earlyGuard + 3);
+    if (age === 2 && this.has('barracks')) target = Math.max(target, M.earlyGuard + 3, Math.floor(cmd * this.per.villageArmy));
     const people = this.p.population;
     if (army >= target || used >= cmd) return;
     // Do not starve the economy: keep enough workers.
@@ -455,10 +505,12 @@ class Planner {
     if (want <= 0) return;
     for (const b of ['barracks', 'factory', 'stable', 'townHall', 'campfire'] as BuildingType[]) {
       if (want <= 0) break;
-      const u = this.bestUnit(b);
-      if (!u) continue;
-      if (b === 'factory' && UNITS[u].age < age) continue;
-      want -= this.trainAt(b, u, want, atWar);
+      for (const u of this.unitChoices(b)) {
+        if (want <= 0) break;
+        if (b === 'factory' && UNITS[u].age < age) continue;
+      // Soldiers below half the target ignore the age-up savings (not the held-back essentials).
+        want -= this.trainAt(b, u, want, (atWar && army < target * 0.7) || (age >= 2 && army < target * 0.5));
+      }
     }
   }
 
@@ -529,6 +581,22 @@ class Planner {
     while (left > 0) {
       if (out.food * mult - need >= wantNet && (!roomToGrow || out.food * mult - eat >= 1)) break;
       if (!assign('food')) break;
+      left--;
+    }
+    // Urgent: what the held-back essentials (buildings that could not be paid this round) still miss.
+    const urgent = zero();
+    for (const r of RESOURCES) if (r !== 'food') urgent[r] = Math.max(0, this.held[r] - this.stock[r]);
+    while (left > 0) {
+      let pick: Resource | null = null, pv = 0;
+      for (const r of RESOURCES) {
+        if (r === 'food' || urgent[r] <= 0) continue;
+        const v = urgent[r] / Math.max(1, out[r]);
+        if (v > pv) { pv = v; pick = r; }
+      }
+      if (!pick) break;
+      const y = assign(pick);
+      if (!y) { urgent[pick] = 0; this.slotShort.add(pick); continue; }
+      urgent[pick] -= y * 2;
       left--;
     }
     // Other resources by what is missing.
@@ -686,13 +754,13 @@ class Planner {
     // Enemy provinces at war (capital first), near my land.
     for (const w of this.atWarWith()) {
       if (!isAtWar(s, this.me, w)) continue;
-      const theirs = Object.keys(s.provinces).filter((id) => s.provinces[id].owner === w);
+      const theirs = this.enemyLand(w);
       const capOpen = s.round >= capitalsOpenRound(s);
       for (const t of theirs) {
         const near = Math.min(...mine.map((m) => hopDistance(s.mapId, m, t, 'land')));
         if (near > 4) continue;
         const isCap = s.players.some((pl) => pl.capital === t);
-        if (isCap && !capOpen) continue;
+        if (isCap && (!capOpen || this.p.age < M.capitalFromAge)) continue;
         const reg = this.def(t)?.region;
         add(t, 100 - near * 5 + (isCap ? 30 : 0) + (reg === 'gate' || reg === 'throne' ? 15 : 0));
       }
@@ -734,7 +802,10 @@ class Planner {
     const objs = this.objectives();
     // Assign units to objectives by distance until each one's need is covered.
     const assigned = new Map<number, string>();
+    let spare = this.power(field);
     for (const o of objs) {
+      // Skip targets the free army cannot hope to beat; smaller ones come next.
+      if (spare < o.need) continue;
       const d = this.distTo(o.at);
       // Neighbours of a hostile target are reachable even if the target itself is not walkable.
       const cand = field.filter((u) => !assigned.has(u.id)).map((u) => ({ u, dist: this.distFrom(d, u.at, o.at) })).filter((x) => x.dist < 12).sort((a, b) => a.dist - b.dist || a.u.id - b.u.id);
@@ -743,8 +814,12 @@ class Planner {
         if (power >= o.need * 1.3) break;
         assigned.set(c.u.id, o.at);
         power += this.power([c.u]);
+        spare -= this.power([c.u]);
       }
     }
+    // Free units wait at the front (from the Village age), ready for the next war.
+    const front = this.p.age >= 2 ? this.frontProvince() : null;
+    if (front) for (const u of field) if (!assigned.has(u.id) && u.at !== front && u.type !== 'chief') assigned.set(u.id, front);
     // Group by (place, objective).
     const groups = new Map<string, Unit[]>();
     for (const u of field) {
@@ -794,7 +869,7 @@ class Planner {
   claimMoves(movable: (u: Unit) => boolean) {
     const s = this.s;
     const mine = new Set(this.owned());
-    const claimers = this.myUnits().filter((u) => movable(u) && UNITS[u.type].claims && (u.type === 'scout' || u.type === 'chief' || (this.p.age < M.armyFromAge && !this.atWarWith().length)));
+    const claimers = this.myUnits().filter((u) => movable(u) && UNITS[u.type].claims && (u.type === 'scout' || u.type === 'chief' || !this.garrisonIds().has(u.id)));
     const chief = claimers.find((u) => u.type === 'chief');
     // Budget: wood for claims this round.
     // Land is the base of everything (work slots), so claims only respect the age-up reserve once the bot has

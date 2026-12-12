@@ -13,6 +13,10 @@ export interface PersonalityRules {
   tradeBias: number;
   /** Most wars at once. */
   maxWars: number;
+  /** First age the bot declares wars in. */
+  warFromAge: number;
+  /** Share of Command filled in the Village age (border raids). */
+  villageArmy: number;
 }
 
 export interface DifficultyRules {

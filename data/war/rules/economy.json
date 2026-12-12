@@ -64,8 +64,8 @@
     },
     {
       "id": 3, "name": "Town", "era": "Iron",
-      "needs": { "population": 14, "provinces": 6, "buildings": ["barracks", "mine"] },
-      "cost": { "food": 140, "wood": 120, "stone": 80, "metal": 40, "gold": 10 },
+      "needs": { "population": 12, "provinces": 6, "buildings": ["barracks", "mine"] },
+      "cost": { "food": 110, "wood": 100, "stone": 60, "metal": 30, "gold": 10 },
       "rounds": 3,
       "landmarks": {
         "A": { "id": "greatForge", "name": "Great Forge", "text": "+1 metal per metal worker, units cost 10 percent less metal", "effects": { "workerBonus": { "metal": 1 }, "unitMetalDiscount": 0.1 } },
@@ -74,8 +74,8 @@
     },
     {
       "id": 4, "name": "Kingdom", "era": "Industrial",
-      "needs": { "population": 26, "provinces": 10, "buildings": ["library", "workshop"] },
-      "cost": { "food": 220, "wood": 160, "stone": 150, "metal": 120, "gold": 100 },
+      "needs": { "population": 24, "provinces": 10, "buildings": ["library", "workshop"] },
+      "cost": { "food": 180, "wood": 140, "stone": 120, "metal": 100, "gold": 80 },
       "rounds": 3,
       "landmarks": {
         "A": { "id": "royalAcademy", "name": "Royal Academy", "text": "+3 research per round", "effects": { "research": 3 } },
@@ -84,8 +84,8 @@
     },
     {
       "id": 5, "name": "Empire", "era": "Modern",
-      "needs": { "population": 38, "provinces": 14, "buildings": ["oilWell"] },
-      "cost": { "food": 200, "metal": 250, "gold": 250, "oil": 60, "rare": 15 },
+      "needs": { "population": 34, "provinces": 14, "buildings": ["oilWell"] },
+      "cost": { "food": 180, "metal": 200, "gold": 200, "oil": 50, "rare": 15 },
       "rounds": 4,
       "landmarks": {
         "A": { "id": "grandParliament", "name": "Grand Parliament", "text": "+1 work slot in every province", "effects": { "slots": 1 } },
