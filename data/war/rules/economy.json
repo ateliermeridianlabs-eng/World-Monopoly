@@ -2,7 +2,7 @@
   "_note": "Core economy numbers (spec sections 3 to 6). First guesses for bot tuning, not tested values. Change numbers here, never in code. Ages are numbered 1 (Camp) to 5 (Empire). Round numbers are Standard pace and are scaled by the pace's roundScale.",
   "resources": ["food", "wood", "stone", "metal", "gold", "oil", "rare"],
   "resourceNames": { "food": "Food", "wood": "Wood", "stone": "Stone", "metal": "Metal", "gold": "Gold", "oil": "Oil", "rare": "Rare earths" },
-  "resourceAge": { "food": 1, "wood": 1, "stone": 1, "metal": 2, "gold": 2, "oil": 4, "rare": 5 },
+  "resourceAge": { "food": 1, "wood": 1, "stone": 1, "metal": 2, "gold": 2, "oil": 4, "rare": 4 },
   "start": {
     "population": 3,
     "stock": { "food": 30, "wood": 40 },
@@ -55,7 +55,7 @@
     {
       "id": 2, "name": "Village", "era": "Bronze",
       "needs": { "population": 6, "provinces": 3 },
-      "cost": { "food": 40, "wood": 40, "stone": 15 },
+      "cost": { "food": 30, "wood": 35, "stone": 5 },
       "rounds": 2,
       "landmarks": {
         "A": { "id": "granaryMound", "name": "Granary Mound", "text": "Food storage +100, winter food penalty only -25 percent", "effects": { "storage": { "food": 100 }, "winterFood": -0.25 } },
@@ -64,8 +64,8 @@
     },
     {
       "id": 3, "name": "Town", "era": "Iron",
-      "needs": { "population": 14, "provinces": 6, "buildings": ["barracks", "mine"] },
-      "cost": { "food": 140, "wood": 120, "stone": 80, "metal": 40, "gold": 20 },
+      "needs": { "population": 12, "provinces": 6, "buildings": ["barracks", "mine"] },
+      "cost": { "food": 110, "wood": 100, "stone": 60, "metal": 30 },
       "rounds": 3,
       "landmarks": {
         "A": { "id": "greatForge", "name": "Great Forge", "text": "+1 metal per metal worker, units cost 10 percent less metal", "effects": { "workerBonus": { "metal": 1 }, "unitMetalDiscount": 0.1 } },
@@ -74,8 +74,8 @@
     },
     {
       "id": 4, "name": "Kingdom", "era": "Industrial",
-      "needs": { "population": 26, "provinces": 10, "buildings": ["library", "workshop"] },
-      "cost": { "food": 220, "wood": 160, "stone": 150, "metal": 120, "gold": 100 },
+      "needs": { "population": 22, "provinces": 10, "buildings": ["library", "workshop"] },
+      "cost": { "food": 150, "wood": 120, "stone": 100, "metal": 90, "gold": 70 },
       "rounds": 3,
       "landmarks": {
         "A": { "id": "royalAcademy", "name": "Royal Academy", "text": "+3 research per round", "effects": { "research": 3 } },
@@ -84,8 +84,8 @@
     },
     {
       "id": 5, "name": "Empire", "era": "Modern",
-      "needs": { "population": 38, "provinces": 14, "buildings": ["oilWell"], "stock": { "rare": 10 } },
-      "cost": { "food": 200, "metal": 250, "gold": 250, "oil": 60, "rare": 20 },
+      "needs": { "population": 32, "provinces": 13, "buildings": ["oilWell"] },
+      "cost": { "food": 180, "metal": 200, "gold": 200, "oil": 50, "rare": 15 },
       "rounds": 4,
       "landmarks": {
         "A": { "id": "grandParliament", "name": "Grand Parliament", "text": "+1 work slot in every province", "effects": { "slots": 1 } },
@@ -94,7 +94,7 @@
     }
   ],
   "eraClock": { "rounds": [12, 26, 42, 58], "behindDiscount": 0.25, "behindFaster": 1 },
-  "claims": { "baseWood": 10, "freeProvinces": 4, "woodPerExtra": 5, "goldFromAge": 2, "goldFreeProvinces": 8, "goldPerExtra": 2, "underdogCount": 3, "underdogFactor": 0.5 },
+  "claims": { "baseWood": 8, "freeProvinces": 5, "woodPerExtra": 3, "goldFromAge": 2, "goldFreeProvinces": 10, "goldPerExtra": 1, "underdogCount": 3, "underdogFactor": 0.5 },
   "overextension": { "freeProvinces": 20, "goldPerExtra": 1 },
   "research": {
     "costs": [6, 14, 26],
@@ -124,7 +124,7 @@
     "war": { "food": 4, "wood": 1, "stone": 1, "metal": 3, "gold": 2, "oil": 2, "rare": 1 }
   },
   "paces": {
-    "quick": { "name": "Quick", "rounds": 60, "roundScale": 0.6667, "costScale": 0.85 },
+    "quick": { "name": "Quick", "rounds": 60, "roundScale": 0.6667, "costScale": 0.7 },
     "standard": { "name": "Standard", "rounds": 90, "roundScale": 1, "costScale": 1 },
     "epic": { "name": "Epic", "rounds": 120, "roundScale": 1.3333, "costScale": 1.15 }
   },

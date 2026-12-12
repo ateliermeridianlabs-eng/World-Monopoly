@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { BUILDINGS, ECONOMY, UNITS, normalizeMap } from '../src/war/data';
+import { AGES, BUILDINGS, ECONOMY, UNITS, WAR, normalizeMap } from '../src/war/data';
 import {
   ageCheck, ageCost, allocateLabor, claimCost, command, commandUsed, createGame, crews, landmarkRounds, productionPreview,
   projectedStock, resolveRound, shelter, storageCap, submitOrders, validateOrder, viewFor,
@@ -58,7 +58,7 @@ describe('starting state (spec 3)', () => {
       expect(ids).toHaveLength(4);
       expect(new Set(ids).size).toBe(1);
     }
-    expect(s.tribes.throne.count).toBe(8);
+    expect(s.tribes.throne.count).toBe(WAR.tribes.throne.count);
     expect(Object.values(s.tribes).filter((t) => t.kind === 'camp')).toHaveLength(4 * 2);
   });
 
@@ -390,7 +390,7 @@ describe('ages, landmarks and research (spec 6)', () => {
     expect(ageCheck(s, P1)).toMatch(/people/);
     villageReady(s);
     expect(ageCheck(s, P1)).toBeNull();
-    expect(ageCost(s, P1)).toEqual({ food: 40, wood: 40, stone: 15 });
+    expect(ageCost(s, P1)).toEqual(AGES[1].cost);
     s = play(s, { p1: [{ type: 'startAge', landmark: 'A' }] });
     expect(s.queues.landmark).toHaveLength(1);
     expect(me(s).age).toBe(1);
@@ -410,7 +410,7 @@ describe('ages, landmarks and research (spec 6)', () => {
     villageReady(s);
     expect(landmarkRounds(s, P1)).toBe(2);
     s.era = 3;
-    expect(ageCost(s, P1)).toEqual({ food: 30, wood: 30, stone: 11 });
+    expect(ageCost(s, P1)).toEqual(Object.fromEntries(Object.entries(AGES[1].cost!).map(([r, v]) => [r, Math.round(v! * (1 - ECONOMY.eraClock.behindDiscount))])));
     expect(landmarkRounds(s, P1)).toBe(1);
   });
 
@@ -436,14 +436,22 @@ describe('ages, landmarks and research (spec 6)', () => {
 describe('claims (spec 4.6)', () => {
   it('cost escalates with provinces owned and is paid at resolution', () => {
     const s = game(2);
-    expect(claimCost(s, P1)).toEqual({ wood: 10 });
+    // Numbers come from data/war/rules/economy.json (claims).
+    const C = ECONOMY.claims;
+    const expected = (owned: number, age: number) => {
+      const out: Record<string, number> = { wood: C.baseWood + C.woodPerExtra * Math.max(0, owned - C.freeProvinces) };
+      const gold = age >= C.goldFromAge ? C.goldPerExtra * Math.max(0, owned - C.goldFreeProvinces) : 0;
+      if (gold > 0) out.gold = gold;
+      return out;
+    };
+    expect(claimCost(s, P1)).toEqual(expected(1, 1));
     for (const id of ['h0-plains-1', 'h0-plains-2', 'h0-plains-3', 'h0-forest-1', 'h0-forest-2']) own(s, id);
-    // 6 owned: 10 + 5 x (6 - 4) wood.
-    expect(claimCost(s, P1)).toEqual({ wood: 20 });
+    expect(claimCost(s, P1)).toEqual(expected(6, 1));
     me(s).age = 2;
     for (const id of ['h0-forest-3', 'h0-hills-1', 'h0-hills-2', 'h0-oil']) own(s, id);
-    // 10 owned: 10 + 5 x 6 wood, 2 x (10 - 8) gold.
-    expect(claimCost(s, P1)).toEqual({ wood: 40, gold: 4 });
+    expect(claimCost(s, P1)).toEqual(expected(10, 2));
+    const cost = claimCost(s, P1).wood!;
+    expect(cost).toBeGreaterThan(expected(6, 1).wood);
   });
 
   it('a unit standing on wild land claims it when the player can pay', () => {

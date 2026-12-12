@@ -21,10 +21,10 @@
   "diplomacy": { "pactRounds": 10, "allianceCap": 3, "peaceCooldown": 5, "traitorRounds": 5, "traitorDefense": 1, "noPactRounds": 10, "allianceShareAge": 5, "offerExpireRounds": 2 },
   "tribes": {
     "den": { "count": 2, "attack": 2, "defense": 2, "regrowEvery": 0, "reward": { "food": 25, "wood": 10 } },
-    "camp": { "count": 3, "attack": 2, "defense": 3, "regrowEvery": 8, "maxPerEra": 2, "reward": { "random": 40 }, "randomFrom": ["food", "wood", "stone", "metal"] },
-    "gate": { "count": 4, "eraStrength": true, "regrowEvery": 4, "max": 8, "reward": { "gold": 60 } },
+    "camp": { "count": 3, "attack": 2, "defense": 3, "regrowEvery": 8, "maxPerEra": 1, "reward": { "random": 40 }, "randomFrom": ["food", "wood", "stone", "metal"] },
+    "gate": { "count": 3, "eraStrength": true, "regrowEvery": 6, "max": 5, "reward": { "gold": 60 } },
     "isle": { "count": 3, "eraStrength": true, "regrowEvery": 6, "max": 6, "reward": { "gold": 40, "rare": 5 } },
-    "throne": { "count": 8, "eraStrength": true, "regrowEvery": 3, "max": 14, "stopsInReckoning": true, "reward": { "gold": 150 } },
+    "throne": { "count": 6, "eraStrength": true, "regrowEvery": 5, "max": 8, "stopsInReckoning": true, "reward": { "gold": 150 } },
     "eraStrengthBase": 2,
     "terrainBonus": true,
     "densPerHomeland": 3,
