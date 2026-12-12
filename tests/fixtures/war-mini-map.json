@@ -1,0 +1,3947 @@
+{
+ "_note": "Test fixture: Crown of Ten topology with 4 homelands (spec 15.1), crude hexagon polygons. Not the real map. Generated once by a throwaway script; edit by hand if needed.",
+ "id": "mini",
+ "name": "Mini Crown",
+ "size": {
+  "width": 100,
+  "height": 100
+ },
+ "homelands": [
+  "r0",
+  "r1",
+  "r2",
+  "r3"
+ ],
+ "variantSlots": {
+  "r0": {
+   "riverPlains": [
+    "h0-plains-1",
+    "h0-plains-2",
+    "h0-plains-3"
+   ],
+   "gameForest": [
+    "h0-forest-1",
+    "h0-forest-2",
+    "h0-forest-3"
+   ],
+   "richOre": [
+    "h0-hills-1",
+    "h0-hills-2"
+   ],
+   "dens": [
+    "h0-forest-2",
+    "h0-hills-1",
+    "h0-pass-1",
+    "h0-coast-1",
+    "h0-pass-2",
+    "h0-oil",
+    "h0-hills-2"
+   ]
+  },
+  "r1": {
+   "riverPlains": [
+    "h1-plains-1",
+    "h1-plains-2",
+    "h1-plains-3"
+   ],
+   "gameForest": [
+    "h1-forest-1",
+    "h1-forest-2",
+    "h1-forest-3"
+   ],
+   "richOre": [
+    "h1-hills-1",
+    "h1-hills-2"
+   ],
+   "dens": [
+    "h1-forest-2",
+    "h1-hills-1",
+    "h1-pass-1",
+    "h1-coast-1",
+    "h1-pass-2",
+    "h1-oil",
+    "h1-hills-2"
+   ]
+  },
+  "r2": {
+   "riverPlains": [
+    "h2-plains-1",
+    "h2-plains-2",
+    "h2-plains-3"
+   ],
+   "gameForest": [
+    "h2-forest-1",
+    "h2-forest-2",
+    "h2-forest-3"
+   ],
+   "richOre": [
+    "h2-hills-1",
+    "h2-hills-2"
+   ],
+   "dens": [
+    "h2-forest-2",
+    "h2-hills-1",
+    "h2-pass-1",
+    "h2-coast-1",
+    "h2-pass-2",
+    "h2-oil",
+    "h2-hills-2"
+   ]
+  },
+  "r3": {
+   "riverPlains": [
+    "h3-plains-1",
+    "h3-plains-2",
+    "h3-plains-3"
+   ],
+   "gameForest": [
+    "h3-forest-1",
+    "h3-forest-2",
+    "h3-forest-3"
+   ],
+   "richOre": [
+    "h3-hills-1",
+    "h3-hills-2"
+   ],
+   "dens": [
+    "h3-forest-2",
+    "h3-hills-1",
+    "h3-pass-1",
+    "h3-coast-1",
+    "h3-pass-2",
+    "h3-oil",
+    "h3-hills-2"
+   ]
+  }
+ },
+ "gaps": [
+  [
+   "march-0-a",
+   "march-0-b",
+   "march-0-c"
+  ],
+  [
+   "march-1-a",
+   "march-1-b",
+   "march-1-c"
+  ],
+  [
+   "march-2-a",
+   "march-2-b",
+   "march-2-c"
+  ],
+  [
+   "march-3-a",
+   "march-3-b",
+   "march-3-c"
+  ]
+ ],
+ "provinces": [
+  {
+   "id": "throne",
+   "name": "The Throne",
+   "region": "throne",
+   "terrain": "throne",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     52.2,
+     50
+    ],
+    [
+     51.1,
+     51.91
+    ],
+    [
+     48.9,
+     51.91
+    ],
+    [
+     47.8,
+     50
+    ],
+    [
+     48.9,
+     48.09
+    ],
+    [
+     51.1,
+     48.09
+    ]
+   ],
+   "label": {
+    "x": 50,
+    "y": 50,
+    "r": 1.5
+   },
+   "links": [
+    "gate-0",
+    "gate-1",
+    "gate-2",
+    "gate-3"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h0-capital",
+   "name": "Realm 0 Capital",
+   "region": "homeland",
+   "terrain": "capital",
+   "realm": "r0",
+   "capital": true,
+   "slots": 5,
+   "defense": 0,
+   "poly": [
+    [
+     70.58,
+     68.38
+    ],
+    [
+     69.48,
+     70.29
+    ],
+    [
+     67.28,
+     70.29
+    ],
+    [
+     66.18,
+     68.38
+    ],
+    [
+     67.28,
+     66.47
+    ],
+    [
+     69.48,
+     66.47
+    ]
+   ],
+   "label": {
+    "x": 68.38,
+    "y": 68.38,
+    "r": 1.5
+   },
+   "links": [
+    "h0-plains-1",
+    "h0-forest-1",
+    "h0-forest-2",
+    "h0-plains-2",
+    "h0-forest-3",
+    "h0-plains-3"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h0-plains-1",
+   "name": "Realm 0 Gate Road",
+   "region": "homeland",
+   "terrain": "plains",
+   "realm": "r0",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     66.34,
+     64.14
+    ],
+    [
+     65.24,
+     66.05
+    ],
+    [
+     63.04,
+     66.05
+    ],
+    [
+     61.94,
+     64.14
+    ],
+    [
+     63.04,
+     62.23
+    ],
+    [
+     65.24,
+     62.23
+    ]
+   ],
+   "label": {
+    "x": 64.14,
+    "y": 64.14,
+    "r": 1.5
+   },
+   "links": [
+    "h0-capital",
+    "h0-forest-1",
+    "h0-plains-3",
+    "h0-hills-1",
+    "h0-hills-2",
+    "gate-0"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h0-forest-1",
+   "name": "Realm 0 Inner Wood",
+   "region": "homeland",
+   "terrain": "forest",
+   "realm": "r0",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     72.12,
+     61.5
+    ],
+    [
+     71.02,
+     63.41
+    ],
+    [
+     68.82,
+     63.41
+    ],
+    [
+     67.72,
+     61.5
+    ],
+    [
+     68.82,
+     59.59
+    ],
+    [
+     71.02,
+     59.59
+    ]
+   ],
+   "label": {
+    "x": 69.92,
+    "y": 61.5,
+    "r": 1.5
+   },
+   "links": [
+    "h0-capital",
+    "h0-plains-1",
+    "h0-forest-2",
+    "h0-hills-1",
+    "h0-pass-1"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h0-forest-2",
+   "name": "Realm 0 Old Wood",
+   "region": "homeland",
+   "terrain": "forest",
+   "realm": "r0",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     77.31,
+     64.5
+    ],
+    [
+     76.21,
+     66.41
+    ],
+    [
+     74.01,
+     66.41
+    ],
+    [
+     72.91,
+     64.5
+    ],
+    [
+     74.01,
+     62.59
+    ],
+    [
+     76.21,
+     62.59
+    ]
+   ],
+   "label": {
+    "x": 75.11,
+    "y": 64.5,
+    "r": 1.5
+   },
+   "links": [
+    "h0-capital",
+    "h0-forest-1",
+    "h0-plains-2",
+    "h0-pass-1",
+    "h0-coast-1"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h0-plains-2",
+   "name": "Realm 0 Meadow",
+   "region": "homeland",
+   "terrain": "plains",
+   "realm": "r0",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     74.83,
+     72.63
+    ],
+    [
+     73.73,
+     74.54
+    ],
+    [
+     71.53,
+     74.54
+    ],
+    [
+     70.43,
+     72.63
+    ],
+    [
+     71.53,
+     70.72
+    ],
+    [
+     73.73,
+     70.72
+    ]
+   ],
+   "label": {
+    "x": 72.63,
+    "y": 72.63,
+    "r": 1.5
+   },
+   "links": [
+    "h0-capital",
+    "h0-forest-2",
+    "h0-forest-3",
+    "h0-coast-1",
+    "h0-coast-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h0-forest-3",
+   "name": "Realm 0 Pine Wood",
+   "region": "homeland",
+   "terrain": "forest",
+   "realm": "r0",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     66.7,
+     75.11
+    ],
+    [
+     65.6,
+     77.02
+    ],
+    [
+     63.4,
+     77.02
+    ],
+    [
+     62.3,
+     75.11
+    ],
+    [
+     63.4,
+     73.2
+    ],
+    [
+     65.6,
+     73.2
+    ]
+   ],
+   "label": {
+    "x": 64.5,
+    "y": 75.11,
+    "r": 1.5
+   },
+   "links": [
+    "h0-capital",
+    "h0-plains-2",
+    "h0-plains-3",
+    "h0-coast-2",
+    "h0-pass-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h0-plains-3",
+   "name": "Realm 0 Fields",
+   "region": "homeland",
+   "terrain": "plains",
+   "realm": "r0",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     63.7,
+     69.92
+    ],
+    [
+     62.6,
+     71.83
+    ],
+    [
+     60.4,
+     71.83
+    ],
+    [
+     59.3,
+     69.92
+    ],
+    [
+     60.4,
+     68.01
+    ],
+    [
+     62.6,
+     68.01
+    ]
+   ],
+   "label": {
+    "x": 61.5,
+    "y": 69.92,
+    "r": 1.5
+   },
+   "links": [
+    "h0-capital",
+    "h0-forest-3",
+    "h0-plains-1",
+    "h0-pass-2",
+    "h0-oil",
+    "h0-hills-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h0-hills-1",
+   "name": "Realm 0 Stone Hills",
+   "region": "homeland",
+   "terrain": "hills",
+   "realm": "r0",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     70.55,
+     54.92
+    ],
+    [
+     69.45,
+     56.83
+    ],
+    [
+     67.25,
+     56.83
+    ],
+    [
+     66.15,
+     54.92
+    ],
+    [
+     67.25,
+     53.01
+    ],
+    [
+     69.45,
+     53.01
+    ]
+   ],
+   "label": {
+    "x": 68.35,
+    "y": 54.92,
+    "r": 1.5
+   },
+   "links": [
+    "h0-plains-1",
+    "h0-forest-1",
+    "h0-pass-1"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h0-pass-1",
+   "name": "Realm 0 West Pass",
+   "region": "homeland",
+   "terrain": "mountain",
+   "realm": "r0",
+   "capital": false,
+   "slots": 3,
+   "defense": 1,
+   "poly": [
+    [
+     78.61,
+     55.61
+    ],
+    [
+     77.51,
+     57.52
+    ],
+    [
+     75.31,
+     57.52
+    ],
+    [
+     74.21,
+     55.61
+    ],
+    [
+     75.31,
+     53.7
+    ],
+    [
+     77.51,
+     53.7
+    ]
+   ],
+   "label": {
+    "x": 76.41,
+    "y": 55.61,
+    "r": 1.5
+   },
+   "links": [
+    "h0-forest-1",
+    "h0-forest-2",
+    "h0-hills-1",
+    "h0-coast-1",
+    "march-3-c"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h0-coast-1",
+   "name": "Realm 0 West Shore",
+   "region": "homeland",
+   "terrain": "coast",
+   "realm": "r0",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     83.38,
+     68
+    ],
+    [
+     82.28,
+     69.91
+    ],
+    [
+     80.08,
+     69.91
+    ],
+    [
+     78.98,
+     68
+    ],
+    [
+     80.08,
+     66.09
+    ],
+    [
+     82.28,
+     66.09
+    ]
+   ],
+   "label": {
+    "x": 81.18,
+    "y": 68,
+    "r": 1.5
+   },
+   "links": [
+    "h0-forest-2",
+    "h0-plains-2",
+    "h0-pass-1",
+    "h0-coast-2"
+   ],
+   "coast": [
+    "sea-0"
+   ]
+  },
+  {
+   "id": "h0-coast-2",
+   "name": "Realm 0 East Shore",
+   "region": "homeland",
+   "terrain": "coast",
+   "realm": "r0",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     70.2,
+     81.18
+    ],
+    [
+     69.1,
+     83.09
+    ],
+    [
+     66.9,
+     83.09
+    ],
+    [
+     65.8,
+     81.18
+    ],
+    [
+     66.9,
+     79.27
+    ],
+    [
+     69.1,
+     79.27
+    ]
+   ],
+   "label": {
+    "x": 68,
+    "y": 81.18,
+    "r": 1.5
+   },
+   "links": [
+    "h0-plains-2",
+    "h0-forest-3",
+    "h0-coast-1",
+    "h0-pass-2"
+   ],
+   "coast": [
+    "sea-0"
+   ]
+  },
+  {
+   "id": "h0-pass-2",
+   "name": "Realm 0 East Pass",
+   "region": "homeland",
+   "terrain": "mountain",
+   "realm": "r0",
+   "capital": false,
+   "slots": 3,
+   "defense": 1,
+   "poly": [
+    [
+     57.81,
+     76.41
+    ],
+    [
+     56.71,
+     78.32
+    ],
+    [
+     54.51,
+     78.32
+    ],
+    [
+     53.41,
+     76.41
+    ],
+    [
+     54.51,
+     74.5
+    ],
+    [
+     56.71,
+     74.5
+    ]
+   ],
+   "label": {
+    "x": 55.61,
+    "y": 76.41,
+    "r": 1.5
+   },
+   "links": [
+    "h0-forest-3",
+    "h0-plains-3",
+    "h0-coast-2",
+    "h0-oil",
+    "march-0-a"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h0-oil",
+   "name": "Realm 0 Tar Pits",
+   "region": "homeland",
+   "terrain": "oil",
+   "realm": "r0",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     57.38,
+     69.32
+    ],
+    [
+     56.28,
+     71.23
+    ],
+    [
+     54.08,
+     71.23
+    ],
+    [
+     52.98,
+     69.32
+    ],
+    [
+     54.08,
+     67.41
+    ],
+    [
+     56.28,
+     67.41
+    ]
+   ],
+   "label": {
+    "x": 55.18,
+    "y": 69.32,
+    "r": 1.5
+   },
+   "links": [
+    "h0-plains-3",
+    "h0-pass-2",
+    "h0-hills-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h0-hills-2",
+   "name": "Realm 0 Ore Hills",
+   "region": "homeland",
+   "terrain": "hills",
+   "realm": "r0",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     60.2,
+     63.86
+    ],
+    [
+     59.1,
+     65.77
+    ],
+    [
+     56.9,
+     65.77
+    ],
+    [
+     55.8,
+     63.86
+    ],
+    [
+     56.9,
+     61.95
+    ],
+    [
+     59.1,
+     61.95
+    ]
+   ],
+   "label": {
+    "x": 58,
+    "y": 63.86,
+    "r": 1.5
+   },
+   "links": [
+    "h0-plains-3",
+    "h0-plains-1",
+    "h0-oil"
+   ],
+   "coast": []
+  },
+  {
+   "id": "gate-0",
+   "name": "Crown Gate 0",
+   "region": "gate",
+   "terrain": "oil",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     59.27,
+     57.07
+    ],
+    [
+     58.17,
+     58.98
+    ],
+    [
+     55.97,
+     58.98
+    ],
+    [
+     54.87,
+     57.07
+    ],
+    [
+     55.97,
+     55.16
+    ],
+    [
+     58.17,
+     55.16
+    ]
+   ],
+   "label": {
+    "x": 57.07,
+    "y": 57.07,
+    "r": 1.5
+   },
+   "links": [
+    "h0-plains-1",
+    "throne",
+    "gate-1",
+    "gate-3"
+   ],
+   "coast": []
+  },
+  {
+   "id": "isle-0",
+   "name": "Isle 0",
+   "region": "isle",
+   "terrain": "isle",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     85.43,
+     83.23
+    ],
+    [
+     84.33,
+     85.14
+    ],
+    [
+     82.13,
+     85.14
+    ],
+    [
+     81.03,
+     83.23
+    ],
+    [
+     82.13,
+     81.32
+    ],
+    [
+     84.33,
+     81.32
+    ]
+   ],
+   "label": {
+    "x": 83.23,
+    "y": 83.23,
+    "r": 1.5
+   },
+   "links": [],
+   "coast": [
+    "sea-0"
+   ]
+  },
+  {
+   "id": "march-0-a",
+   "name": "March 0 Wood",
+   "region": "march",
+   "terrain": "forest",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     58.44,
+     79.34
+    ],
+    [
+     57.34,
+     81.25
+    ],
+    [
+     55.14,
+     81.25
+    ],
+    [
+     54.04,
+     79.34
+    ],
+    [
+     55.14,
+     77.43
+    ],
+    [
+     57.34,
+     77.43
+    ]
+   ],
+   "label": {
+    "x": 56.24,
+    "y": 79.34,
+    "r": 1.5
+   },
+   "links": [
+    "h0-pass-2",
+    "march-0-b"
+   ],
+   "coast": [
+    "sea-0"
+   ]
+  },
+  {
+   "id": "march-0-b",
+   "name": "March 0 Vein",
+   "region": "march",
+   "terrain": "rare",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     52.2,
+     77
+    ],
+    [
+     51.1,
+     78.91
+    ],
+    [
+     48.9,
+     78.91
+    ],
+    [
+     47.8,
+     77
+    ],
+    [
+     48.9,
+     75.09
+    ],
+    [
+     51.1,
+     75.09
+    ]
+   ],
+   "label": {
+    "x": 50,
+    "y": 77,
+    "r": 1.5
+   },
+   "links": [
+    "march-0-a",
+    "march-0-c"
+   ],
+   "coast": []
+  },
+  {
+   "id": "march-0-c",
+   "name": "March 0 Hills",
+   "region": "march",
+   "terrain": "hills",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     45.96,
+     79.34
+    ],
+    [
+     44.86,
+     81.25
+    ],
+    [
+     42.66,
+     81.25
+    ],
+    [
+     41.56,
+     79.34
+    ],
+    [
+     42.66,
+     77.43
+    ],
+    [
+     44.86,
+     77.43
+    ]
+   ],
+   "label": {
+    "x": 43.76,
+    "y": 79.34,
+    "r": 1.5
+   },
+   "links": [
+    "march-0-b",
+    "h1-pass-1"
+   ],
+   "coast": [
+    "sea-1"
+   ]
+  },
+  {
+   "id": "h1-capital",
+   "name": "Realm 1 Capital",
+   "region": "homeland",
+   "terrain": "capital",
+   "realm": "r1",
+   "capital": true,
+   "slots": 5,
+   "defense": 0,
+   "poly": [
+    [
+     33.82,
+     68.38
+    ],
+    [
+     32.72,
+     70.29
+    ],
+    [
+     30.52,
+     70.29
+    ],
+    [
+     29.42,
+     68.38
+    ],
+    [
+     30.52,
+     66.47
+    ],
+    [
+     32.72,
+     66.47
+    ]
+   ],
+   "label": {
+    "x": 31.62,
+    "y": 68.38,
+    "r": 1.5
+   },
+   "links": [
+    "h1-plains-1",
+    "h1-forest-1",
+    "h1-forest-2",
+    "h1-plains-2",
+    "h1-forest-3",
+    "h1-plains-3"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h1-plains-1",
+   "name": "Realm 1 Gate Road",
+   "region": "homeland",
+   "terrain": "plains",
+   "realm": "r1",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     38.06,
+     64.14
+    ],
+    [
+     36.96,
+     66.05
+    ],
+    [
+     34.76,
+     66.05
+    ],
+    [
+     33.66,
+     64.14
+    ],
+    [
+     34.76,
+     62.23
+    ],
+    [
+     36.96,
+     62.23
+    ]
+   ],
+   "label": {
+    "x": 35.86,
+    "y": 64.14,
+    "r": 1.5
+   },
+   "links": [
+    "h1-capital",
+    "h1-forest-1",
+    "h1-plains-3",
+    "h1-hills-1",
+    "h1-hills-2",
+    "gate-1"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h1-forest-1",
+   "name": "Realm 1 Inner Wood",
+   "region": "homeland",
+   "terrain": "forest",
+   "realm": "r1",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     40.7,
+     69.92
+    ],
+    [
+     39.6,
+     71.83
+    ],
+    [
+     37.4,
+     71.83
+    ],
+    [
+     36.3,
+     69.92
+    ],
+    [
+     37.4,
+     68.01
+    ],
+    [
+     39.6,
+     68.01
+    ]
+   ],
+   "label": {
+    "x": 38.5,
+    "y": 69.92,
+    "r": 1.5
+   },
+   "links": [
+    "h1-capital",
+    "h1-plains-1",
+    "h1-forest-2",
+    "h1-hills-1",
+    "h1-pass-1"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h1-forest-2",
+   "name": "Realm 1 Old Wood",
+   "region": "homeland",
+   "terrain": "forest",
+   "realm": "r1",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     37.7,
+     75.11
+    ],
+    [
+     36.6,
+     77.02
+    ],
+    [
+     34.4,
+     77.02
+    ],
+    [
+     33.3,
+     75.11
+    ],
+    [
+     34.4,
+     73.2
+    ],
+    [
+     36.6,
+     73.2
+    ]
+   ],
+   "label": {
+    "x": 35.5,
+    "y": 75.11,
+    "r": 1.5
+   },
+   "links": [
+    "h1-capital",
+    "h1-forest-1",
+    "h1-plains-2",
+    "h1-pass-1",
+    "h1-coast-1"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h1-plains-2",
+   "name": "Realm 1 Meadow",
+   "region": "homeland",
+   "terrain": "plains",
+   "realm": "r1",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     29.57,
+     72.63
+    ],
+    [
+     28.47,
+     74.54
+    ],
+    [
+     26.27,
+     74.54
+    ],
+    [
+     25.17,
+     72.63
+    ],
+    [
+     26.27,
+     70.72
+    ],
+    [
+     28.47,
+     70.72
+    ]
+   ],
+   "label": {
+    "x": 27.37,
+    "y": 72.63,
+    "r": 1.5
+   },
+   "links": [
+    "h1-capital",
+    "h1-forest-2",
+    "h1-forest-3",
+    "h1-coast-1",
+    "h1-coast-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h1-forest-3",
+   "name": "Realm 1 Pine Wood",
+   "region": "homeland",
+   "terrain": "forest",
+   "realm": "r1",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     27.09,
+     64.5
+    ],
+    [
+     25.99,
+     66.41
+    ],
+    [
+     23.79,
+     66.41
+    ],
+    [
+     22.69,
+     64.5
+    ],
+    [
+     23.79,
+     62.59
+    ],
+    [
+     25.99,
+     62.59
+    ]
+   ],
+   "label": {
+    "x": 24.89,
+    "y": 64.5,
+    "r": 1.5
+   },
+   "links": [
+    "h1-capital",
+    "h1-plains-2",
+    "h1-plains-3",
+    "h1-coast-2",
+    "h1-pass-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h1-plains-3",
+   "name": "Realm 1 Fields",
+   "region": "homeland",
+   "terrain": "plains",
+   "realm": "r1",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     32.28,
+     61.5
+    ],
+    [
+     31.18,
+     63.41
+    ],
+    [
+     28.98,
+     63.41
+    ],
+    [
+     27.88,
+     61.5
+    ],
+    [
+     28.98,
+     59.59
+    ],
+    [
+     31.18,
+     59.59
+    ]
+   ],
+   "label": {
+    "x": 30.08,
+    "y": 61.5,
+    "r": 1.5
+   },
+   "links": [
+    "h1-capital",
+    "h1-forest-3",
+    "h1-plains-1",
+    "h1-pass-2",
+    "h1-oil",
+    "h1-hills-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h1-hills-1",
+   "name": "Realm 1 Stone Hills",
+   "region": "homeland",
+   "terrain": "hills",
+   "realm": "r1",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     47.28,
+     68.35
+    ],
+    [
+     46.18,
+     70.26
+    ],
+    [
+     43.98,
+     70.26
+    ],
+    [
+     42.88,
+     68.35
+    ],
+    [
+     43.98,
+     66.44
+    ],
+    [
+     46.18,
+     66.44
+    ]
+   ],
+   "label": {
+    "x": 45.08,
+    "y": 68.35,
+    "r": 1.5
+   },
+   "links": [
+    "h1-plains-1",
+    "h1-forest-1",
+    "h1-pass-1"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h1-pass-1",
+   "name": "Realm 1 West Pass",
+   "region": "homeland",
+   "terrain": "mountain",
+   "realm": "r1",
+   "capital": false,
+   "slots": 3,
+   "defense": 1,
+   "poly": [
+    [
+     46.59,
+     76.41
+    ],
+    [
+     45.49,
+     78.32
+    ],
+    [
+     43.29,
+     78.32
+    ],
+    [
+     42.19,
+     76.41
+    ],
+    [
+     43.29,
+     74.5
+    ],
+    [
+     45.49,
+     74.5
+    ]
+   ],
+   "label": {
+    "x": 44.39,
+    "y": 76.41,
+    "r": 1.5
+   },
+   "links": [
+    "h1-forest-1",
+    "h1-forest-2",
+    "h1-hills-1",
+    "h1-coast-1",
+    "march-0-c"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h1-coast-1",
+   "name": "Realm 1 West Shore",
+   "region": "homeland",
+   "terrain": "coast",
+   "realm": "r1",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     34.2,
+     81.18
+    ],
+    [
+     33.1,
+     83.09
+    ],
+    [
+     30.9,
+     83.09
+    ],
+    [
+     29.8,
+     81.18
+    ],
+    [
+     30.9,
+     79.27
+    ],
+    [
+     33.1,
+     79.27
+    ]
+   ],
+   "label": {
+    "x": 32,
+    "y": 81.18,
+    "r": 1.5
+   },
+   "links": [
+    "h1-forest-2",
+    "h1-plains-2",
+    "h1-pass-1",
+    "h1-coast-2"
+   ],
+   "coast": [
+    "sea-1"
+   ]
+  },
+  {
+   "id": "h1-coast-2",
+   "name": "Realm 1 East Shore",
+   "region": "homeland",
+   "terrain": "coast",
+   "realm": "r1",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     21.02,
+     68
+    ],
+    [
+     19.92,
+     69.91
+    ],
+    [
+     17.72,
+     69.91
+    ],
+    [
+     16.62,
+     68
+    ],
+    [
+     17.72,
+     66.09
+    ],
+    [
+     19.92,
+     66.09
+    ]
+   ],
+   "label": {
+    "x": 18.82,
+    "y": 68,
+    "r": 1.5
+   },
+   "links": [
+    "h1-plains-2",
+    "h1-forest-3",
+    "h1-coast-1",
+    "h1-pass-2"
+   ],
+   "coast": [
+    "sea-1"
+   ]
+  },
+  {
+   "id": "h1-pass-2",
+   "name": "Realm 1 East Pass",
+   "region": "homeland",
+   "terrain": "mountain",
+   "realm": "r1",
+   "capital": false,
+   "slots": 3,
+   "defense": 1,
+   "poly": [
+    [
+     25.79,
+     55.61
+    ],
+    [
+     24.69,
+     57.52
+    ],
+    [
+     22.49,
+     57.52
+    ],
+    [
+     21.39,
+     55.61
+    ],
+    [
+     22.49,
+     53.7
+    ],
+    [
+     24.69,
+     53.7
+    ]
+   ],
+   "label": {
+    "x": 23.59,
+    "y": 55.61,
+    "r": 1.5
+   },
+   "links": [
+    "h1-forest-3",
+    "h1-plains-3",
+    "h1-coast-2",
+    "h1-oil",
+    "march-1-a"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h1-oil",
+   "name": "Realm 1 Tar Pits",
+   "region": "homeland",
+   "terrain": "oil",
+   "realm": "r1",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     32.88,
+     55.18
+    ],
+    [
+     31.78,
+     57.09
+    ],
+    [
+     29.58,
+     57.09
+    ],
+    [
+     28.48,
+     55.18
+    ],
+    [
+     29.58,
+     53.27
+    ],
+    [
+     31.78,
+     53.27
+    ]
+   ],
+   "label": {
+    "x": 30.68,
+    "y": 55.18,
+    "r": 1.5
+   },
+   "links": [
+    "h1-plains-3",
+    "h1-pass-2",
+    "h1-hills-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h1-hills-2",
+   "name": "Realm 1 Ore Hills",
+   "region": "homeland",
+   "terrain": "hills",
+   "realm": "r1",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     38.34,
+     58
+    ],
+    [
+     37.24,
+     59.91
+    ],
+    [
+     35.04,
+     59.91
+    ],
+    [
+     33.94,
+     58
+    ],
+    [
+     35.04,
+     56.09
+    ],
+    [
+     37.24,
+     56.09
+    ]
+   ],
+   "label": {
+    "x": 36.14,
+    "y": 58,
+    "r": 1.5
+   },
+   "links": [
+    "h1-plains-3",
+    "h1-plains-1",
+    "h1-oil"
+   ],
+   "coast": []
+  },
+  {
+   "id": "gate-1",
+   "name": "Crown Gate 1",
+   "region": "gate",
+   "terrain": "rare",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     45.13,
+     57.07
+    ],
+    [
+     44.03,
+     58.98
+    ],
+    [
+     41.83,
+     58.98
+    ],
+    [
+     40.73,
+     57.07
+    ],
+    [
+     41.83,
+     55.16
+    ],
+    [
+     44.03,
+     55.16
+    ]
+   ],
+   "label": {
+    "x": 42.93,
+    "y": 57.07,
+    "r": 1.5
+   },
+   "links": [
+    "h1-plains-1",
+    "throne",
+    "gate-0",
+    "gate-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "isle-1",
+   "name": "Isle 1",
+   "region": "isle",
+   "terrain": "isle",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     18.97,
+     83.23
+    ],
+    [
+     17.87,
+     85.14
+    ],
+    [
+     15.67,
+     85.14
+    ],
+    [
+     14.57,
+     83.23
+    ],
+    [
+     15.67,
+     81.32
+    ],
+    [
+     17.87,
+     81.32
+    ]
+   ],
+   "label": {
+    "x": 16.77,
+    "y": 83.23,
+    "r": 1.5
+   },
+   "links": [],
+   "coast": [
+    "sea-1"
+   ]
+  },
+  {
+   "id": "march-1-a",
+   "name": "March 1 Wood",
+   "region": "march",
+   "terrain": "forest",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     22.86,
+     56.24
+    ],
+    [
+     21.76,
+     58.15
+    ],
+    [
+     19.56,
+     58.15
+    ],
+    [
+     18.46,
+     56.24
+    ],
+    [
+     19.56,
+     54.33
+    ],
+    [
+     21.76,
+     54.33
+    ]
+   ],
+   "label": {
+    "x": 20.66,
+    "y": 56.24,
+    "r": 1.5
+   },
+   "links": [
+    "h1-pass-2",
+    "march-1-b"
+   ],
+   "coast": [
+    "sea-1"
+   ]
+  },
+  {
+   "id": "march-1-b",
+   "name": "March 1 Vein",
+   "region": "march",
+   "terrain": "rare",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     25.2,
+     50
+    ],
+    [
+     24.1,
+     51.91
+    ],
+    [
+     21.9,
+     51.91
+    ],
+    [
+     20.8,
+     50
+    ],
+    [
+     21.9,
+     48.09
+    ],
+    [
+     24.1,
+     48.09
+    ]
+   ],
+   "label": {
+    "x": 23,
+    "y": 50,
+    "r": 1.5
+   },
+   "links": [
+    "march-1-a",
+    "march-1-c"
+   ],
+   "coast": []
+  },
+  {
+   "id": "march-1-c",
+   "name": "March 1 Hills",
+   "region": "march",
+   "terrain": "hills",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     22.86,
+     43.76
+    ],
+    [
+     21.76,
+     45.67
+    ],
+    [
+     19.56,
+     45.67
+    ],
+    [
+     18.46,
+     43.76
+    ],
+    [
+     19.56,
+     41.85
+    ],
+    [
+     21.76,
+     41.85
+    ]
+   ],
+   "label": {
+    "x": 20.66,
+    "y": 43.76,
+    "r": 1.5
+   },
+   "links": [
+    "march-1-b",
+    "h2-pass-1"
+   ],
+   "coast": [
+    "sea-2"
+   ]
+  },
+  {
+   "id": "h2-capital",
+   "name": "Realm 2 Capital",
+   "region": "homeland",
+   "terrain": "capital",
+   "realm": "r2",
+   "capital": true,
+   "slots": 5,
+   "defense": 0,
+   "poly": [
+    [
+     33.82,
+     31.62
+    ],
+    [
+     32.72,
+     33.53
+    ],
+    [
+     30.52,
+     33.53
+    ],
+    [
+     29.42,
+     31.62
+    ],
+    [
+     30.52,
+     29.71
+    ],
+    [
+     32.72,
+     29.71
+    ]
+   ],
+   "label": {
+    "x": 31.62,
+    "y": 31.62,
+    "r": 1.5
+   },
+   "links": [
+    "h2-plains-1",
+    "h2-forest-1",
+    "h2-forest-2",
+    "h2-plains-2",
+    "h2-forest-3",
+    "h2-plains-3"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h2-plains-1",
+   "name": "Realm 2 Gate Road",
+   "region": "homeland",
+   "terrain": "plains",
+   "realm": "r2",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     38.06,
+     35.86
+    ],
+    [
+     36.96,
+     37.77
+    ],
+    [
+     34.76,
+     37.77
+    ],
+    [
+     33.66,
+     35.86
+    ],
+    [
+     34.76,
+     33.95
+    ],
+    [
+     36.96,
+     33.95
+    ]
+   ],
+   "label": {
+    "x": 35.86,
+    "y": 35.86,
+    "r": 1.5
+   },
+   "links": [
+    "h2-capital",
+    "h2-forest-1",
+    "h2-plains-3",
+    "h2-hills-1",
+    "h2-hills-2",
+    "gate-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h2-forest-1",
+   "name": "Realm 2 Inner Wood",
+   "region": "homeland",
+   "terrain": "forest",
+   "realm": "r2",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     32.28,
+     38.5
+    ],
+    [
+     31.18,
+     40.41
+    ],
+    [
+     28.98,
+     40.41
+    ],
+    [
+     27.88,
+     38.5
+    ],
+    [
+     28.98,
+     36.59
+    ],
+    [
+     31.18,
+     36.59
+    ]
+   ],
+   "label": {
+    "x": 30.08,
+    "y": 38.5,
+    "r": 1.5
+   },
+   "links": [
+    "h2-capital",
+    "h2-plains-1",
+    "h2-forest-2",
+    "h2-hills-1",
+    "h2-pass-1"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h2-forest-2",
+   "name": "Realm 2 Old Wood",
+   "region": "homeland",
+   "terrain": "forest",
+   "realm": "r2",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     27.09,
+     35.5
+    ],
+    [
+     25.99,
+     37.41
+    ],
+    [
+     23.79,
+     37.41
+    ],
+    [
+     22.69,
+     35.5
+    ],
+    [
+     23.79,
+     33.59
+    ],
+    [
+     25.99,
+     33.59
+    ]
+   ],
+   "label": {
+    "x": 24.89,
+    "y": 35.5,
+    "r": 1.5
+   },
+   "links": [
+    "h2-capital",
+    "h2-forest-1",
+    "h2-plains-2",
+    "h2-pass-1",
+    "h2-coast-1"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h2-plains-2",
+   "name": "Realm 2 Meadow",
+   "region": "homeland",
+   "terrain": "plains",
+   "realm": "r2",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     29.57,
+     27.37
+    ],
+    [
+     28.47,
+     29.28
+    ],
+    [
+     26.27,
+     29.28
+    ],
+    [
+     25.17,
+     27.37
+    ],
+    [
+     26.27,
+     25.46
+    ],
+    [
+     28.47,
+     25.46
+    ]
+   ],
+   "label": {
+    "x": 27.37,
+    "y": 27.37,
+    "r": 1.5
+   },
+   "links": [
+    "h2-capital",
+    "h2-forest-2",
+    "h2-forest-3",
+    "h2-coast-1",
+    "h2-coast-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h2-forest-3",
+   "name": "Realm 2 Pine Wood",
+   "region": "homeland",
+   "terrain": "forest",
+   "realm": "r2",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     37.7,
+     24.89
+    ],
+    [
+     36.6,
+     26.8
+    ],
+    [
+     34.4,
+     26.8
+    ],
+    [
+     33.3,
+     24.89
+    ],
+    [
+     34.4,
+     22.98
+    ],
+    [
+     36.6,
+     22.98
+    ]
+   ],
+   "label": {
+    "x": 35.5,
+    "y": 24.89,
+    "r": 1.5
+   },
+   "links": [
+    "h2-capital",
+    "h2-plains-2",
+    "h2-plains-3",
+    "h2-coast-2",
+    "h2-pass-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h2-plains-3",
+   "name": "Realm 2 Fields",
+   "region": "homeland",
+   "terrain": "plains",
+   "realm": "r2",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     40.7,
+     30.08
+    ],
+    [
+     39.6,
+     31.99
+    ],
+    [
+     37.4,
+     31.99
+    ],
+    [
+     36.3,
+     30.08
+    ],
+    [
+     37.4,
+     28.17
+    ],
+    [
+     39.6,
+     28.17
+    ]
+   ],
+   "label": {
+    "x": 38.5,
+    "y": 30.08,
+    "r": 1.5
+   },
+   "links": [
+    "h2-capital",
+    "h2-forest-3",
+    "h2-plains-1",
+    "h2-pass-2",
+    "h2-oil",
+    "h2-hills-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h2-hills-1",
+   "name": "Realm 2 Stone Hills",
+   "region": "homeland",
+   "terrain": "hills",
+   "realm": "r2",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     33.85,
+     45.08
+    ],
+    [
+     32.75,
+     46.99
+    ],
+    [
+     30.55,
+     46.99
+    ],
+    [
+     29.45,
+     45.08
+    ],
+    [
+     30.55,
+     43.17
+    ],
+    [
+     32.75,
+     43.17
+    ]
+   ],
+   "label": {
+    "x": 31.65,
+    "y": 45.08,
+    "r": 1.5
+   },
+   "links": [
+    "h2-plains-1",
+    "h2-forest-1",
+    "h2-pass-1"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h2-pass-1",
+   "name": "Realm 2 West Pass",
+   "region": "homeland",
+   "terrain": "mountain",
+   "realm": "r2",
+   "capital": false,
+   "slots": 3,
+   "defense": 1,
+   "poly": [
+    [
+     25.79,
+     44.39
+    ],
+    [
+     24.69,
+     46.3
+    ],
+    [
+     22.49,
+     46.3
+    ],
+    [
+     21.39,
+     44.39
+    ],
+    [
+     22.49,
+     42.48
+    ],
+    [
+     24.69,
+     42.48
+    ]
+   ],
+   "label": {
+    "x": 23.59,
+    "y": 44.39,
+    "r": 1.5
+   },
+   "links": [
+    "h2-forest-1",
+    "h2-forest-2",
+    "h2-hills-1",
+    "h2-coast-1",
+    "march-1-c"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h2-coast-1",
+   "name": "Realm 2 West Shore",
+   "region": "homeland",
+   "terrain": "coast",
+   "realm": "r2",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     21.02,
+     32
+    ],
+    [
+     19.92,
+     33.91
+    ],
+    [
+     17.72,
+     33.91
+    ],
+    [
+     16.62,
+     32
+    ],
+    [
+     17.72,
+     30.09
+    ],
+    [
+     19.92,
+     30.09
+    ]
+   ],
+   "label": {
+    "x": 18.82,
+    "y": 32,
+    "r": 1.5
+   },
+   "links": [
+    "h2-forest-2",
+    "h2-plains-2",
+    "h2-pass-1",
+    "h2-coast-2"
+   ],
+   "coast": [
+    "sea-2"
+   ]
+  },
+  {
+   "id": "h2-coast-2",
+   "name": "Realm 2 East Shore",
+   "region": "homeland",
+   "terrain": "coast",
+   "realm": "r2",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     34.2,
+     18.82
+    ],
+    [
+     33.1,
+     20.73
+    ],
+    [
+     30.9,
+     20.73
+    ],
+    [
+     29.8,
+     18.82
+    ],
+    [
+     30.9,
+     16.91
+    ],
+    [
+     33.1,
+     16.91
+    ]
+   ],
+   "label": {
+    "x": 32,
+    "y": 18.82,
+    "r": 1.5
+   },
+   "links": [
+    "h2-plains-2",
+    "h2-forest-3",
+    "h2-coast-1",
+    "h2-pass-2"
+   ],
+   "coast": [
+    "sea-2"
+   ]
+  },
+  {
+   "id": "h2-pass-2",
+   "name": "Realm 2 East Pass",
+   "region": "homeland",
+   "terrain": "mountain",
+   "realm": "r2",
+   "capital": false,
+   "slots": 3,
+   "defense": 1,
+   "poly": [
+    [
+     46.59,
+     23.59
+    ],
+    [
+     45.49,
+     25.5
+    ],
+    [
+     43.29,
+     25.5
+    ],
+    [
+     42.19,
+     23.59
+    ],
+    [
+     43.29,
+     21.68
+    ],
+    [
+     45.49,
+     21.68
+    ]
+   ],
+   "label": {
+    "x": 44.39,
+    "y": 23.59,
+    "r": 1.5
+   },
+   "links": [
+    "h2-forest-3",
+    "h2-plains-3",
+    "h2-coast-2",
+    "h2-oil",
+    "march-2-a"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h2-oil",
+   "name": "Realm 2 Tar Pits",
+   "region": "homeland",
+   "terrain": "oil",
+   "realm": "r2",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     47.02,
+     30.68
+    ],
+    [
+     45.92,
+     32.59
+    ],
+    [
+     43.72,
+     32.59
+    ],
+    [
+     42.62,
+     30.68
+    ],
+    [
+     43.72,
+     28.77
+    ],
+    [
+     45.92,
+     28.77
+    ]
+   ],
+   "label": {
+    "x": 44.82,
+    "y": 30.68,
+    "r": 1.5
+   },
+   "links": [
+    "h2-plains-3",
+    "h2-pass-2",
+    "h2-hills-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h2-hills-2",
+   "name": "Realm 2 Ore Hills",
+   "region": "homeland",
+   "terrain": "hills",
+   "realm": "r2",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     44.2,
+     36.14
+    ],
+    [
+     43.1,
+     38.05
+    ],
+    [
+     40.9,
+     38.05
+    ],
+    [
+     39.8,
+     36.14
+    ],
+    [
+     40.9,
+     34.23
+    ],
+    [
+     43.1,
+     34.23
+    ]
+   ],
+   "label": {
+    "x": 42,
+    "y": 36.14,
+    "r": 1.5
+   },
+   "links": [
+    "h2-plains-3",
+    "h2-plains-1",
+    "h2-oil"
+   ],
+   "coast": []
+  },
+  {
+   "id": "gate-2",
+   "name": "Crown Gate 2",
+   "region": "gate",
+   "terrain": "oil",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     45.13,
+     42.93
+    ],
+    [
+     44.03,
+     44.84
+    ],
+    [
+     41.83,
+     44.84
+    ],
+    [
+     40.73,
+     42.93
+    ],
+    [
+     41.83,
+     41.02
+    ],
+    [
+     44.03,
+     41.02
+    ]
+   ],
+   "label": {
+    "x": 42.93,
+    "y": 42.93,
+    "r": 1.5
+   },
+   "links": [
+    "h2-plains-1",
+    "throne",
+    "gate-1",
+    "gate-3"
+   ],
+   "coast": []
+  },
+  {
+   "id": "isle-2",
+   "name": "Isle 2",
+   "region": "isle",
+   "terrain": "isle",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     18.97,
+     16.77
+    ],
+    [
+     17.87,
+     18.68
+    ],
+    [
+     15.67,
+     18.68
+    ],
+    [
+     14.57,
+     16.77
+    ],
+    [
+     15.67,
+     14.86
+    ],
+    [
+     17.87,
+     14.86
+    ]
+   ],
+   "label": {
+    "x": 16.77,
+    "y": 16.77,
+    "r": 1.5
+   },
+   "links": [],
+   "coast": [
+    "sea-2"
+   ]
+  },
+  {
+   "id": "march-2-a",
+   "name": "March 2 Wood",
+   "region": "march",
+   "terrain": "forest",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     45.96,
+     20.66
+    ],
+    [
+     44.86,
+     22.57
+    ],
+    [
+     42.66,
+     22.57
+    ],
+    [
+     41.56,
+     20.66
+    ],
+    [
+     42.66,
+     18.75
+    ],
+    [
+     44.86,
+     18.75
+    ]
+   ],
+   "label": {
+    "x": 43.76,
+    "y": 20.66,
+    "r": 1.5
+   },
+   "links": [
+    "h2-pass-2",
+    "march-2-b"
+   ],
+   "coast": [
+    "sea-2"
+   ]
+  },
+  {
+   "id": "march-2-b",
+   "name": "March 2 Vein",
+   "region": "march",
+   "terrain": "rare",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     52.2,
+     23
+    ],
+    [
+     51.1,
+     24.91
+    ],
+    [
+     48.9,
+     24.91
+    ],
+    [
+     47.8,
+     23
+    ],
+    [
+     48.9,
+     21.09
+    ],
+    [
+     51.1,
+     21.09
+    ]
+   ],
+   "label": {
+    "x": 50,
+    "y": 23,
+    "r": 1.5
+   },
+   "links": [
+    "march-2-a",
+    "march-2-c"
+   ],
+   "coast": []
+  },
+  {
+   "id": "march-2-c",
+   "name": "March 2 Hills",
+   "region": "march",
+   "terrain": "hills",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     58.44,
+     20.66
+    ],
+    [
+     57.34,
+     22.57
+    ],
+    [
+     55.14,
+     22.57
+    ],
+    [
+     54.04,
+     20.66
+    ],
+    [
+     55.14,
+     18.75
+    ],
+    [
+     57.34,
+     18.75
+    ]
+   ],
+   "label": {
+    "x": 56.24,
+    "y": 20.66,
+    "r": 1.5
+   },
+   "links": [
+    "march-2-b",
+    "h3-pass-1"
+   ],
+   "coast": [
+    "sea-3"
+   ]
+  },
+  {
+   "id": "h3-capital",
+   "name": "Realm 3 Capital",
+   "region": "homeland",
+   "terrain": "capital",
+   "realm": "r3",
+   "capital": true,
+   "slots": 5,
+   "defense": 0,
+   "poly": [
+    [
+     70.58,
+     31.62
+    ],
+    [
+     69.48,
+     33.53
+    ],
+    [
+     67.28,
+     33.53
+    ],
+    [
+     66.18,
+     31.62
+    ],
+    [
+     67.28,
+     29.71
+    ],
+    [
+     69.48,
+     29.71
+    ]
+   ],
+   "label": {
+    "x": 68.38,
+    "y": 31.62,
+    "r": 1.5
+   },
+   "links": [
+    "h3-plains-1",
+    "h3-forest-1",
+    "h3-forest-2",
+    "h3-plains-2",
+    "h3-forest-3",
+    "h3-plains-3"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h3-plains-1",
+   "name": "Realm 3 Gate Road",
+   "region": "homeland",
+   "terrain": "plains",
+   "realm": "r3",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     66.34,
+     35.86
+    ],
+    [
+     65.24,
+     37.77
+    ],
+    [
+     63.04,
+     37.77
+    ],
+    [
+     61.94,
+     35.86
+    ],
+    [
+     63.04,
+     33.95
+    ],
+    [
+     65.24,
+     33.95
+    ]
+   ],
+   "label": {
+    "x": 64.14,
+    "y": 35.86,
+    "r": 1.5
+   },
+   "links": [
+    "h3-capital",
+    "h3-forest-1",
+    "h3-plains-3",
+    "h3-hills-1",
+    "h3-hills-2",
+    "gate-3"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h3-forest-1",
+   "name": "Realm 3 Inner Wood",
+   "region": "homeland",
+   "terrain": "forest",
+   "realm": "r3",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     63.7,
+     30.08
+    ],
+    [
+     62.6,
+     31.99
+    ],
+    [
+     60.4,
+     31.99
+    ],
+    [
+     59.3,
+     30.08
+    ],
+    [
+     60.4,
+     28.17
+    ],
+    [
+     62.6,
+     28.17
+    ]
+   ],
+   "label": {
+    "x": 61.5,
+    "y": 30.08,
+    "r": 1.5
+   },
+   "links": [
+    "h3-capital",
+    "h3-plains-1",
+    "h3-forest-2",
+    "h3-hills-1",
+    "h3-pass-1"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h3-forest-2",
+   "name": "Realm 3 Old Wood",
+   "region": "homeland",
+   "terrain": "forest",
+   "realm": "r3",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     66.7,
+     24.89
+    ],
+    [
+     65.6,
+     26.8
+    ],
+    [
+     63.4,
+     26.8
+    ],
+    [
+     62.3,
+     24.89
+    ],
+    [
+     63.4,
+     22.98
+    ],
+    [
+     65.6,
+     22.98
+    ]
+   ],
+   "label": {
+    "x": 64.5,
+    "y": 24.89,
+    "r": 1.5
+   },
+   "links": [
+    "h3-capital",
+    "h3-forest-1",
+    "h3-plains-2",
+    "h3-pass-1",
+    "h3-coast-1"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h3-plains-2",
+   "name": "Realm 3 Meadow",
+   "region": "homeland",
+   "terrain": "plains",
+   "realm": "r3",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     74.83,
+     27.37
+    ],
+    [
+     73.73,
+     29.28
+    ],
+    [
+     71.53,
+     29.28
+    ],
+    [
+     70.43,
+     27.37
+    ],
+    [
+     71.53,
+     25.46
+    ],
+    [
+     73.73,
+     25.46
+    ]
+   ],
+   "label": {
+    "x": 72.63,
+    "y": 27.37,
+    "r": 1.5
+   },
+   "links": [
+    "h3-capital",
+    "h3-forest-2",
+    "h3-forest-3",
+    "h3-coast-1",
+    "h3-coast-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h3-forest-3",
+   "name": "Realm 3 Pine Wood",
+   "region": "homeland",
+   "terrain": "forest",
+   "realm": "r3",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     77.31,
+     35.5
+    ],
+    [
+     76.21,
+     37.41
+    ],
+    [
+     74.01,
+     37.41
+    ],
+    [
+     72.91,
+     35.5
+    ],
+    [
+     74.01,
+     33.59
+    ],
+    [
+     76.21,
+     33.59
+    ]
+   ],
+   "label": {
+    "x": 75.11,
+    "y": 35.5,
+    "r": 1.5
+   },
+   "links": [
+    "h3-capital",
+    "h3-plains-2",
+    "h3-plains-3",
+    "h3-coast-2",
+    "h3-pass-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h3-plains-3",
+   "name": "Realm 3 Fields",
+   "region": "homeland",
+   "terrain": "plains",
+   "realm": "r3",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     72.12,
+     38.5
+    ],
+    [
+     71.02,
+     40.41
+    ],
+    [
+     68.82,
+     40.41
+    ],
+    [
+     67.72,
+     38.5
+    ],
+    [
+     68.82,
+     36.59
+    ],
+    [
+     71.02,
+     36.59
+    ]
+   ],
+   "label": {
+    "x": 69.92,
+    "y": 38.5,
+    "r": 1.5
+   },
+   "links": [
+    "h3-capital",
+    "h3-forest-3",
+    "h3-plains-1",
+    "h3-pass-2",
+    "h3-oil",
+    "h3-hills-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h3-hills-1",
+   "name": "Realm 3 Stone Hills",
+   "region": "homeland",
+   "terrain": "hills",
+   "realm": "r3",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     57.12,
+     31.65
+    ],
+    [
+     56.02,
+     33.56
+    ],
+    [
+     53.82,
+     33.56
+    ],
+    [
+     52.72,
+     31.65
+    ],
+    [
+     53.82,
+     29.74
+    ],
+    [
+     56.02,
+     29.74
+    ]
+   ],
+   "label": {
+    "x": 54.92,
+    "y": 31.65,
+    "r": 1.5
+   },
+   "links": [
+    "h3-plains-1",
+    "h3-forest-1",
+    "h3-pass-1"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h3-pass-1",
+   "name": "Realm 3 West Pass",
+   "region": "homeland",
+   "terrain": "mountain",
+   "realm": "r3",
+   "capital": false,
+   "slots": 3,
+   "defense": 1,
+   "poly": [
+    [
+     57.81,
+     23.59
+    ],
+    [
+     56.71,
+     25.5
+    ],
+    [
+     54.51,
+     25.5
+    ],
+    [
+     53.41,
+     23.59
+    ],
+    [
+     54.51,
+     21.68
+    ],
+    [
+     56.71,
+     21.68
+    ]
+   ],
+   "label": {
+    "x": 55.61,
+    "y": 23.59,
+    "r": 1.5
+   },
+   "links": [
+    "h3-forest-1",
+    "h3-forest-2",
+    "h3-hills-1",
+    "h3-coast-1",
+    "march-2-c"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h3-coast-1",
+   "name": "Realm 3 West Shore",
+   "region": "homeland",
+   "terrain": "coast",
+   "realm": "r3",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     70.2,
+     18.82
+    ],
+    [
+     69.1,
+     20.73
+    ],
+    [
+     66.9,
+     20.73
+    ],
+    [
+     65.8,
+     18.82
+    ],
+    [
+     66.9,
+     16.91
+    ],
+    [
+     69.1,
+     16.91
+    ]
+   ],
+   "label": {
+    "x": 68,
+    "y": 18.82,
+    "r": 1.5
+   },
+   "links": [
+    "h3-forest-2",
+    "h3-plains-2",
+    "h3-pass-1",
+    "h3-coast-2"
+   ],
+   "coast": [
+    "sea-3"
+   ]
+  },
+  {
+   "id": "h3-coast-2",
+   "name": "Realm 3 East Shore",
+   "region": "homeland",
+   "terrain": "coast",
+   "realm": "r3",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     83.38,
+     32
+    ],
+    [
+     82.28,
+     33.91
+    ],
+    [
+     80.08,
+     33.91
+    ],
+    [
+     78.98,
+     32
+    ],
+    [
+     80.08,
+     30.09
+    ],
+    [
+     82.28,
+     30.09
+    ]
+   ],
+   "label": {
+    "x": 81.18,
+    "y": 32,
+    "r": 1.5
+   },
+   "links": [
+    "h3-plains-2",
+    "h3-forest-3",
+    "h3-coast-1",
+    "h3-pass-2"
+   ],
+   "coast": [
+    "sea-3"
+   ]
+  },
+  {
+   "id": "h3-pass-2",
+   "name": "Realm 3 East Pass",
+   "region": "homeland",
+   "terrain": "mountain",
+   "realm": "r3",
+   "capital": false,
+   "slots": 3,
+   "defense": 1,
+   "poly": [
+    [
+     78.61,
+     44.39
+    ],
+    [
+     77.51,
+     46.3
+    ],
+    [
+     75.31,
+     46.3
+    ],
+    [
+     74.21,
+     44.39
+    ],
+    [
+     75.31,
+     42.48
+    ],
+    [
+     77.51,
+     42.48
+    ]
+   ],
+   "label": {
+    "x": 76.41,
+    "y": 44.39,
+    "r": 1.5
+   },
+   "links": [
+    "h3-forest-3",
+    "h3-plains-3",
+    "h3-coast-2",
+    "h3-oil",
+    "march-3-a"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h3-oil",
+   "name": "Realm 3 Tar Pits",
+   "region": "homeland",
+   "terrain": "oil",
+   "realm": "r3",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     71.52,
+     44.82
+    ],
+    [
+     70.42,
+     46.73
+    ],
+    [
+     68.22,
+     46.73
+    ],
+    [
+     67.12,
+     44.82
+    ],
+    [
+     68.22,
+     42.91
+    ],
+    [
+     70.42,
+     42.91
+    ]
+   ],
+   "label": {
+    "x": 69.32,
+    "y": 44.82,
+    "r": 1.5
+   },
+   "links": [
+    "h3-plains-3",
+    "h3-pass-2",
+    "h3-hills-2"
+   ],
+   "coast": []
+  },
+  {
+   "id": "h3-hills-2",
+   "name": "Realm 3 Ore Hills",
+   "region": "homeland",
+   "terrain": "hills",
+   "realm": "r3",
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     66.06,
+     42
+    ],
+    [
+     64.96,
+     43.91
+    ],
+    [
+     62.76,
+     43.91
+    ],
+    [
+     61.66,
+     42
+    ],
+    [
+     62.76,
+     40.09
+    ],
+    [
+     64.96,
+     40.09
+    ]
+   ],
+   "label": {
+    "x": 63.86,
+    "y": 42,
+    "r": 1.5
+   },
+   "links": [
+    "h3-plains-3",
+    "h3-plains-1",
+    "h3-oil"
+   ],
+   "coast": []
+  },
+  {
+   "id": "gate-3",
+   "name": "Crown Gate 3",
+   "region": "gate",
+   "terrain": "rare",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     59.27,
+     42.93
+    ],
+    [
+     58.17,
+     44.84
+    ],
+    [
+     55.97,
+     44.84
+    ],
+    [
+     54.87,
+     42.93
+    ],
+    [
+     55.97,
+     41.02
+    ],
+    [
+     58.17,
+     41.02
+    ]
+   ],
+   "label": {
+    "x": 57.07,
+    "y": 42.93,
+    "r": 1.5
+   },
+   "links": [
+    "h3-plains-1",
+    "throne",
+    "gate-2",
+    "gate-0"
+   ],
+   "coast": []
+  },
+  {
+   "id": "isle-3",
+   "name": "Isle 3",
+   "region": "isle",
+   "terrain": "isle",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     85.43,
+     16.77
+    ],
+    [
+     84.33,
+     18.68
+    ],
+    [
+     82.13,
+     18.68
+    ],
+    [
+     81.03,
+     16.77
+    ],
+    [
+     82.13,
+     14.86
+    ],
+    [
+     84.33,
+     14.86
+    ]
+   ],
+   "label": {
+    "x": 83.23,
+    "y": 16.77,
+    "r": 1.5
+   },
+   "links": [],
+   "coast": [
+    "sea-3"
+   ]
+  },
+  {
+   "id": "march-3-a",
+   "name": "March 3 Wood",
+   "region": "march",
+   "terrain": "forest",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     81.54,
+     43.76
+    ],
+    [
+     80.44,
+     45.67
+    ],
+    [
+     78.24,
+     45.67
+    ],
+    [
+     77.14,
+     43.76
+    ],
+    [
+     78.24,
+     41.85
+    ],
+    [
+     80.44,
+     41.85
+    ]
+   ],
+   "label": {
+    "x": 79.34,
+    "y": 43.76,
+    "r": 1.5
+   },
+   "links": [
+    "h3-pass-2",
+    "march-3-b"
+   ],
+   "coast": [
+    "sea-3"
+   ]
+  },
+  {
+   "id": "march-3-b",
+   "name": "March 3 Vein",
+   "region": "march",
+   "terrain": "rare",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     79.2,
+     50
+    ],
+    [
+     78.1,
+     51.91
+    ],
+    [
+     75.9,
+     51.91
+    ],
+    [
+     74.8,
+     50
+    ],
+    [
+     75.9,
+     48.09
+    ],
+    [
+     78.1,
+     48.09
+    ]
+   ],
+   "label": {
+    "x": 77,
+    "y": 50,
+    "r": 1.5
+   },
+   "links": [
+    "march-3-a",
+    "march-3-c"
+   ],
+   "coast": []
+  },
+  {
+   "id": "march-3-c",
+   "name": "March 3 Hills",
+   "region": "march",
+   "terrain": "hills",
+   "realm": null,
+   "capital": false,
+   "slots": 3,
+   "defense": 0,
+   "poly": [
+    [
+     81.54,
+     56.24
+    ],
+    [
+     80.44,
+     58.15
+    ],
+    [
+     78.24,
+     58.15
+    ],
+    [
+     77.14,
+     56.24
+    ],
+    [
+     78.24,
+     54.33
+    ],
+    [
+     80.44,
+     54.33
+    ]
+   ],
+   "label": {
+    "x": 79.34,
+    "y": 56.24,
+    "r": 1.5
+   },
+   "links": [
+    "march-3-b",
+    "h0-pass-1"
+   ],
+   "coast": [
+    "sea-0"
+   ]
+  }
+ ],
+ "seas": [
+  {
+   "id": "sea-0",
+   "name": "Sea 0",
+   "label": {
+    "x": 81.11,
+    "y": 81.11
+   },
+   "links": [
+    "sea-1",
+    "sea-3"
+   ],
+   "coast": [
+    "h0-coast-1",
+    "h0-coast-2",
+    "isle-0",
+    "march-0-a",
+    "march-3-c"
+   ]
+  },
+  {
+   "id": "sea-1",
+   "name": "Sea 1",
+   "label": {
+    "x": 18.89,
+    "y": 81.11
+   },
+   "links": [
+    "sea-0",
+    "sea-2"
+   ],
+   "coast": [
+    "h1-coast-1",
+    "h1-coast-2",
+    "isle-1",
+    "march-1-a",
+    "march-0-c"
+   ]
+  },
+  {
+   "id": "sea-2",
+   "name": "Sea 2",
+   "label": {
+    "x": 18.89,
+    "y": 18.89
+   },
+   "links": [
+    "sea-1",
+    "sea-3"
+   ],
+   "coast": [
+    "h2-coast-1",
+    "h2-coast-2",
+    "isle-2",
+    "march-2-a",
+    "march-1-c"
+   ]
+  },
+  {
+   "id": "sea-3",
+   "name": "Sea 3",
+   "label": {
+    "x": 81.11,
+    "y": 18.89
+   },
+   "links": [
+    "sea-2",
+    "sea-0"
+   ],
+   "coast": [
+    "h3-coast-1",
+    "h3-coast-2",
+    "isle-3",
+    "march-3-a",
+    "march-2-c"
+   ]
+  }
+ ]
+}
