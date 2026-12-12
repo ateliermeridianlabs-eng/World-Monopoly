@@ -14,7 +14,7 @@
   },
   "terrains": ["capital", "plains", "forest", "hills", "mountain", "coast", "oil", "rare", "isle", "throne"],
   "yields": {
-    "capital": { "food": 3, "wood": 2, "stone": 1 },
+    "capital": { "food": 2, "wood": 2, "stone": 2 },
     "plains": { "food": 3 },
     "forest": { "food": 1, "wood": 3 },
     "hills": { "stone": 2, "metal": 2 },
@@ -55,7 +55,7 @@
     {
       "id": 2, "name": "Village", "era": "Bronze",
       "needs": { "population": 6, "provinces": 3 },
-      "cost": { "food": 40, "wood": 40, "stone": 15 },
+      "cost": { "food": 40, "wood": 40, "stone": 10 },
       "rounds": 2,
       "landmarks": {
         "A": { "id": "granaryMound", "name": "Granary Mound", "text": "Food storage +100, winter food penalty only -25 percent", "effects": { "storage": { "food": 100 }, "winterFood": -0.25 } },

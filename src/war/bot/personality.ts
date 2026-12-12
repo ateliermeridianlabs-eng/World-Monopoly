@@ -15,6 +15,8 @@ export interface PersonalityRules {
   maxWars: number;
   /** First age the bot declares wars in. */
   warFromAge: number;
+  /** Soldiers come before age-up savings. */
+  armyFirst: boolean;
   /** Share of Command filled in the Village age (border raids). */
   villageArmy: number;
 }

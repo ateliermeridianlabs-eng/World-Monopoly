@@ -36,6 +36,8 @@ class Planner {
   readonly dif: DifficultyRules;
   /** Resources wanted soon (age-up, key buildings), kept back from optional spending. */
   reserve: Bag = zero();
+  /** Requirements met: savings for the age-up come first. */
+  ageLock = false;
   /** Costs of essential buildings that could not be paid yet (kept back from claims, soldiers, trades). */
   held: Bag = zero();
   /** Resources the bot needs but has no free work slot for (claims look for land that yields them). */
@@ -273,9 +275,10 @@ class Planner {
     const choice = this.per.landmarks[this.p.age - 1] ?? 'A';
     if (this.nextAgeReady()) {
       if (this.try({ type: 'startAge', landmark: choice })) return;
-      // Save for it.
+      // Save for it: nothing but shelter and defence may spend what the age-up needs.
       this.reserve = zero();
       addTo(this.reserve, cost);
+      this.ageLock = true;
     } else if (this.nearlyReady()) {
       this.reserve = zero();
       addTo(this.reserve, cost);
@@ -419,7 +422,8 @@ class Planner {
       if (!at || tried.has(`${b}@${at}`)) continue;
       tried.add(`${b}@${at}`);
       const cost = BUILDINGS[b].cost as Cost;
-      const ok = (Object.entries(cost) as [Resource, number][]).every(([r, v]) => this.stock[r] - held[r] - (essential ? 0 : this.reserve[r]) >= v);
+      const vital = b === 'campfire' || b === 'hut' || b === 'house';
+      const ok = (Object.entries(cost) as [Resource, number][]).every(([r, v]) => this.stock[r] - held[r] - (essential && (!this.ageLock || vital) ? 0 : this.reserve[r]) >= v);
       if (ok && this.build(at, b, true)) continue;
       if (essential) addTo(held, cost);
     }
@@ -461,7 +465,7 @@ class Planner {
       while (n > 0) {
         const o = { type: 'train' as const, province: at, building, unit, count: n };
         const cost = unitCost(this.s, this.me, unit, n);
-        const ok = essential ? (Object.entries(cost) as [Resource, number][]).every(([r, v]) => this.stock[r] - this.held[r] >= v) : this.free(cost);
+        const ok = essential && (!this.ageLock || this.per.armyFirst) ? (Object.entries(cost) as [Resource, number][]).every(([r, v]) => this.stock[r] - this.held[r] >= v) : this.free(cost);
         if (!trainCheck(this.s, this.me, o) && ok) {
           if (this.try(o)) { made += n; break; }
         }
@@ -577,6 +581,11 @@ class Planner {
     const preWinter = season === 1 || season === AUTUMN;
     const target = eat * (preWinter ? E.winterReserveRounds : E.foodReserveRounds) + E.foodReserveBase;
     const wantNet = Math.min((target - this.stock.food) / 3, eat * 0.5 + 3);
+    // Deadlock guard: no wood and no forest means no claims; put two workers on wood first (food stock permitting).
+    const forests = owned.some((id) => yieldPer(s, this.p, id, 'wood') >= 3);
+    if (!forests && s.round > 8 && this.stock.wood < 20 && this.stock.food >= eat * 2) {
+      for (let i = 0; i < 2 && left > 0; i++) if (assign('wood')) left--;
+    }
     // Growth needs a positive food income this round (births are paid from the stock).
     while (left > 0) {
       if (out.food * mult - need >= wantNet && (!roomToGrow || out.food * mult - eat >= 1)) break;
@@ -772,7 +781,7 @@ class Planner {
       if (!def || def.region === 'isle') continue;
       const adj = def.links.some((n) => mineSet.has(n));
       if (t.kind === 'den' && adj) add(id, 60);
-      else if (t.kind === 'camp' && adj && this.p.age >= 2) add(id, 50);
+      else if (t.kind === 'camp' && this.p.age >= 2 && (adj || def.links.some((n) => def.region === 'march' && this.def(n)?.region === 'march' && !s.tribes[n] && s.provinces[n].owner === NEUTRAL && this.def(n)!.links.some((m) => mineSet.has(m))))) add(id, 65);
       else if (t.kind === 'gate' && adj && this.p.age >= M.crownFromAge) add(id, 70);
       else if (t.kind === 'throne' && this.p.age >= M.crownFromAge) {
         const gates = mine.filter((m) => this.def(m)?.region === 'gate').length;
@@ -876,7 +885,7 @@ class Planner {
     // the provinces the next age needs.
     const needProv = AGES[this.p.age]?.needs?.provinces ?? 0;
     const urgent = mine.size < needProv || this.slotShort.size > 0;
-    let wood = this.stock.wood - (urgent ? 0 : this.held.wood) - (mine.size >= needProv + 2 && !urgent ? this.reserve.wood : 0);
+    let wood = this.stock.wood - (urgent && !this.ageLock ? 0 : this.held.wood) - (this.ageLock || (mine.size >= needProv + 2 && !urgent) ? this.reserve.wood : 0);
     let owned = mine.size;
     const taken = new Set<string>();
     // Units already standing on claimable land wait there (claim resolves after movement).
@@ -890,12 +899,14 @@ class Planner {
       if (def.realm === this.p.realm) v += 3;
       if (def.region === 'gate') v += 4;
       if (def.region === 'march') v += 1;
+      if (def.terrain === 'mountain' && def.realm === this.p.realm && this.p.age >= 2) v += 2;
       for (const r of this.slotShort) if (((ECONOMY.yields as Record<string, Cost>)[def.terrain]?.[r] ?? 0) > 0) v += 4;
       // Keep a mix of land: at least two forests and two plains, and hills for stone and metal.
       const haveT = (tt: string) => [...mine].filter((m) => this.def(m)?.terrain === tt).length;
       if (def.terrain === 'forest' && haveT('forest') < 2) v += 4;
       if (def.terrain === 'plains' && haveT('plains') < 2) v += 2;
-      if ((def.terrain === 'hills' || def.terrain === 'mountain') && !this.has('mine')) v += 3;
+      const hasHill = [...mine].some((m) => ['hills', 'mountain'].includes(this.def(m)?.terrain ?? ''));
+      if ((def.terrain === 'hills' || def.terrain === 'mountain') && !hasHill && (this.p.age >= 2 || mine.size >= 3)) v += 3;
       if (def.terrain === 'oil' && this.p.age >= 3) v += 4;
       if (def.terrain === 'rare' && this.p.age >= 3) v += 4;
       return v;

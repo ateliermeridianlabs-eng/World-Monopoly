@@ -1,9 +1,9 @@
 {
   "_note": "Bot behaviour numbers (spec 17). Owned by the bots and balance package. Round numbers are Standard pace and scale with the pace.",
   "personalities": {
-    "builder": { "armyShare": 0.7, "warRatio": 1.5, "landmarks": ["A", "A", "A", "A"], "tradeBias": 1, "maxWars": 1, "warFromAge": 3, "villageArmy": 0.4 },
-    "warlord": { "armyShare": 0.95, "warRatio": 1.2, "landmarks": ["B", "A", "B", "B"], "tradeBias": 1, "maxWars": 2, "warFromAge": 2, "villageArmy": 0.7 },
-    "merchant": { "armyShare": 0.8, "warRatio": 1.4, "landmarks": ["A", "B", "A", "A"], "tradeBias": 1.5, "maxWars": 1, "warFromAge": 2, "villageArmy": 0.5 }
+    "builder": { "armyShare": 0.7, "warRatio": 1.5, "landmarks": ["A", "A", "A", "A"], "tradeBias": 1, "maxWars": 1, "warFromAge": 3, "villageArmy": 0.4, "armyFirst": false },
+    "warlord": { "armyShare": 0.95, "warRatio": 1.2, "landmarks": ["B", "A", "B", "B"], "tradeBias": 1, "maxWars": 2, "warFromAge": 2, "villageArmy": 0.7, "armyFirst": true },
+    "merchant": { "armyShare": 0.8, "warRatio": 1.4, "landmarks": ["A", "B", "A", "A"], "tradeBias": 1.5, "maxWars": 1, "warFromAge": 2, "villageArmy": 0.5, "armyFirst": false }
   },
   "difficulties": {
     "easy": { "attackOdds": 0.8, "warRatioFactor": 1.4, "warFrom": 30 },
@@ -33,7 +33,7 @@
     "garrisonShare": 0.3,
     "tribeMargin": 1.5,
     "crownFromAge": 4,
-    "throneGates": 3,
+    "throneGates": 2,
     "oddsSamples": 60,
     "peaceAfterRounds": 10,
     "keepWarIfStronger": 1.5,
